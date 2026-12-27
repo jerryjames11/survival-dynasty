@@ -81,7 +81,9 @@ body.making #top,body.making #quest,body.making #menu,body.making #joy,body.maki
 .opt button.sw.on{outline:3px solid var(--gold)}
 #begin{width:100%;padding:13px;margin-top:8px;font-size:17px;background:#8a5a26}
 #mini{position:fixed;right:8px;top:calc(122px + env(safe-area-inset-top));width:116px;height:116px;border-radius:50%;border:2px solid var(--gold);background:#2a2015;z-index:4;touch-action:none;display:none}
-body.making #mini{display:none!important}
+body.making #mini,body.making #topo{display:none!important}
+#topo{position:fixed;right:30px;top:calc(244px + env(safe-area-inset-top));width:72px;padding:6px 0;border-radius:16px;z-index:4;display:none;background:#2a2015dd;border:2px solid var(--line)}
+#topo.on{background:#8a5a26;border-color:var(--gold)}
 .pic{width:58px;height:58px;flex:none;background:#0004;border-radius:8px;border:1px solid var(--line)}
 .row>div:not(.btns){flex:1;min-width:0}
 .inside{width:100%;border-radius:8px;border:1px solid var(--line);display:block}
@@ -109,6 +111,7 @@ body.making #mini{display:none!important}
 <div id="quest"></div>
 <div id="toast"></div>
 <canvas id="mini" role="button" aria-label="Open world map"></canvas>
+<button id="topo" aria-pressed="false">Topo</button>
 <div id="joy"><div id="knob"></div></div>
 <button id="act">Act</button><button id="eatb" class="mini-act">Eat</button><button id="wieldb" class="mini-act">Wield</button><div id="wlist" role="listbox" aria-label="Weapons"></div><button id="dis">Dismount</button><button id="shoot">Shoot</button>
 <div id="menu"><button data-m="map">Map</button><button data-m="build">Build</button><button data-m="craft">Craft</button><button data-m="bag">Bag</button><button data-m="people">People</button><button data-m="family">Family</button><button data-m="realm">Realm</button><button data-m="help">Help</button></div>
@@ -1072,6 +1075,22 @@ groundTex=TEX.ground;groundTex.repeat.set(180,180);
 {const g=groundGeo.clone(),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,(p.getX(i)+SIZE/2)/SIZE,1-(p.getZ(i)+SIZE/2)/SIZE);
  const m=new THREE.Mesh(g,trackMat);m.receiveShadow=true;m.renderOrder=-1;scene.add(m)}
 const ground=new THREE.Mesh(groundGeo,new THREE.MeshLambertMaterial({color:0xffffff,vertexColors:true,map:groundTex}));ground.receiveShadow=true;scene.add(ground);
+/* topography view: height colours, contour lines and flat building land */
+const topoU={value:0};
+ground.material.onBeforeCompile=s=>{s.uniforms.uTopo=topoU;
+ s.vertexShader='varying vec3 vTw;varying float vTn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vTw=transformed;vTn=normal.y;');
+ s.fragmentShader='uniform float uTopo;varying vec3 vTw;varying float vTn;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ if(uTopo>.5){float h=vTw.y;
+  vec3 c=mix(vec3(.10,.26,.20),vec3(.22,.46,.18),smoothstep(-3.5,-.6,h));
+  c=mix(c,vec3(.62,.66,.24),smoothstep(.3,2.,h));c=mix(c,vec3(.68,.42,.18),smoothstep(2.,3.8,h));c=mix(c,vec3(.88,.82,.74),smoothstep(3.8,7.,h));
+  float flatLand=step(.993,vTn)*step(-.5,h);c=mix(c,vec3(.45,.82,.86),flatLand*.45);
+  float f=abs(fract(h+.5)-.5),line=(1.-smoothstep(0.,fwidth(h)*1.4+1e-4,f))*step(.002,fwidth(h));
+  diffuseColor.rgb=mix(c,vec3(.08,.05,.02),line*.8);}`)};
+let treeSolid=null;
+function setTopo(on){topoU.value=on?1:0;$('topo').classList.toggle('on',on);$('topo').setAttribute('aria-pressed',on);
+ const trees=KIND.tree.meshes;if(!treeSolid){treeSolid=trees.map(m=>m.material);trees.forEach(m=>{const t=m.material.clone();t.transparent=true;t.opacity=.22;t.depthWrite=false;m.userData.faded=t})}
+ trees.forEach((m,j)=>m.material=on?m.userData.faded:treeSolid[j])}
+$('topo').addEventListener('click',()=>setTopo(!topoU.value));
 /* ---------- carrying and camp chest ---------- */
 const BAG=50,W={wood:2,stone:3,copper:3,iron:3,cubar:3,irbar:3,hide:1,food:.5,meat:.5,fish:.5,berry:.5,grain:.5,egg:.5,milk:.5,wool:1,flax:.5,carrot:.5,cabbage:.5,onion:.5,apple:.5,pear:.5,plum:.5,thread:1,lincloth:1,woolcloth:1,seeds:.1,arrows:.1,iarrows:.1,coin:0};
 const ITEM=Object.keys(W);
@@ -1844,7 +1863,7 @@ function drawMini(){const c=mctx,cs=Math.cos(yaw),sn=Math.sin(yaw);
  S.points.forEach(p=>mark(p.x,p.z,p.id===S.guide?'#ffd040':'#fff','',true));
  {const nx=MR+sn*(MR-10),ny=MR-cs*(MR-10);c.fillStyle='#1d150d';c.strokeStyle='#e0b04a';c.lineWidth=1.5;c.beginPath();c.arc(nx,ny,8,0,7);c.fill();c.stroke();c.fillStyle='#fff';c.font='bold 11px Georgia';c.textAlign='center';c.textBaseline='middle';c.fillText('N',nx,ny+.5)}
  c.save();c.translate(MR,MR);c.rotate(yaw-hero.rotation.y);c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=1.5;c.beginPath();c.moveTo(0,8);c.lineTo(-5,-5);c.lineTo(5,-5);c.closePath();c.stroke();c.fill();c.restore()}
-function miniStep(dt){quickStep();mini.style.display=running?'block':'none';if(!running||sheetOpen)return;
+function miniStep(dt){quickStep();mini.style.display=running?'block':'none';$('topo').style.display=running?'block':'none';if(!running||sheetOpen)return;
  landT-=dt;miniT-=dt;if(landT<=0){landT=1;paintLand()}if(miniT<=0){miniT=.06;drawMini()}}
 mini.addEventListener('pointerdown',e=>{e.preventDefault();if(running){close();openMap()}});
 
@@ -2111,9 +2130,10 @@ function step(dt){
 function draw(){
  const day=clamp(Math.sin((S.t-.2)/.65*Math.PI)*1.8,0,1),dusk=S.t>.7&&S.t<.86;
  const c=sky[0].clone().lerp(dusk?sky[2]:sky[1],dusk?.7:day);if(season()===3)c.lerp(new THREE.Color(0xc8d0d8),.35*day);
- scene.background.copy(c);scene.fog.color.copy(c);scene.fog.near=55;scene.fog.far=140;
+ scene.background.copy(c);scene.fog.color.copy(c);scene.fog.near=topoU.value?90:55;scene.fog.far=topoU.value?230:140;
  const now_=performance.now();windU.value=now_/1000;TEX.water.offset.set(Math.sin(now_/4000)*.05,now_/9000%1);
  if(S&&!draft){growGrass();grass.visible=flowers.visible=true;if(now_-shadT>900){shadT=now_;scene.children.forEach(o=>{if(o.isGroup)shadowsOn(o)})}}else grass.visible=flowers.visible=false;
+ {const bare=!!topoU.value;if(bare)grass.visible=flowers.visible=false;reeds.visible=!bare}
  hemi.intensity=.35+.4*day;sun.intensity=.1+.7*day;sun.position.set(S.x+Math.cos(S.t*6.28)*30,40,S.z+20);sun.target.position.set(S.x,0,S.z);
  fireLight.intensity=1.6-day*1.4;flame.scale.y=1+Math.sin(performance.now()/90)*.2;
  const py=walkY(S.x,S.z),d=(cam.aspect<1?11.5:9.5)*camZ;
@@ -2132,7 +2152,7 @@ function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return d&&(d.v
 function upgrade(d){if(d.v===1){d.v=2;d.home={x:0,z:0};d.seen={};d.found={};d.towns=fresh().towns;d.q=(d.q||0)+1;for(const id in d.gone)delete d.gone[id]}
  if(d.map===2){d.map=3;d.seen={};d.gone={}}
  if(d.map!==3){d.map=3;d.seen={};d.gone={};d.towns=d.towns||[];while(d.towns.length<5)d.towns.push({trust:0,got:[]});d.chest={};if(d.home)for(const k of ITEM)if(W[k]&&d[k]>0)d.chest[k]=d[k]}return d}
-function start(d){hid=null;traderN=-1;cancelPlace();clearArrows();paving=0;plan={};planStart=null;drawPlan();closeMap();landT=0;S=Object.assign(fresh(),d);S.folk.forEach(f=>{if(f.age===undefined)f.age=20+f.id*7%20});if(!S.look)S.look=randLook(S.sex);makeHero(S.look,S.sex,S.age);nodes.forEach(n=>n.left=KIND[n.k].hits);syncWorld();syncFolk();running=true;$('title').style.display='none';hud();save()}
+function start(d){hid=null;setTopo(false);traderN=-1;cancelPlace();clearArrows();paving=0;plan={};planStart=null;drawPlan();closeMap();landT=0;S=Object.assign(fresh(),d);S.folk.forEach(f=>{if(f.age===undefined)f.age=20+f.id*7%20});if(!S.look)S.look=randLook(S.sex);makeHero(S.look,S.sex,S.age);nodes.forEach(n=>n.left=KIND[n.k].hits);syncWorld();syncFolk();running=true;$('title').style.display='none';hud();save()}
 let draft=null;
 function openMake(world){running=false;close();$('title').style.display='none';$('make').style.display='block';document.body.classList.add('making');
  draft=draft||{name:pick(NAMES_M),sex:'m',look:randLook('m'),typed:false};draft.world=world;drawMake();makeHero(draft.look,draft.sex);hero.position.set(0,height(0,6),6);hero.rotation.y=0}
