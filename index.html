@@ -124,6 +124,9 @@ body.making #mini,body.making #topo{display:none!important}
 <p>Build a village. Found a dynasty.</p>
 <button id="cont" hidden>Continue</button>
 <button id="new">New game</button>
+<button id="exp" hidden>Export save</button>
+<button id="imp">Import save</button>
+<input id="impf" type="file" accept=".json,application/json" hidden>
 <p id="err"></p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
@@ -1672,7 +1675,7 @@ function open_(m){
   h=row(`Builders ${have.length}/${lv+1}`,have.map(f=>f.name+(f.tool&&f.tool.uses>0?` (hammer ${f.tool.uses})`:' (no hammer)')).join(', ')||'None assigned. Use People.')+row('Auto-fill',S.autoBuild?'On. Takes idle adults.':'Off.',btn('auto',S.autoBuild?'Turn off':'Turn on'))+row('Allow self-crafting',S.selfCraft?'Uses your materials.':'Off. Spares only.',btn('selfc',S.selfCraft?'Turn off':'Turn on'))+row('Hammers they make',`${TIER[S.selfTier].n}: ${costText(TIER[S.selfTier].c)}.`,Object.keys(TIER).map(k=>btn('tier:'+k,TIER[k].n,S.selfTier===k)).join(''))+row('Spare hammers',`${stock('hammer')} in storage. Craft menu.`)+row(up?'Upgrade':'Top level',up?`${lv+2} builders. Needs ${costText(up)}.`:'Five builders.',up?btn('hutup','Upgrade',!can(up)):'');
   h+='<div class="head">Sites</div>'+(S.sites.map((t,i)=>row(siteName(t),i?'Waiting.':'Building now.',i?btn('sfirst:'+i,'First'):'')).join('')||row('Nothing to build.','Use Build menu.'))}
  if(m==='realm'){title='Realm';h=realmPanel()}
- if(m==='help'){title='Help';h=row('Season length',`${sdays()} days per season.`,[3,4,5,6,7].map(n=>btn('sdays:'+n,n,n===sdays())).join(''))+row('Move','Left stick or WASD keys.')+row('Camera','Drag screen. Or Q, E.')+row('Act','Round button or Space.')+row('Survive','Eat often. Stock winter wood.')+row('Danger','Wolves hunt after dark.')+row('Explore','Map clears as you walk.')+row('River','Cross at wooden bridges.')+row('Set points','Tap map to add.')+row('Roads','Walk to plan. Stop, confirm.')+row('Bow','Hold Shoot, release. F key.')+row('Armor','Forge at smithy. Equip in Bag.')+row('Building','Craft hammer. Tap Work.')+row('Walls','Build menu. Walk, confirm.')+row('Zoom','Pinch, or mouse wheel.')+row('Realm','Town numbers, relations, bans.')+row('Companions','Talk or People. Four max.')+row('Animals','Build pen, buy at towns.')+row('Cloth','Spin, weave, then sew.')+row('Caves','Copper and iron ore.')+row('Metal','Smelter, then smithy.')+row('Inside','Tap any building.')+row('Colors','Pick dye plants. Build dye house.')+row('Saving','Autosaves on this device.')+row('Start over','Erases this save.',btn('reset','New game'))}
+ if(m==='help'){title='Help';h=row('Backup','Keep a copy of your game.',btn('export','Export save'))+row('Season length',`${sdays()} days per season.`,[3,4,5,6,7].map(n=>btn('sdays:'+n,n,n===sdays())).join(''))+row('Move','Left stick or WASD keys.')+row('Camera','Drag screen. Or Q, E.')+row('Act','Round button or Space.')+row('Survive','Eat often. Stock winter wood.')+row('Danger','Wolves hunt after dark.')+row('Explore','Map clears as you walk.')+row('River','Cross at wooden bridges.')+row('Set points','Tap map to add.')+row('Roads','Walk to plan. Stop, confirm.')+row('Bow','Hold Shoot, release. F key.')+row('Armor','Forge at smithy. Equip in Bag.')+row('Building','Craft hammer. Tap Work.')+row('Walls','Build menu. Walk, confirm.')+row('Zoom','Pinch, or mouse wheel.')+row('Realm','Town numbers, relations, bans.')+row('Companions','Talk or People. Four max.')+row('Animals','Build pen, buy at towns.')+row('Cloth','Spin, weave, then sew.')+row('Caves','Copper and iron ore.')+row('Metal','Smelter, then smithy.')+row('Inside','Tap any building.')+row('Colors','Pick dye plants. Build dye house.')+row('Saving','Autosaves on this device.')+row('Start over','Erases this save.',btn('reset','New game'))}
  $('sheet').innerHTML=`<h2>${title}<button data-a="x">Close</button></h2>${h}`;$('sheet').style.display='block';
  $('sheet').classList.toggle('tall',m==='bag'||m==='mate');
  if(m==='bag'||m==='mate'){makeDoll(m==='mate'?S.folk.find(f=>f.id===mateId):null);drawDoll()}else freeDoll();
@@ -1680,6 +1683,7 @@ function open_(m){
 $('sheet').addEventListener('click',e=>carried(()=>sheetClick(e)));
 function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest('#pick .row')?.querySelector('[data-a]:not(:disabled)')||e.target,a=hit.dataset.a;if(!a)return;const[c,x,y]=a.split(':');const m=sheetOpen,sc=$('sheet').scrollTop;
  if(c==='x')return close();
+ if(c==='export')return exportSave();
  if(c==='rtab'||c==='rgift'||c==='ban')realmAct(c,x);
  if(c==='hair'||c==='beard'){S.look[c]=+x;makeHero(S.look,S.sex,S.age);save()}
  if(c==='wall'){if(planCost().n)return open('roadok');cancelPlace();paving=0;walling=+x;wlast=null;close();return toast(walling<0?'Walk over walls.':'Walk to draw wall.')}
@@ -2211,8 +2215,31 @@ $('realms').addEventListener('click',e=>{const card=e.target.closest('.rcard');i
  if(e.target.id==='pback'){$('realms').style.display='none';document.body.classList.remove('making');$('title').style.display='flex';draft=null}
  if(e.target.id==='pnext'){$('realms').style.display='none';openMake(cfgOf(chosen))}});
 $('realms').addEventListener('change',e=>{if(e.target.id==='wseed'){reroll(+e.target.value.replace(/\D/g,'')||newSeed());e.target.value=randNo}});
+/* ---------- backup: export and import ---------- */
+function exportSave(){save();let t=null;try{t=localStorage.getItem(KEY)}catch(e){}
+ if(!t)return toast('No save to export.');
+ const d=new Date(),name=`survival-dynasty-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+ const down=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)};
+ if(window.claude&&window.claude.use)return void window.claude.use('downloads').then(dl=>dl?dl.save({filename:name,data:t}):down()).catch(()=>toast('Export not saved.'));
+ let file=null;try{file=new File([t],name,{type:'application/json'})}catch(e){}
+ if(file&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')down()});
+ else down()}
+let pending=null;
+const impReset=()=>{pending=null;$('imp').textContent='Import save'};
+function readSave(t){try{const d=JSON.parse(t);if(!d||(d.v!==1&&d.v!==2)||typeof d.day!=='number'||!Array.isArray(d.builds))return null;
+  if(typeof d.name==='string')d.name=d.name.replace(/[<>"&]/g,'');return upgrade(d)}catch(e){return null}}
+function useSave(d){const w=d.world||{t:'valley',s:0};
+ try{localStorage.setItem(KEY,JSON.stringify(d));localStorage.removeItem(NEWKEY)}catch(e){}
+ if(w.t!==WORLD.t||w.s!==WORLD.s){try{location.reload()}catch(e){$('err').textContent='Reload page to continue.'}return}
+ start(d)}
+$('exp').onclick=exportSave;
+$('imp').onclick=()=>{if(pending){const d=pending;impReset();return useSave(d)}$('err').textContent='';$('impf').value='';$('impf').click()};
+$('impf').onchange=e=>{const f=e.target.files[0];if(!f)return;impReset();const r=new FileReader();
+ r.onload=()=>{const d=readSave(r.result);if(!d){$('err').textContent='Not a Survival Dynasty save.';return}
+  if(load()){pending=d;$('imp').textContent='Replace save? Tap again'}else useSave(d)};
+ r.readAsText(f)};
 $('cont').onclick=()=>start(load()||fresh());
-if(load())$('cont').hidden=false;
+if(load())$('cont').hidden=$('exp').hidden=false;
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 $('map').querySelector('header').firstChild.textContent=REALMS[WORLD.t]+(WORLD.t==='rand'?' #'+WORLD.s:'');
 function boot(d){nodes.forEach(drawNode);paintSeason();const pend=readJSON(NEWKEY);if(pend){try{localStorage.removeItem(NEWKEY)}catch(e){}start(pend)}else if(d&&(d.v===1||d.v===2))start(upgrade(d));requestAnimationFrame(loop)}
