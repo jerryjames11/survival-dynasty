@@ -41,7 +41,8 @@ body.making #shoot{display:none!important}
 #eatb{bottom:calc(176px + env(safe-area-inset-bottom))}#wieldb{bottom:calc(234px + env(safe-area-inset-bottom))}
 #wlist{position:fixed;right:14px;bottom:calc(292px + env(safe-area-inset-bottom));width:96px;max-height:min(270px,calc(100% - 420px));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:none;flex-direction:column;gap:5px;padding:6px;background:#241b12f2;border:1px solid var(--gold);border-radius:12px;z-index:6}
 #wlist button{flex:none;display:flex;flex-direction:column;align-items:center;padding:3px;font-size:11px;line-height:1.2}#wlist button.on{border:2px solid var(--gold)}#wlist img{width:54px;height:54px;pointer-events:none}#wlist span{pointer-events:none}
-body.making .mini-act,body.making #wlist{display:none!important}
+body.making .mini-act,body.making #wlist,body.making #mng,body.making #snapb{display:none!important}
+#mng,#snapb{position:fixed;right:14px;bottom:calc(292px + env(safe-area-inset-bottom));display:none;padding:9px 12px;border-radius:20px;z-index:5}
 #dis{position:fixed;left:40px;bottom:calc(198px + env(safe-area-inset-bottom));z-index:5;display:none}
 body.making #dis{display:none!important}
 #act{position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;background:#8a5a26ee;border:2px solid var(--gold);font-weight:bold;z-index:5;touch-action:none}
@@ -112,7 +113,7 @@ body.making #mini,body.making #topo{display:none!important}
 <div id="toast"></div>
 <canvas id="mini" role="button" aria-label="Open world map"></canvas>
 <button id="topo" aria-pressed="false">Topo</button>
-<div id="joy"><div id="knob"></div></div>
+<button id="mng"></button><button id="snapb"></button><div id="joy"><div id="knob"></div></div>
 <button id="act">Act</button><button id="eatb" class="mini-act">Eat</button><button id="wieldb" class="mini-act">Wield</button><div id="wlist" role="listbox" aria-label="Weapons"></div><button id="dis">Dismount</button><button id="shoot">Shoot</button>
 <div id="menu"><button data-m="map">Map</button><button data-m="build">Build</button><button data-m="craft">Craft</button><button data-m="bag">Bag</button><button data-m="people">People</button><button data-m="family">Family</button><button data-m="realm">Realm</button><button data-m="help">Help</button></div>
 <div id="sheet"></div>
@@ -167,6 +168,7 @@ const BUILD={
  tailorshop:{n:'Tailor shop',d:'Sew clothes from cloth.',c:{wood:28,stone:10},r:3},
  bhut:{n:"Builders' hut",d:'Builders work by day.',c:{wood:20,stone:10},r:3,job:'Builder'},
  hall:{n:"Leader's house",d:'One only. Your family home.',c:{wood:60,stone:40},r:4.5},
+ mine:{n:'Mine',d:'At a cave. Job: ore.',c:{wood:40,stone:30},r:1.8,job:'Ore miner'},
  tower:{n:'Watchtower',d:'On a wall. Guard with bow.',c:{wood:20,stone:15},r:1.2,job:'Guard'}
 };
 const CRAFT={
@@ -241,7 +243,7 @@ function wearArmor(g,w){const u=g.userData,key=Object.values(w||{}).sort().join(
   if(slot==='boots')for(const l of[u.shinL,u.shinR])put(l,p=>p.add(tube(.12,.108,.22),c,0,-.245,0).add(ball(.114),d,0,-.352,.052,0,0,0,1,.66,1.58))}}
 
 /* ---------- state ---------- */
-function fresh(){return{v:2,world:WORLD,map:3,chest:{},sacks:[],sdays:3,realm:null,used:{},awear:{},sites:[],walls:{},autoBuild:false,selfCraft:true,selfTier:'st',wield:'',bowOff:false,ward:{},hasHood:0,gear:{},wear:{},arrows:0,iarrows:0,roads:{},egg:0,milk:0,wool:0,flax:0,carrot:0,cabbage:0,onion:0,apple:0,pear:0,plum:0,thread:0,lincloth:0,woolcloth:0,riding:false,copper:0,iron:0,cubar:0,irbar:0,meat:0,fish:0,cmeat:0,cfish:0,berry:0,grain:0,pack:0,full:200,stash:{t:{},x:{},m:{},p:{}},cook:{r:'roast',n:10},meals:{},buff:{},cavesFound:{},look:null,points:[],guide:null,plants:{madder:0,woad:0,weld:0},pots:{red:0,blue:0,yellow:0,green:0},home:null,seen:{},found:{},towns:[0,1,2,3,4].map(()=>({trust:0,got:[]})),wood:0,stone:0,food:0,hide:0,coin:0,seeds:0,x:0,z:6,hp:100,hunger:100,stam:100,t:.3,day:0,
+function fresh(){return{v:2,world:WORLD,map:3,chest:{},sacks:[],sdays:3,realm:null,used:{},awear:{},sites:[],walls:{},snap:true,claim:{},autoBuild:false,selfCraft:true,selfTier:'st',wield:'',bowOff:false,ward:{},hasHood:0,gear:{},wear:{},arrows:0,iarrows:0,roads:{},egg:0,milk:0,wool:0,flax:0,carrot:0,cabbage:0,onion:0,apple:0,pear:0,plum:0,thread:0,lincloth:0,woolcloth:0,riding:false,copper:0,iron:0,cubar:0,irbar:0,meat:0,fish:0,cmeat:0,cfish:0,berry:0,grain:0,pack:0,full:200,stash:{t:{},x:{},m:{},p:{}},cook:{r:'roast',n:10},meals:{},buff:{},cavesFound:{},look:null,points:[],guide:null,plants:{madder:0,woad:0,weld:0},pots:{red:0,blue:0,yellow:0,green:0},home:null,seen:{},found:{},towns:[0,1,2,3,4].map(()=>({trust:0,got:[]})),wood:0,stone:0,food:0,hide:0,coin:0,seeds:0,x:0,z:6,hp:100,hunger:100,stam:100,t:.3,day:0,
  tools:{},builds:[],folk:[],gone:{},q:0,stats:{wood:0},name:pick(NAMES_M),sex:'m',age:18,gen:1,spouse:null,kids:[],rep:0,nextId:1}}
 let S=fresh(),running=false,placing=null;
 
@@ -307,7 +309,7 @@ const STOCK=[
 const WARES={tunic:['Tunic','Change your outfit.',12,{garment:'tunic'}],dress:['Dress','Change your outfit.',14,{garment:'dress'}],coatg:['Long coat','Change your outfit.',20,{garment:'coat'}],
  linen:['Linen cloth set','Undyed linen clothes.',10,{top:'linen',capeCol:'linen'}],oat:['Oat wool set','Undyed wool clothes.',12,{top:'oat',capeCol:'oat'}],grey:['Grey wool set','Undyed wool clothes.',12,{top:'grey',capeCol:'grey'}],brown:['Brown wool set','Undyed wool clothes.',12,{top:'brown',capeCol:'brown'}],
  shortcape:['Short cape','Equip in Bag.',12,{cape:'short'}],longcape:['Long cape','Equip in Bag.',22,{cape:'long'}],hood:['Hood','Wear a hood.',10,{hood:1}]};
-const SKILL={dock:'Fisher',farm:'Farmer',quarry:'Miner',builder:'Builder',lodge:'Hunter',lumber:'Woodcutter',kitchen:'Cook'};
+const SKILL={dock:'Fisher',farm:'Farmer',quarry:'Miner',builder:'Builder',lodge:'Hunter',lumber:'Woodcutter',kitchen:'Cook',mine:'Miner'};
 const nearTown=(x,z,r)=>TOWNS.some(t=>dist(x,z,t.x,t.z)<r);
 const home=()=>S.home||{x:0,z:0};
 const BUILD_R=110,TP={x:9999,z:9999};
@@ -884,6 +886,10 @@ function fillField(g,crop){const c=g.userData.crops;if(g.userData.crop===crop)re
     q.add(ico(.09),C.col,x,.17,z,{sy:1.2,var:.2})}}
  const m=new THREE.Mesh(q.done(),new THREE.MeshLambertMaterial({vertexColors:true}));c.add(m)}
 function makeBuilding(k){const g=new THREE.Group();
+ if(k==='mine'){const part=(w,h,d,c,x,y,z,ry)=>{const m=new THREE.Mesh(box(w,h,d),mat(c));m.position.set(x,y,z);m.rotation.y=ry||0;g.add(m)};
+  for(const x of[-1.1,1.1])part(.3,2.4,.3,0x6b4a2b,x,1.2,0);part(2.9,.32,.45,0x5a3a1c,0,2.5,0);part(1.9,2.2,.1,0x14100c,0,1.1,-.25);
+  for(const x of[-.45,.45])part(.09,.06,2.4,0x6c7076,x,.06,1);for(let i=0;i<5;i++)part(1.3,.06,.18,0x6b4a2b,0,.03,.1+i*.45);
+  part(.95,.5,.8,0x7a5530,0,.5,1.5);part(.7,.2,.55,0x8a8a86,0,.82,1.5,.3);for(const x of[-.4,.4])part(.1,.3,.3,0x2a2a2e,x,.2,1.5);return g}
  if(k==='hall'){house(g,{w:6.2,d:4.4,h:3.5,wall:'log',col:0xa87848,roof:'shingle',rcol:0x7a3a2c,rise:1.7,chimney:1});
   tbox(6.45,.2,4.65,'plank',0x55381f,0,2.14,0,g,1);
   for(const x of[-2,0,2])windowAt(g,x,2.85,2.2);for(const s of[-1,1])windowAt(g,s*3.1,2.85,0,s*Math.PI/2);
@@ -934,7 +940,7 @@ function syncWorld(){
  S.builds.forEach(b=>clearAround(b.x,b.z,BUILD[b.k].r+1));if(S.home)clearAround(S.home.x,S.home.z,7);clearRoads();drawRoads();
  nodes.forEach(drawNode);paintSeason();placeFire();placeTrader();townFolk();
 }
-function clearAround(x,z,r){nodes.forEach(n=>{if(dist(n.x,n.z,x,z)<r){S.gone[n.id]=1e9;drawNode(n)}})}
+function clearAround(x,z,r){nodes.forEach(n=>{if(!KIND[n.k].cave&&dist(n.x,n.z,x,z)<r){S.gone[n.id]=1e9;drawNode(n)}})}
 function clearRoads(){const cells=Object.keys(Object.assign({},WROADS,S.roads)).map(k=>k.split(',').map(v=>v*2+1));if(!cells.length)return;nodes.forEach(n=>{if(!KIND[n.k].cave&&cells.some(c=>Math.abs(n.x-c[0])<1.8&&Math.abs(n.z-c[1])<1.8)){S.gone[n.id]=1e9;drawNode(n)}})}
 const roadMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,map:TEX.dirt});let roadMesh=null,planMesh=null;
 const planMat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,opacity:.6,depthWrite:false});
@@ -1025,7 +1031,7 @@ function syncFolk(){
  const ids=new Set(list.map(l=>String(l.id)));
  for(const id in folkMesh)if(!ids.has(id)){dropPerson(folkMesh[id]);delete folkMesh[id]}
  list.forEach((l,i)=>{let m=folkMesh[l.id];const ck=l.c+'.'+(l.cape||0)+(l.long?'L':'')+(l.age<18?'y':l.age>=55?'e':'');if(!m||m.userData.c!==ck||m.scale.x!==l.s){const was=m;if(m)dropPerson(m);m=person(l.c,l.s,{age:l.age,sex:l.sex,cape:l.cape,long:l.long,seed:parseInt(String(l.id).replace('k',''))+3});m.userData.c=ck;if(was){m.position.copy(was.position);m.userData.follow=was.userData.follow}else m.position.set(home().x+Math.cos(i*2)*4,0,home().z+Math.sin(i*2)*4);folkMesh[l.id]=m}
-  hold(m,{lumber:'axe',quarry:'pick',lodge:'spear',dock:'rod',farm:'',bhut:'hammer',smithy:'hammer',tower:'bow'}[l.job]||'');m.userData.job=l.job;m.userData.i=i;
+  hold(m,{lumber:'axe',quarry:'pick',mine:'pick',lodge:'spear',dock:'rod',farm:'',bhut:'hammer',smithy:'hammer',tower:'bow'}[l.job]||'');m.userData.job=l.job;m.userData.i=i;
   if(l.follow&&!m.userData.follow)m.position.set(S.x+Math.cos(i*2)*1.8,0,S.z+Math.sin(i*2)*1.8);m.userData.follow=!!l.follow});
 }
 
@@ -1254,6 +1260,7 @@ function findTarget(){
  for(const b of S.builds){if(dist(x,z,b.x,b.z)<BUILD[b.k].r+.8){
   if(b.k==='house')return{t:'sleep',label:'Sleep'};
   if(b.k==='bhut')return{t:'open',m:'hut',label:'Builders'};
+  if(b.k==='mine'){mineB=b;return{t:'open',m:'mine',label:'Mine works'}}
   if(b.k==='hall')return{t:'open',m:'hall',label:"Leader's house"};
   if(b.k==='dyer')return{t:'dye',label:'Dye'};
   if(b.k==='smelter')return{t:'open',m:'smelt',label:'Smelt'};
@@ -1296,7 +1303,7 @@ function act_(){
   if(ore){S[n.k]+=dmg;toast(`+${dmg} ${LABEL[n.k]}`)}
   if(n.k==='bush'){S.berry+=3;const sd=R()<.2;if(sd)S.seeds++;toast(sd?'+3 berries, seed':'+3 berries')}
   if(DYE[n.k]){S.plants[n.k]+=2;toast('+2 '+n.k)}
-  if(n.left<=0){S.gone[n.id]=S.day+KIND[n.k].back;n.left=KIND[n.k].hits;drawNode(n)}
+  if(n.left<=0){S.gone[n.id]=KIND[n.k].cave?2e8:S.day+KIND[n.k].back;n.left=KIND[n.k].hits;drawNode(n)}
  }else if(g.t==='animal'){const a=g.a,weapon=Math.max(tier('spear'),tier('sword'));if((a.k==='deer'||a.k==='boar')&&!weapon)return toast('Craft a spear first.');if(!tire(8))return;
   let dmg=weaponK()?WEAPONS[weaponK()][1]:1;if(S.buff.grill>0)dmg+=2;
   a.hp-=dmg;beep(140,.2);wearTool(weaponK());
@@ -1343,22 +1350,55 @@ function eat_(k){k=k||EATORDER.find(k=>bagOf(k)>=1)||EATORDER.find(k=>S[k]>=1);i
 function sleep(){if(S.t>.5)nextDay();S.t=.25;S.stam=100;S.hp=clamp(S.hp+35,0,100);toast('Rested until morning.');hud()}
 
 let ghost=null;
-function startPlace(k){if(k==='hall'&&(count('hall')||S.sites.some(t=>t.k==='hall')))return toast('Only one leader\'s house.');if(planCost().n)return open('roadok');if(wallCost().n)return open('wallok');walling=0;paving=0;placing=k;ghost=makeBuilding(k);ghost.traverse(o=>{if(o.material){o.material.transparent=true;o.material.opacity=.55}});scene.add(ghost);close();toast('Walk to spot. Tap Place.')}
-function cancelPlace(){if(ghost)scene.remove(ghost);ghost=null;placing=null}
-function spot(){const d=BUILD[placing].r+2;return{x:S.x+Math.sin(hero.rotation.y)*d,z:S.z+Math.cos(hero.rotation.y)*d}}
+function startPlace(k){if(k==='hall'&&(count('hall')||S.sites.some(t=>t.k==='hall')))return toast('Only one leader\'s house.');if(planCost().n)return open('roadok');if(wallCost().n)return open('wallok');walling=0;paving=0;cancelPlace();placing=k;ghost=makeBuilding(k);ghost.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.55}});scene.add(ghost);close();toast('Walk to spot. Tap Place.')}
+function cancelPlace(){if(ghost)scene.remove(ghost);ghost=null;placing=null;if(moving&&moving.mesh)moving.mesh.visible=true;moving=null}
+let moving=null,mineB=null,manageB=null,caveNo=-1,claimG=null;
+const others=()=>S.builds.filter(b=>b!==moving);
+function roadSnap(p,r){const all=Object.assign({},WROADS,S.roads);let best=null,bd=r+5;for(const k in all){const[x,z]=tileXZ(k),d=dist(x,z,p.x,p.z);if(d<bd){bd=d;best=k}}
+ if(!best)return null;const[x,z]=tileXZ(best),[i,j]=best.split(',').map(Number),has=(a,b)=>all[a+','+b]?1:0,
+  alongX=has(i+1,j)+has(i-1,j)+has(i+2,j)+has(i-2,j)>=has(i,j+1)+has(i,j-1)+has(i,j+2)+has(i,j-2),off=r+1.6,side=(alongX?p.z-z:p.x-x)<0?-1:1;
+ for(const d of[side,-side]){const q=alongX?{x,z:z+d*off}:{x:x+d*off,z};q.r=Math.atan2(x-q.x,z-q.z);if(valid(q))return q}return null}
+function spot(){const rr=BUILD[placing].r,d=rr+2,p={x:S.x+Math.sin(hero.rotation.y)*d,z:S.z+Math.cos(hero.rotation.y)*d,r:hero.rotation.y+Math.PI};
+ if(!S.snap||placing==='tower')return p;let best=null,bd=3.5;
+ for(const b of others().concat(S.sites.filter(t=>t.k!=='wall'))){const gap=rr+BUILD[b.k].r+.05;if(dist(p.x,p.z,b.x,b.z)>gap+3.5)continue;const a=b.r||0;
+  for(const[ux,uz]of[[Math.cos(a),-Math.sin(a)],[-Math.cos(a),Math.sin(a)],[Math.sin(a),Math.cos(a)],[-Math.sin(a),-Math.cos(a)]]){const q={x:b.x+ux*gap,z:b.z+uz*gap,r:a},dd=dist(q.x,q.z,p.x,p.z);if(dd<bd&&valid(q)){bd=dd;best=q}}}
+ return best||roadSnap(p,rr)||p}
+function startMove(b){cancelPlace();cancelWalls();walling=0;paving=0;moving=b;placing=b.k;ghost=makeBuilding(b.k);ghost.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.55}});scene.add(ghost);if(b.mesh)b.mesh.visible=false;close();toast('Walk to new spot. Tap Place.')}
+const refund=k=>{const o={};for(const r in BUILD[k].c)o[r]=Math.floor(BUILD[k].c[r]/2);return o};
+function demolish(b){const i=S.builds.indexOf(b);if(i<0)return;S.builds.splice(i,1);if(b.mesh)bGroup.remove(b.mesh);
+ unhide();const back=refund(b.k);if(isPen(b.k)){if(b.n)back.coin=(back.coin||0)+b.n*(STOCKS[PENS[b.k].a].price>>1);for(const k in b.prod||{})back[k]=(back[k]||0)+b.prod[k]}
+ for(const k in back){S[k]+=back[k];if(k!=='coin'&&S.home)toChest(k,back[k])}
+ if(BUILD[b.k].job){const max=jobSlots(b.k);S.folk.filter(f=>f.job===b.k).slice(max).forEach(f=>f.job=null)}
+ if(b.k==='stable'&&!horses())S.riding=false;syncFolk();toast(BUILD[b.k].n+' removed.');beep(160,.4)}
+const jobSlots=k=>k==='bhut'?(count(k)?hutSlots():0):count(k)*(k==='farm'||isPen(k)||isTree(k)||k==='tower'||k==='smithy'||k==='kitchen'?1:2);
+/* ---------- mines ---------- */
+const mineAt=i=>S.builds.find(b=>b.k==='mine'&&b.cave===i);
+const nearBuild=()=>{let best=null,bd=1e9;for(const b of S.builds){const d=dist(S.x,S.z,b.x,b.z)-BUILD[b.k].r;if(d<1.8&&d<bd){bd=d;best=b}}return best};
+const caveNear=()=>CAVES.findIndex(c=>dist(S.x,S.z,c.x,c.z)<10);
+const mouth=(c,d)=>({x:c.x+Math.sin(c.a+Math.PI)*d,z:c.z+Math.cos(c.a+Math.PI)*d,r:c.a+Math.PI});
+function buildMine(i){if(year()<4||mineAt(i)||S.claim[i]!==undefined||!S.home)return;unhide();const c=BUILD.mine.c;if(!can(c))return toast('Not enough materials.');
+ for(const r in c){S.chest[r]=Math.max(0,(S.chest[r]||0)-c[r]);S[r]-=c[r]}
+ const q=mouth(CAVES[i],2.6),b={k:'mine',x:q.x,z:q.z,r:q.r,cave:i,ore:'copper'};S.builds.push(b);addBuildingMesh(b);toast('Mine built. Assign miners.');beep(300,.4)}
+function drawClaims(){if(claimG)scene.remove(claimG);claimG=new THREE.Group();for(const i in S.claim){const q=mouth(CAVES[i],2.6),g=makeBuilding('mine'),f=new THREE.Mesh(box(.9,.55,.06),mat(TOWNS[S.claim[i]].roof));f.position.set(0,3,0);g.add(f);g.position.set(q.x,height(q.x,q.z),q.z);g.rotation.y=q.r;claimG.add(g)}scene.add(claimG)}
+function managePanel(){const b=manageB;if(!b||!S.builds.includes(b))return'';const back=refund(b.k);
+ return row(BUILD[b.k].n,BUILD[b.k].d)+(b.k==='mine'?'':row('Move','Free. Workers stay.',btn('bmove','Move')))+row('Demolish',`Back: ${costText(back)||'nothing'}.${isPen(b.k)&&b.n?' Animals sold.':''}`,btn('bdemo','Demolish'))}
+function minePanel(i){const c=CAVES[i],b=mineAt(i);if(S.claim[i]!==undefined)return row('Claimed cave',`${TOWNS[S.claim[i]].n} mines here. Hand mining still allowed.`);
+ if(!b)return row('Build mine',year()<4?`Unlocks Year 4. Now Year ${year()}.`:`Needs ${costText(BUILD.mine.c)}. Uses chest too.`,btn('mbuild:'+i,'Build',year()<4||!S.home));
+ const n=S.folk.filter(f=>f.job==='mine').length;return row('Ore to dig',`Per miner daily: 3 copper or 2 iron.`,btn('more:copper','Copper',(b.ore||'copper')==='copper')+btn('more:iron','Iron',b.ore==='iron'))+row('Miners',n?`${n} assigned in village.`:'None. Assign in People.')}
 function wallSpot(p){let best=null,bd=5;for(const k in S.walls){if(S.walls[k]===3)continue;const[x,z]=tileXZ(k),d=dist(x,z,p.x,p.z);if(d<bd){bd=d;best={x,z}}}return best}
 function valid(p){const r=BUILD[placing].r,riv=Math.abs(p.x-riverAt(p.x,p.z));
- if(placing==='tower'){const w=wallSpot(p);return!!w&&!S.builds.concat(S.sites).some(b=>b.k==='tower'&&dist(w.x,w.z,b.x,b.z)<4)}
- if(placing==='bhut'&&(count('bhut')||S.sites.some(t=>t.k==='bhut')))return false;
+ if(placing==='tower'){const w=wallSpot(p);return!!w&&!others().concat(S.sites).some(b=>b.k==='tower'&&dist(w.x,w.z,b.x,b.z)<4)}
+ if(placing==='bhut'&&!moving&&(count('bhut')||S.sites.some(t=>t.k==='bhut')))return false;
  if(Math.abs(p.x)>HALF-4||Math.abs(p.z)>HALF-4||riv<r+3)return false;
  if(placing==='dock'&&riv>16)return false;
  if(!atHome(p.x,p.z,BUILD_R)||atHome(p.x,p.z,r+1.5)||nearTown(p.x,p.z,25)||nearCave(p.x,p.z,14+r)||onBridge(p.z)&&riv<9||dist(p.x,p.z,TP.x,TP.z)<r+4)return false;
- return !Object.keys(WROADS).some(k=>{const[x,z]=tileXZ(k);return dist(x,z,p.x,p.z)<r+.6})&&!S.builds.concat(S.sites.filter(t=>t.k!=='wall')).some(b=>dist(p.x,p.z,b.x,b.z)<r+BUILD[b.k].r)&&!Object.keys(S.walls).concat(siteCells()).some(k=>{const[x,z]=tileXZ(k);return dist(x,z,p.x,p.z)<r+.5})}
+ return !Object.keys(WROADS).some(k=>{const[x,z]=tileXZ(k);return dist(x,z,p.x,p.z)<r+.6})&&!others().concat(S.sites.filter(t=>t.k!=='wall')).some(b=>dist(p.x,p.z,b.x,b.z)<r+BUILD[b.k].r)&&!Object.keys(S.walls).concat(siteCells()).some(k=>{const[x,z]=tileXZ(k);return dist(x,z,p.x,p.z)<r+.5})}
 function place(){let p=spot();const k=placing,B=BUILD[k];
  if(!valid(p))return toast(k==='tower'?'Stand beside a wall.':k==='bhut'&&(count('bhut')||S.sites.some(t=>t.k==='bhut'))?'One hut per town.':!atHome(p.x,p.z,BUILD_R)?'Build near your camp.':k==='dock'?'Place beside the river.':'Cannot build there.');
- if(!can(bcost(k)))return toast('Not enough materials.');pay(bcost(k));if(k==='tower')p=wallSpot(p);
- nodes.forEach(n=>{if(dist(n.x,n.z,p.x,p.z)<B.r+1){S.gone[n.id]=1e9;drawNode(n)}});
- const st={k,x:p.x,z:p.z,r:hero.rotation.y+Math.PI,prog:0,need:workNeed(k)};
+ if(moving){const b=moving,q=k==='tower'?wallSpot(p):p;bGroup.remove(b.mesh);b.x=q.x;b.z=q.z;b.r=p.r;moving=null;addBuildingMesh(b);clearAround(b.x,b.z,B.r+1);cancelPlace();toast(B.n+' moved.');beep(300,.4);save();hud();return}
+ if(!can(bcost(k)))return toast('Not enough materials.');pay(bcost(k));if(k==='tower')p=Object.assign(wallSpot(p),{r:p.r});
+ nodes.forEach(n=>{if(!KIND[n.k].cave&&dist(n.x,n.z,p.x,p.z)<B.r+1){S.gone[n.id]=1e9;drawNode(n)}});
+ const st={k,x:p.x,z:p.z,r:p.r,prog:0,need:workNeed(k)};
  if(instant(k)){const b={k,x:st.x,z:st.z,r:st.r};S.builds.push(b);addBuildingMesh(b);toast(B.n+' planted.')}
  else{S.sites.push(st);drawSites();toast(needsBuilder(st)?'Site ready. Needs builders.':'Site ready. Tap Work.')}
  beep(300,.4);cancelPlace();save();hud()}
@@ -1514,9 +1554,10 @@ function nextDay(){villageDay()}
 function nextDay_(){
  const was=season();S.day++;const s=season(),msg=[];
  const bonus=count('store')?1.25:1,used={};
- S.folk.forEach(f=>{if(!f.job||f.follow||f.hurt)return;const y=v=>Math.round(v*bonus*(f.skill===f.job?1.5:1)*(f.clothed?1.1:1));
+ S.folk.forEach(f=>{if(!f.job||f.follow||f.hurt)return;const y=v=>Math.round(v*bonus*((f.skill===f.job||f.job==='mine'&&f.skill==='quarry')?1.5:1)*(f.clothed?1.1:1));
   if(f.job==='lumber'){S.wood+=y(8);S.stats.wood+=y(8)}
   if(f.job==='quarry')S.stone+=y(5);
+  if(f.job==='mine'){const ms=S.builds.filter(b=>b.k==='mine'),i=S.folk.filter(o=>o.job==='mine').indexOf(f),b=ms[i%ms.length];if(b){const ore=b.ore||'copper';S[ore]+=y(ore==='iron'?2:3)}}
   if(f.job==='lodge'){S.meat+=y(s===3?3:4);if(R()<.6)S.hide++}
   if(f.job==='dock')S.fish+=y(s===3?1:4);
 
@@ -1531,8 +1572,11 @@ function nextDay_(){
  const mouths=S.folk.length*2+S.kids.length;
  if(foodTotal()>=mouths)takeFood(mouths);else{takeFood(1e6);if(mouths&&S.folk.length){const i=S.folk.findIndex(f=>!f.spouse);if(i>=0&&R()<.5){msg.push(S.folk[i].name+' left hungry.');returnGear(S.folk[i]);S.folk.splice(i,1)}}}
  if(s===3&&S.home){const need=2+count('house');if(S.wood>=need)S.wood-=need;else{S.wood=0;S.hp=clamp(S.hp-(S.tools.coat||S.tools.cloak?8:25),1,100);msg.push('No firewood. Freezing!')}}
+ if(s===3&&was!==3)for(const id in S.gone)if(S.gone[id]===2e8){delete S.gone[id];const n=nodes.find(n=>n.id===id);if(n)drawNode(n)}
  for(const id in S.gone)if(S.gone[id]<=S.day){delete S.gone[id];const n=nodes.find(n=>n.id===id);if(n)drawNode(n)}
  if(s!==was){msg.unshift(SEASONS[s]+' arrives.');paintSeason();
+  if(s===0)for(const[t,y]of[[1,5],[4,6]])if(year()>=y&&!Object.values(S.claim).includes(t)){const i=CAVES.map((_,i)=>i).filter(i=>!mineAt(i)&&S.claim[i]===undefined).sort((a,b)=>dist(CAVES[a].x,CAVES[a].z,TOWNS[t].x,TOWNS[t].z)-dist(CAVES[b].x,CAVES[b].z,TOWNS[t].x,TOWNS[t].z))[0];
+   if(i!==undefined){S.claim[i]=t;msg.push(TOWNS[t].n+' claimed a mine.');drawClaims()}}
   if(s===0){S.age+=4;makeHero(S.look,S.sex,S.age);S.kids.forEach(k=>k.age+=4);S.folk.forEach(f=>f.age+=4);msg.push('A new year.');
    if(S.age>=54)S.hp=Math.min(S.hp,60)}
   if(S.spouse&&S.kids.length<4&&beds()>=S.folk.length&&R()<(S.kids.length?.25:.9)){const sex=R()<.5?'m':'f',k={id:S.nextId++,sex,name:pick(sex==='m'?NAMES_M:NAMES_F),age:0};S.kids.push(k);msg.push(k.name+' is born!')}
@@ -1688,7 +1732,7 @@ function open_(m){
   if(S.folk.length)h+=row(`Companions ${followers().length}/4`,'Jobs pause while following.');
   if(!S.folk.length)h=row('No settlers yet.','Build house. Visit towns.');
   S.folk.forEach(f=>{const slots=Object.keys(BUILD).filter(k=>BUILD[k].job&&count(k));
-   const taken=k=>S.folk.filter(o=>o.job===k&&o!==f).length>=(k==='bhut'?hutSlots():count(k)*(k==='farm'||isPen(k)||isTree(k)||k==='tower'||k==='smithy'||k==='kitchen'?1:2));
+   const taken=k=>S.folk.filter(o=>o.job===k&&o!==f).length>=jobSlots(k);
    h+=row(f.name+(f.spouse?' (spouse)':f.kin?' (sibling)':''),who(f.sex,f.age)+'. '+(f.job?BUILD[f.job].job:'Idle')+(f.skill?'. Skilled '+SKILL[f.skill]:''),f.age<16?'':followBtn(f)+btn('gr:'+f.id,'Gear')+slots.map(k=>btn(`j:${f.id}:${k}`,BUILD[k].job,f.job===k||taken(k))).join('')+(f.job?btn(`j:${f.id}:`,'Rest'):''))})}
  if(m==='mate'){const f=S.folk.find(f=>f.id===mateId);if(!f)return close();const g=f.gear||{};title=f.name;
   h=row(f.follow?'Following you':f.hurt?'Hurt. Resting today.':'Talk',`Health ${Math.round(f.hp===undefined?40:f.hp)}/40. ${armorText(g)}`,followBtn(f));
@@ -1722,6 +1766,9 @@ function open_(m){
  if(m==='sew'){title='Tailor shop';h=row('Cloth',`Linen ${S.lincloth}, wool ${S.woolcloth}.`)+'<div class="head">Bags</div>'+packRow(2)+packRow(3)+'<div class="head">For you</div>';
   for(const k in SEW){const[n,c]=SEW[k];h+=row(n,'Needs '+costText(c)+'.',btn('sew:'+k,'Sew',!can(c)),pic('s:'+k))}h+=row('Warm wool cloak','Winter protection. Needs 4 wool cloth.',btn('cloak',S.tools.cloak?'Owned':'Sew',S.tools.cloak||S.woolcloth<4));
   h+='<div class="head">For settlers</div>';if(!S.folk.length)h+=row('No settlers yet.','Recruit from towns.');S.folk.forEach(f=>h+=row(f.name,f.clothed?'Well dressed. Works harder.':'Needs 2 linen cloth.',btn('cloth:'+f.id,f.clothed?'Done':'Sew',f.clothed||S.lincloth<2)))}
+ if(m==='manage'){title='Manage';h=managePanel()}
+ if(m==='cave'){title='Cave';h=minePanel(caveNo)}
+ if(m==='mine'){title='Mine';h=mineB?minePanel(mineB.cave)+row('Demolish','Back: '+costText(refund('mine'))+'.',btn('mdemo','Demolish')):''}
  if(m==='bag'){title='Bag';h=`<small>${armorText(S.wear)}</small>`+gearView()+'<div class="head">Goods</div>'+goodsGrid()+'<small>Tap an item to drop.</small><div class="head">Tools and gear</div>'+toolGrid();
   h=`<small>Carrying ${Math.round(load_())} / ${bagCap()}${atCamp()?'. Camp chest in reach.':'.'}</small><br>`+h+'<div class="head">Meals</div>';let any=0;for(const k in MEALS)if(S.meals[k]>0){any=1;h+=row(`${MEALS[k][0]} (${S.meals[k]})`,MEALS[k][1],btn('meal:'+k,'Eat')+btn('drop:m:'+k,'Drop'),pic('m:'+k))}if(!any)h+=row('No meals.','Cook at campfire or kitchen.');h+=row('Quick eat','Best food in bag first.',btn('eat','Eat',!foodTotal()));h+=dropPanel()}
  if(m==='smelt'){title='Smelter';for(const k in SMELT)h+=row(`${cap(LABEL[k])} (${S[k]})`,'Needs '+costText(SMELT[k])+'.',btn('sm:'+k,'Smelt',!can(SMELT[k])),pic('g:'+k));h+=row('Ore',`Copper ${S.copper}, iron ${S.iron}. Mine in caves.`)}
@@ -1804,6 +1851,11 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='fol'||c==='home'){const f=S.folk.find(f=>f.id==x);if(f){if(c==='home'){f.follow=false;toast(f.name+' heads home.')}else if(followers().length<4&&!f.hurt&&f.age>=16){f.follow=true;toast(f.name+' follows you.')}syncFolk()}}
  if((c==='give'&&stock(y))||c==='take'){const f=S.folk.find(f=>f.id===mateId);if(f){f.gear=f.gear||{};const old=f.gear[x];if(old)S.gear[old]=stock(old)+1;if(c==='give'){S.gear[y]--;f.gear[x]=y}else delete f.gear[x];const m=folkMesh[f.id];if(m){m.userData.key=null;syncFolk()}}}
  if(c==='cancel'){cancelPlace();return close()}
+ if(c==='bmove'&&manageB)return startMove(manageB);
+ if(c==='bdemo'||c==='mdemo'){if(e.target.textContent!=='Sure?'){e.target.textContent='Sure?';return}demolish(c==='bdemo'?manageB:mineB);close();hud();save();return}
+ if(c==='mbuild')buildMine(+x);
+ if(c==='more'&&mineB)mineB.ore=x;
+ if(c==='mbuild'){mineB=mineAt(+x)||mineB;if(mineB&&mineB.cave===+x){save();hud();return open('mine')}}
  if(c==='b')return startPlace(x);
  if(c==='c'&&!S.tools[x]&&can(CRAFT[x].c)){pay(CRAFT[x].c);S.tools[x]=1;delete S.used[x];toast(CRAFT[x].n+' crafted.');beep(660,.3)}
  if(c==='j'){S.folk.find(f=>f.id==x).job=y||null;syncFolk()}
@@ -2051,7 +2103,7 @@ function insideInfo(){const x=insideAt;let kind,title,people=[],extra='';
 function openInside(x){insideAt=x;open('inside')}
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 function tapWorld(px,py){if(!running||placing||sheetOpen)return;ndc.set(px/innerWidth*2-1,1-py/innerHeight*2);ray.setFromCamera(ndc,cam);
- const hit=ray.intersectObjects([...S.builds.filter(b=>b.mesh&&b.k!=='farm'&&b.k!=='garden'&&!isPen(b.k)&&!isTree(b.k)).map(b=>b.mesh),...townHouses],true)[0];if(!hit)return;
+ const hit=ray.intersectObjects([...S.builds.filter(b=>b.mesh&&b.k!=='farm'&&b.k!=='garden'&&!isPen(b.k)&&!isTree(b.k)&&b.k!=='mine').map(b=>b.mesh),...townHouses],true)[0];if(!hit)return;
  let o=hit.object;while(o){const b=S.builds.find(b=>b.mesh===o);if(b)return openInside({b});if(o.userData.town)return openInside({town:o.userData.town});o=o.parent}}
 
 /* ---------- input ---------- */
@@ -2072,9 +2124,12 @@ function drawWList(){const el=$('wlist');el.style.display=wlistOpen?'flex':'none
  const cur=inHand(),list=['none',...ownedW(),...(S.tools.bow?['bow']:[])];
  el.innerHTML=list.map(k=>`<button role="option" aria-selected="${k===cur}" class="${k===cur?'on':''}" data-w="${k}">${k==='none'?'':`<img alt="" src="${thumb(k)}">`}<span>${k==='none'?'None':k==='bow'?'Bow':WEAPONS[k][0]}</span></button>`).join('')}
 $('eatb').addEventListener('click',()=>{if(!running||sheetOpen)return;eat();hud();save()});
+$('snapb').addEventListener('click',()=>{S.snap=!S.snap;save()});
+$('mng').addEventListener('click',()=>{if(!running||sheetOpen)return;const b=nearBuild();if(b){if(b.k==='mine'){mineB=b;return open('mine')}manageB=b;return open('manage')}caveNo=caveNear();if(caveNo>=0)open('cave')});
 $('wieldb').addEventListener('click',()=>{if(!running||sheetOpen)return;wlistOpen=!wlistOpen;drawWList()});
 $('wlist').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const k=b.dataset.w;S.wield=k;if(k==='bow')S.bowOff=false;holdWield();wlistOpen=false;drawWList();save()});
-function quickStep(){const on=running&&!sheetOpen;$('eatb').style.display=$('wieldb').style.display=on?'block':'none';if(!on&&wlistOpen){wlistOpen=false;drawWList()}}
+function quickStep(){const on=running&&!sheetOpen,nb=on&&!placing&&!paving&&!walling&&!wlistOpen?nearBuild():null,cv=on&&!placing&&!nb&&!wlistOpen?caveNear():-1;
+ $('mng').style.display=nb||cv>=0?'block':'none';$('mng').textContent=nb?'Manage':'Mine';$('snapb').style.display=on&&placing&&placing!=='tower'?'block':'none';$('snapb').textContent=S.snap?'Snap on':'Snap off';$('eatb').style.display=$('wieldb').style.display=on?'block':'none';if(!on&&wlistOpen){wlistOpen=false;drawWList()}}
 let drag=null,tap=null;ren.domElement.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX};tap={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()}});
 ren.domElement.addEventListener('pointerup',e=>{if(tap&&tap.id===e.pointerId&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<9&&performance.now()-tap.t<400)setTimeout(()=>tapWorld(e.clientX,e.clientY),60);tap=null});
 let camZ=1.3;try{camZ=+localStorage.getItem('hh-zoom')||1.3}catch(e){}
@@ -2227,7 +2282,7 @@ function step(dt){
   if(u.job==='bhut'&&!night&&S.sites[0]&&d<1.2){m.userData.armR.rotation.x=-1.2-Math.abs(Math.sin(performance.now()/180+u.i))}
   m.position.y=height(m.position.x,m.position.z)}
  if(S.hp<=0)die();
- if(placing){const p=spot();ghost.position.set(p.x,height(p.x,p.z)+.05,p.z);ghost.rotation.y=hero.rotation.y+Math.PI;const ok=valid(p)&&can(bcost(placing));ghost.scale.setScalar(ok?1:.8)}
+ if(placing){const p=spot();ghost.position.set(p.x,height(p.x,p.z)+.05,p.z);ghost.rotation.y=p.r;const ok=valid(p)&&(moving||can(bcost(placing)));ghost.scale.setScalar(ok?1:.8)}
  hudT-=dt;if(hudT<=0){hudT=.25;placeTrader();ageSacks();wearArmor(hero,S.wear);S.folk.forEach(f=>{const m=folkMesh[f.id];if(m){wearArmor(m,f.gear);if(!f.follow&&!f.job&&f.gear&&f.gear.w)hold(m,f.gear.w.replace(/^(cu|ir)_/,''),f.gear.w[0]==='c'?2:f.gear.w[0]==='i'?3:1)}});target=findTarget();$('act').textContent=target.label;$('act').style.opacity=target.t==='idle'?.55:1;S.builds.forEach(b=>{if(b.k==='garden'&&b.mesh){const c=b.mesh.userData.crops;c.visible=season()!==3;c.scale.y=b.ripe?1.2:.5}if(b.k==='farm'&&b.mesh){fillField(b.mesh,b.crop||'grain');const c=b.mesh.userData.crops;c.visible=!!b.sown;c.scale.y=b.ripe?1.2:.45}if(isTree(b.k)&&b.mesh){const u=b.mesh.userData,young=clamp(.45+(b.age||0)*.09,.45,1);b.mesh.scale.setScalar(young);u.fruit.visible=!!b.ripe;u.leaves.visible=season()!==3}});hud()}
  saveT+=dt;if(saveT>8){saveT=0;save()}
 }
@@ -2256,7 +2311,7 @@ function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return d&&(d.v
 function upgrade(d){if(d.v===1){d.v=2;d.home={x:0,z:0};d.seen={};d.found={};d.towns=fresh().towns;d.q=(d.q||0)+1;for(const id in d.gone)delete d.gone[id]}
  if(d.map===2){d.map=3;d.seen={};d.gone={}}
  if(d.map!==3){d.map=3;d.seen={};d.gone={};d.towns=d.towns||[];while(d.towns.length<5)d.towns.push({trust:0,got:[]});d.chest={};if(d.home)for(const k of ITEM)if(W[k]&&d[k]>0)d.chest[k]=d[k]}return d}
-function start(d){hid=null;setTopo(false);traderN=-1;cancelPlace();clearArrows();paving=0;plan={};planStart=null;drawPlan();closeMap();landT=0;S=Object.assign(fresh(),d);S.folk.forEach(f=>{if(f.age===undefined)f.age=20+f.id*7%20});if(!S.look)S.look=randLook(S.sex);makeHero(S.look,S.sex,S.age);nodes.forEach(n=>n.left=KIND[n.k].hits);syncWorld();syncFolk();dropSel=null;syncSacks();running=true;$('title').style.display='none';hud();save()}
+function start(d){hid=null;setTopo(false);traderN=-1;cancelPlace();clearArrows();paving=0;plan={};planStart=null;drawPlan();closeMap();landT=0;S=Object.assign(fresh(),d);S.folk.forEach(f=>{if(f.age===undefined)f.age=20+f.id*7%20});if(!S.look)S.look=randLook(S.sex);makeHero(S.look,S.sex,S.age);nodes.forEach(n=>n.left=KIND[n.k].hits);syncWorld();syncFolk();dropSel=null;syncSacks();drawClaims();running=true;$('title').style.display='none';hud();save()}
 let draft=null;
 function openMake(world){running=false;close();$('title').style.display='none';$('make').style.display='block';document.body.classList.add('making');
  draft=draft||{name:pick(NAMES_M),sex:'m',look:randLook('m'),typed:false};draft.world=world;drawMake();makeHero(draft.look,draft.sex);hero.position.set(0,height(0,6),6);hero.rotation.y=0}
