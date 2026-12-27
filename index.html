@@ -1500,7 +1500,7 @@ function builderTool(f){if(f.tool&&f.tool.uses>0)return true;
  if(noToolWarn<=0){noToolWarn=30;toast('Builders need hammers.')}return false}
 let autoT=0;
 function buildStep(dt){noToolWarn-=dt;autoT-=dt;
- if(S.autoBuild&&autoT<=0){autoT=2;let free=hutSlots()-S.folk.filter(f=>f.job==='bhut').length;let ch=false;for(const f of S.folk){if(free<=0)break;if(!f.job&&!f.follow&&!f.hurt&&f.age>=18){f.job='bhut';free--;ch=true}}if(ch)syncFolk()}
+ if(S.autoBuild&&autoT<=0){autoT=2;let free=hutSlots()-S.folk.filter(f=>f.job==='bhut').length;let ch=false;for(const f of S.folk){if(free<=0)break;if(!f.job&&!f.follow&&!f.hurt&&!f.trip&&f.age>=18){f.job='bhut';free--;ch=true}}if(ch)syncFolk()}
  if(!S.sites.length||S.t>.78||S.t<.2)return;
  for(const f of builders()){const st=S.sites[0];if(!st)return;const m=folkMesh[f.id];if(!m)continue;const p=sitePos(st);
   if(dist(m.position.x,m.position.z,p.x,p.z)>p.r+2.2)continue;if(!builderTool(f))continue;
@@ -1541,7 +1541,7 @@ function realmDay(msg){const R_=realm(),T=R_.t,short=TBASE.map(()=>[]);
   const st=S.towns[i];if(st.got.length&&!hostile(i)&&R()<Math.pow(t.pros/100,2)*.3){const j=st.got.shift(),p=TOWNS[i].people[j];p[0]=pick(p[1]==='m'?NAMES_M:NAMES_F);R_.names[i+'.'+j]=p[0];realmLog(`Settler ${p[0]} reached ${TOWNS[i].n}.`)}})}
 function myRealm(){const jobs=S.folk.filter(f=>f.job==='tower').length,people=1+S.folk.length+S.kids.length+(S.spouse?0:0),fighters=followers().length+jobs;
  const pros=S.home?Math.round(clamp(30+Math.min(30,foodTotal()/Math.max(1,people)*4)+Math.min(12,S.coin/8)+Math.min(20,S.builds.length*2)+(beds()>=S.folk.length?8:0),0,100)):0;return{people,fighters,pros}}
-function realmPanel(){const R_=realm(),T=R_.t,known=i=>!!S.found[i],tabs=[['towns','Towns'],['compare','Compare'],['rel','Relations'],['dip','Diplomacy']];
+function realmPanel(){const R_=realm(),T=R_.t,known=i=>!!S.found[i],tabs=[['towns','Towns'],['compare','Compare'],['rel','Relations'],['dip','Diplomacy'],['trade','Trade']];
  let h='<div class="tabs">'+tabs.map(([k,n])=>btn('rtab:'+k,n,realmTab===k)).join('')+'</div>';
  const unknown=i=>row('Unknown town','Visit to learn more.');
  const sign=v=>(v>=0?'+':'')+v;
@@ -1553,6 +1553,7 @@ function realmPanel(){const R_=realm(),T=R_.t,known=i=>!!S.found[i],tabs=[['town
  else if(realmTab==='rel'){TOWNS.forEach((t,i)=>{if(!known(i))return h+=unknown(i);const x=T[i];h+=`<div class="head">${t.n}</div>`+row(`${relName(x.rel)} to you (${sign(x.rel)})`,`Recruit trust ${S.towns[i].trust}/3.`+(hostile(i)?' Refuses trade, settlers.':''),btn('rgift:'+i,'Gift',foodTotal()<10||S.coin<5))});
   h+='<small>Gift: 10 food, 5 coin.</small><div class="head">Between towns</div>';TOWNS.flatMap((_,i)=>TOWNS.map((_,j)=>[i,j]).filter(p=>p[1]>i)).forEach(([i,j])=>{if(known(i)&&known(j))h+=row(`${TOWNS[i].n} and ${TOWNS[j].n}`,R_.ban[pairKey(i,j)]?'Trade banned by you.':'Trading.')});
   h+='<div class="head">News</div>'+(R_.log.map(l=>`<div class="row"><small>${l}</small></div>`).join('')||row('All quiet.','Nothing to report.'))}
+ else if(realmTab==='trade')h+=tradePanel();
  else{h+='<small>Bans cost goodwill. Broken bans sour relations.</small>';TOWNS.forEach((t,i)=>{if(!known(i))return h+=unknown(i);const x=T[i],no=hostile(i);h+=`<div class="head">${t.n}: ${relName(x.rel)}</div>`;
   TOWNS.map((_,j)=>j).filter(j=>j!==i&&known(j)).forEach(j=>{const on=R_.ban[pairKey(i,j)];h+=row(`Trade with ${TOWNS[j].n}`,on?'Banned.':'Allowed.',btn(`ban:${pairKey(i,j)}.${i}`,on?'Lift ban':'Ban',!on&&(no||hostile(j))))});
   const g=TBASE[i].sells,on=R_.ban[goodKey(i,g)];h+=row(`Selling ${GOODS[g].toLowerCase()} to towns`,on?'Banned.':'Allowed.',btn(`ban:${goodKey(i,g)}.${i}`,on?'Lift ban':'Ban',!on&&no));
@@ -1565,6 +1566,98 @@ function realmAct(c,x){const R_=realm();
   if(R_.ban[k]){delete R_.ban[k];ids.forEach(j=>R_.t[j].rel=clampRel(R_.t[j].rel+3));realmLog('You lifted a ban.')}
   else if(!ids.some(hostile)){R_.ban[k]=1;ids.forEach(j=>R_.t[j].rel=clampRel(R_.t[j].rel-6));realmLog(k[0]==='p'?`You banned ${TOWNS[ids[0]].n} and ${TOWNS[ids[1]].n} trading.`:`You banned ${TOWNS[ids[0]].n} selling ${GOODS[k.slice(2)].toLowerCase()}.`)}}}
 
+/* ---------- trade and couriers ---------- */
+const MAKES=[['grain','berry','fish','cabbage','carrot','onion','egg','milk','gseed','seeds','food','p:madder'],['stone','copper','iron','cubar','irbar'],['wood','hide','meat','cmeat','arrows','p:woad'],['grain','flax','wool','apple','pear','plum','thread','lincloth','fseed','feed','fert','food','p:weld'],['stone','iron','irbar','copper','iarrows']];
+const WANTS=[['stone','cubar','irbar','hide','wood'],['food','grain','wool','cmeat','cfish','meat','apple'],['grain','irbar','lincloth','bread','milk','cabbage'],['wood','iron','cubar','stone','fish'],['grain','wood','cmeat','fish','feed','lincloth']];
+const LOOSE={seeds:2,arrows:1,iarrows:3};
+const BAGP=[0,40,90,150],BAGS=[[1],[1,3],[1],[1,2],[1,3]];
+const tItem=(t,k)=>t==='b'?PACKS[k][0]:itemName(t,k);
+function basePrice(t,k){if(t==='g')return SELL[k]||LOOSE[k]||1;if(t==='p')return 2;if(t==='m')return MEALS[k][3];if(t==='b')return BAGP[k];
+ if(SMITH[k])return SMITH[k][3];if(k==='bow')return 25;if(k==='coat')return 35;if(ASTAT[k])return k.startsWith('ir')?35:k.startsWith('cu')?22:14;return CAPES[k]?14:10}
+const wanted=(i,t,k)=>WANTS[i].includes(k)||t==='g'&&EDIBLE[k]&&realm().t[i].food<realm().t[i].pop*3;
+const madeBy=(i,t,k)=>MAKES[i].includes(t==='g'?k:t+':'+k);
+const inTown=i=>dist(S.x,S.z,TOWNS[i].x,TOWNS[i].z)<18;
+const sellEach=(i,t,k,here)=>basePrice(t,k)*(madeBy(i,t,k)?.6:wanted(i,t,k)?1.5:1)*(here?1.2:1);
+const buyEach=(i,t,k,here)=>basePrice(t,k)*(here?1.7:2);
+function townSells(i){const out=[],add=(t,k)=>{if(!out.some(o=>o[0]===t&&o[1]===k))out.push([t,k])};
+ for(const m of MAKES[i])m.startsWith('p:')?add('p',m.slice(2)):add('g',m);
+ for(const v of['smith','cook','tailor'])for(const k of STOCK[i][v]){if(k==='arrows'||k==='cubar'||k==='irbar')add('g',k);else if(SMITH[k]||CRAFT[k])add('t',k);else if(k==='furcoat')add('t','coat');else if(MEALS[k])add('m',k);else if(WARES[k]&&WARES[k][3].cape)add('x',capeKey(WARES[k][3].cape))}
+ for(const n of BAGS[i])if((S.pack||0)<n)add('b',n);return out}
+const storeQty=(t,k)=>t==='g'?(k in LOOSE?S[k]:Math.floor(hid?hid[k]||0:chestOf(k))):t==='t'?(k in S.stash.t?1:0):S.stash[t][k]||0;
+const tradeQty=(src,t,k)=>Math.floor(src==='store'?storeQty(t,k):t==='t'?(S.tools[k]&&!inUse(k)?1:0):inBag(t,k));
+const wornPrice=(src,t,k)=>t==='t'?Math.max(.2,1-(src==='store'?S.stash.t[k]||0:S.used[k]||0)/durMax(k)):1;
+const sellTotal=(i,src,t,k,n,here)=>Math.floor(sellEach(i,t,k,here)*wornPrice(src,t,k)*n+1e-6);
+const buyTotal=(i,t,k,n,here)=>Math.ceil(buyEach(i,t,k,here)*n-1e-6);
+function takeFrom(src,t,k,n){if(t==='g'){if(k in LOOSE){S[k]-=n;return}
+  if(src==='store'){S.chest[k]=Math.max(0,(S.chest[k]||0)-n);if(hid)hid[k]-=n;else S[k]-=n}else S[k]-=n;return}
+ if(t==='t'){if(src==='store')delete S.stash.t[k];else{delete S.tools[k];delete S.used[k];if(S.wield===k)S.wield=''}return}
+ const o=src==='store'?S.stash[t]:bagSet(t);o[k]-=n;if(!o[k])delete o[k]}
+function giveTo(src,t,k,n){if(t==='b'){S.pack=Math.max(S.pack||0,+k);return}
+ if(t==='g'){S[k]=(S[k]||0)+n;return}
+ const o=src==='store'?S.stash:null;
+ if(t==='t'){const have=o?k in o.t:S.tools[k];if(!have){o?o.t[k]=0:S.tools[k]=1;n--}if(n>0){const q=o?o.x:S.gear;q[k]=(q[k]||0)+n}return}
+ const q=o?o[t]:bagSet(t);q[k]=(q[k]||0)+n}
+function townGets(i,t,k,n,coin){const x=realm().t[i];x.coin=Math.max(0,Math.min(200,x.coin-coin));if(t!=='g')return;
+ const g=k in GOODS?k:EDIBLE[k]?'food':'';if(g)x[g]=clamp(x[g]+n,0,300)}
+const freeHands=()=>S.folk.filter(f=>!f.job&&!f.follow&&!f.hurt&&!f.trip&&f.age>=18).sort((a,b)=>gearSlow(a)-gearSlow(b));
+const gearSlow=f=>Object.values(f.gear||{}).reduce((t,k)=>t+(ASTAT[k]?ASTAT[k][1]:0),0);
+/* returns '' when the trade went through, else why not */
+function trade(i,dir,src,t,k,n,how){if(!S.found[i])return'Not discovered';if(hostile(i))return'Town is hostile';if(n<1)return'Nothing to trade';
+ const here=how==='here';if(here&&!inTown(i))return'Not in town';
+ let coin;
+ if(dir==='sell'){if(tradeQty(src,t,k)<n)return'Not enough stock';coin=sellTotal(i,src,t,k,n,here);if(coin<1)return'Sell more at once'}
+ else{coin=buyTotal(i,t,k,n,here);if(S.coin<coin)return'Low coin';if(!townSells(i).some(o=>o[0]===t&&o[1]==k))return'Town does not sell it';
+  if(here&&t!=='b'&&!(k in LOOSE)&&load_()+itemW(t,k)*n>bagCap())return'Bag full'}
+ let f;if(!here){if(!S.home)return'No camp';f=freeHands()[0];if(!f)return'No free courier'}
+ if(dir==='sell'){takeFrom(src,t,k,n);townGets(i,t,k,n,coin)}else S.coin-=coin;
+ if(here){if(dir==='sell')S.coin+=coin;else{giveTo('bag',t,k,n);townGets(i,t,k,0,-coin)}}
+ else{f.trip=1;if(dir==='buy')townGets(i,t,k,0,-coin);(S.ship=S.ship||[]).push({f:f.id,town:i,dir,t,k,n,coin})}
+ return''}
+function shipDay(msg){const done=S.ship||[];S.ship=[];let coin=0;
+ for(const p of done){const f=S.folk.find(f=>f.id===p.f);if(f)delete f.trip;if(p.dir==='sell'){S.coin+=p.coin;coin+=p.coin}else giveTo('store',p.t,p.k,p.n)}
+ S.folk.forEach(f=>delete f.trip);if(done.length)msg.push(`Courier${done.length>1?'s':''} back${coin?` (+${coin} coin)`:''}.`);
+ for(const o of S.orders||[]){if(o.paused)continue;const have=storeQty(o.t,o.k);let n=o.n;
+  if(o.dir==='sell'){n=Math.min(n,have-o.keep);o.stall=n<1?'Not enough stock':trade(o.town,o.dir,'store',o.t,o.k,n,'send')}
+  else{if(o.keep){n=Math.min(n,o.keep-have);if(n<1){o.stall='Stocked';continue}}o.stall=trade(o.town,o.dir,'store',o.t,o.k,n,'send')}}}
+let trTown=0,trDir='sell',trSrc='store',trSel=null,trN=1,trKeep=0;
+function tradePanel(){const ids=TOWNS.map((_,i)=>i).filter(i=>S.found[i]);if(!ids.length)return row('No towns discovered.','Explore to trade.');
+ if(!ids.includes(trTown))trTown=ids[0];const i=trTown,here=inTown(i),src=here?'bag':atCamp()?trSrc:'store';
+ let h='<div class="tabs">'+ids.map(j=>btn('t_town:'+j,TOWNS[j].n,j===i)).join('')+'</div>';
+ if(hostile(i))return h+row('They refuse to trade.','Mend relations first.');
+ const out=(S.ship||[]).length;
+ h+=row(here?'You are here':'By courier',here?'Instant, from bag. Better prices.':`Takes 1 day. Free ${freeHands().length}, away ${out}.`)+'<div class="tabs">'+btn('t_dir:sell','Sell',trDir==='sell')+btn('t_dir:buy','Buy',trDir==='buy')+'</div>';
+ if(!here&&atCamp()&&trDir==='sell')h+='<div class="tabs">'+btn('t_src:store','From stores',trSrc==='store')+btn('t_src:bag','From bag',trSrc==='bag')+'</div>';
+ const mine=(S.orders||[]).filter(o=>o.town===i);
+ if(mine.length){h+='<div class="head">Daily orders</div>';for(const o of mine)h+=row(`${cap(o.dir)} ${o.n} ${tItem(o.t,o.k)}`,`${o.keep?(o.dir==='sell'?'Keep ':'Up to ')+o.keep+'. ':''}${o.paused?'Paused.':o.stall?'Stalled: '+o.stall+'.':'Running.'}`,btn('t_pause:'+o.id,o.paused?'Resume':'Pause')+btn('t_cancel:'+o.id,'Cancel'))}
+ let list;
+ if(trDir==='buy')list=townSells(i);
+ else{list=[];for(const k of[...ITEM,...Object.keys(LOOSE)])if(k!=='coin')list.push(['g',k]);
+  const keys=(a,b)=>Object.keys(src==='store'?a:b);
+  for(const k of keys(S.stash.t,S.tools))if(k!=='cloak')list.push(['t',k]);for(const t of['x','m','p'])for(const k of keys(S.stash[t],bagSet(t)))list.push([t,k]);
+  for(const o of(S.orders||[]))if(o.town===i&&o.dir==='sell'&&!list.some(q=>q[0]===o.t&&q[1]===o.k))list.push([o.t,o.k]);
+  list=list.filter(([t,k])=>tradeQty(src,t,k)>0)}
+ h+=`<div class="head">${trDir==='sell'?'Your goods':'They sell'}</div>`;if(!list.length)h+=row('Nothing to sell.','Store goods first.');
+ for(const[t,k]of list){const sel=trSel&&trSel[0]===t&&trSel[1]==k,have=trDir==='sell'?tradeQty(src,t,k):here?inBag(t==='b'?'g':t,k)||0:t==='b'?0:storeQty(t,k);
+  const each=trDir==='sell'?sellEach(i,t,k,here)*wornPrice(src,t,k):buyEach(i,t,k,here);
+  const tag=trDir==='sell'?(madeBy(i,t,k)?' Local, pays less.':wanted(i,t,k)?' Wanted, pays more.':''):'';
+  h+=row(`${cap(tItem(t,k))}${t==='b'?'':` (${have})`}`,`${+each.toFixed(1)} coin each.${tag}`,btn(`t_sel:${t}.${k}`,sel?'Close':trDir==='sell'?'Sell':'Buy'));
+  if(sel){const tot=trDir==='sell'?sellTotal(i,src,t,k,trN,here):buyTotal(i,t,k,trN,here);
+   h+=row(`Amount ${trN}`,`Total ${tot} coin. You have ${S.coin}.`,btn('t_n:-10','-10')+btn('t_n:-1','-1')+btn('t_n:1','+1')+btn('t_n:10','+10')+btn('t_n:max','Max'))
+    +row(here?'Trade now':'Send once',here?'':'Courier leaves today.',btn('t_go',here?cap(trDir):'Send'));
+   if(t!=='b')h+=row(`${trDir==='sell'?'Keep at least':'Stop at'} ${trKeep||(trDir==='sell'?0:'none')}`,'Daily order uses stores.',btn('t_keep:-10','-10')+btn('t_keep:-1','-1')+btn('t_keep:1','+1')+btn('t_keep:10','+10'))+row('Every day',`${cap(trDir)} ${trN} daily.`,btn('t_daily','Set daily'))}}
+ return h}
+function tradeAct(c,x){const i=trTown,here=inTown(i),src=here?'bag':atCamp()&&trDir==='sell'?trSrc:'store';
+ const max=()=>{if(!trSel)return 1;const[t,k]=trSel;if(t==='b'||t==='t')return 1;if(trDir==='sell')return Math.max(1,tradeQty(src,t,k));
+  let m=Math.floor(S.coin/buyEach(i,t,k,here));if(here&&!(k in LOOSE))m=Math.min(m,Math.floor((bagCap()-load_())/itemW(t,k)+1e-6));return clamp(m,1,999)};
+ if(c==='t_town'){trTown=+x;trSel=null}if(c==='t_dir'){trDir=x;trSel=null}if(c==='t_src'){trSrc=x;trSel=null}
+ if(c==='t_sel'){const[t,k]=x.split('.');trSel=trSel&&trSel[0]===t&&trSel[1]==k?null:[t,t==='b'?+k:k];trN=1;trKeep=0}
+ if(c==='t_n')trN=x==='max'?max():clamp(trN+ +x,1,999);
+ if(c==='t_keep')trKeep=clamp(trKeep+ +x,0,999);
+ if(c==='t_go'&&trSel){const why=trade(i,trDir,src,trSel[0],trSel[1],trN,here?'here':'send');if(why)toast(why+'.');else{toast(here?(trDir==='sell'?'Sold.':'Bought.'):'Courier sent.');beep(700,.2);trSel=null}}
+ if(c==='t_daily'&&trSel){if(!S.home)return toast('Need a camp.');S.orders=S.orders||[];const[t,k]=trSel;S.orders=S.orders.filter(o=>!(o.town===i&&o.t===t&&o.k===k&&o.dir===trDir));
+  S.orders.push({id:S.nextId++,town:i,dir:trDir,t,k,n:trN,keep:trKeep});toast('Daily order set. Starts tomorrow.');beep(700,.2);trSel=null}
+ if(c==='t_pause'){const o=(S.orders||[]).find(o=>o.id==x);if(o){o.paused=!o.paused;o.stall=''}}
+ if(c==='t_cancel')S.orders=(S.orders||[]).filter(o=>o.id!=x)}
 function nextDay(){villageDay()}
 function nextDay_(){
  const was=season();S.day++;const s=season(),msg=[];
@@ -1581,6 +1674,7 @@ function nextDay_(){
  barnDay(S.folk.filter(f=>f.job==='barn'&&!f.follow&&!f.hurt).length);
  cookDay(S.folk.filter(f=>f.job==='kitchen'&&!f.follow&&!f.hurt).length);
  realmDay(msg);
+ shipDay(msg);
  smithRepair();
  S.folk.forEach(f=>f.hurt=false);
  S.builds.forEach(b=>{if(b.k==='garden'){if(s===3){b.ripe=false;b.age=0}else if((b.age=(b.age||0)+1)>=2)b.ripe=true}if(b.k==='farm'&&b.sown){const c=b.crop||'grain',C=CROPS[c];if(c==='carrot'){if(!b.ripe&&S.day-(b.since||0)>=sdays())b.ripe=true}else if(s===C.ripe&&(c!=='onion'||S.day>b.since+1))b.ripe=true;if(s===3&&c!=='onion')b.ripe=b.sown=false}
@@ -1752,7 +1846,7 @@ function open_(m){
   if(!S.folk.length)h=row('No settlers yet.','Build house. Visit towns.');
   S.folk.forEach(f=>{const slots=Object.keys(BUILD).filter(k=>BUILD[k].job&&count(k));
    const taken=k=>S.folk.filter(o=>o.job===k&&o!==f).length>=jobSlots(k);
-   h+=row(f.name+(f.spouse?' (spouse)':f.kin?' (sibling)':''),who(f.sex,f.age)+'. '+(f.job?BUILD[f.job].job:'Idle')+(f.skill?'. Skilled '+SKILL[f.skill]:''),f.age<16?'':followBtn(f)+btn('gr:'+f.id,'Gear')+slots.map(k=>btn(`j:${f.id}:${k}`,BUILD[k].job,f.job===k||taken(k))).join('')+(f.job?btn(`j:${f.id}:`,'Rest'):''))})}
+   h+=row(f.name+(f.spouse?' (spouse)':f.kin?' (sibling)':''),who(f.sex,f.age)+'. '+(f.trip?'Courier, away':f.job?BUILD[f.job].job:'Idle')+(f.skill?'. Skilled '+SKILL[f.skill]:''),f.age<16||f.trip?'':followBtn(f)+btn('gr:'+f.id,'Gear')+(f.trip?[]:slots).map(k=>btn(`j:${f.id}:${k}`,BUILD[k].job,f.job===k||taken(k))).join('')+(f.job?btn(`j:${f.id}:`,'Rest'):''))})}
  if(m==='mate'){const f=S.folk.find(f=>f.id===mateId);if(!f)return close();const g=f.gear||{};title=f.name;
   h=row(f.follow?'Following you':f.hurt?'Hurt. Resting today.':'Talk',`Health ${Math.round(f.hp===undefined?40:f.hp)}/40. ${armorText(g)}`,followBtn(f));
   h+=gearView(f);h+=row('Need spares?','Craft spare gear. Armor: smithy. Bows use your arrows.')}
@@ -1768,7 +1862,7 @@ function open_(m){
  if(m==='hall'){title="Leader's house";h=row('Family hearth','Sleep until morning.',btn('rest','Rest'))+row('Your people','Jobs and followers.',btn('goto:people','Open'))+row('Realm affairs','Towns and diplomacy.',btn('goto:realm','Open'))}
  if(m==='camp'){title='Campfire';h=(S.home?row('Chest',`${Math.round(chestLoad())} of ${chestCap()} stored.`,btn('goto:chest','Open',!atCamp())):'')+row('Cook','Simple recipes.',btn('campcook','Cook'))+row('Eat meal','Restores hunger.',btn('eat','Eat',!foodTotal()))+row('Rest','Sleep by the fire.',btn('rest','Rest'))+row('Need settlers?','Visit towns. Check Map.')}
  if(m==='town'){const t=TOWNS[townI],st=S.towns[townI],free=beds()-S.folk.length;title=t.n;
-  h=row(t.d,`Trust ${st.trust}/3. Free beds ${free}.`)+row('Give gift','10 food, 5 coin. +1 trust.',btn('gift','Gift',st.trust>=3||foodTotal()<10||S.coin<5));
+  h=row(t.d,`Trust ${st.trust}/3. Free beds ${free}.`)+row('Trade','Buy or sell anything.',btn('ttrade','Trade',hostile(townI)))+row('Give gift','10 food, 5 coin. +1 trust.',btn('gift','Gift',st.trust>=3||foodTotal()<10||S.coin<5));
   t.people.forEach((p,j)=>{if(st.got.includes(j))return;const locked=st.trust<=j||hostile(townI);
    h+=row(`${p[0]} (${who(p[1],townAge(townI,j))})`,`Skilled ${SKILL[p[2]]}. ${hostile(townI)?'Town is hostile.':locked?'Needs trust '+(j+1)+'.':'Willing to move.'}`,btn('rec:'+j,'Recruit',locked||free<=0))});
   if(st.got.length===3)h+=row('Nobody left to recruit.','Thriving towns refill sooner.')}
@@ -1841,6 +1935,8 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='x')return close();
  if(c==='export')return exportSave();
  if(c==='rtab'||c==='rgift'||c==='ban')realmAct(c,x);
+ if(c.startsWith('t_'))tradeAct(c,x);
+ if(c==='ttrade'){realmTab='trade';trTown=townI;trSel=null;return open('realm')}
  if(c==='hair'||c==='beard'){S.look[c]=+x;makeHero(S.look,S.sex,S.age);save()}
  if(c==='wall'){if(planCost().n)return open('roadok');cancelPlace();paving=0;walling=+x;wlast=null;close();return toast(walling<0?'Walk over walls.':'Walk to draw wall.')}
  if(c==='wyes'){if(confirmWalls()){toast('Wall sites marked.');save()}return close()}
@@ -1870,7 +1966,7 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='wear'&&stock(y)){if(S.wear[x])S.gear[S.wear[x]]=stock(S.wear[x])+1;S.gear[y]--;S.wear[x]=y}
  if(c==='unwear'&&S.wear[x]){S.gear[S.wear[x]]=stock(S.wear[x])+1;delete S.wear[x]}
  if(c==='gr'){mateId=+x;return open('mate')}
- if(c==='fol'||c==='home'){const f=S.folk.find(f=>f.id==x);if(f){if(c==='home'){f.follow=false;toast(f.name+' heads home.')}else if(followers().length<4&&!f.hurt&&f.age>=16){f.follow=true;toast(f.name+' follows you.')}syncFolk()}}
+ if(c==='fol'||c==='home'){const f=S.folk.find(f=>f.id==x);if(f){if(c==='home'){f.follow=false;toast(f.name+' heads home.')}else if(followers().length<4&&!f.hurt&&!f.trip&&f.age>=16){f.follow=true;toast(f.name+' follows you.')}syncFolk()}}
  if((c==='give'&&stock(y))||c==='take'){const f=S.folk.find(f=>f.id===mateId);if(f){f.gear=f.gear||{};const old=f.gear[x];if(old)S.gear[old]=stock(old)+1;if(c==='give'){S.gear[y]--;f.gear[x]=y}else delete f.gear[x];const m=folkMesh[f.id];if(m){m.userData.key=null;syncFolk()}}}
  if(c==='cancel'){cancelPlace();return close()}
  if(c==='barn'){const n=barnMake(x,1e6);if(n){toast('Done.');beep(520,.2)}}
@@ -2307,7 +2403,7 @@ function step(dt){
   m.position.y=height(m.position.x,m.position.z)}
  if(S.hp<=0)die();
  if(placing){const p=spot();ghost.position.set(p.x,height(p.x,p.z)+.05,p.z);ghost.rotation.y=p.r;const ok=valid(p)&&(moving||can(bcost(placing)));ghost.scale.setScalar(ok?1:.8)}
- hudT-=dt;if(hudT<=0){hudT=.25;placeTrader();ageSacks();wearArmor(hero,S.wear);S.folk.forEach(f=>{const m=folkMesh[f.id];if(m){wearArmor(m,f.gear);if(!f.follow&&!f.job&&f.gear&&f.gear.w)hold(m,f.gear.w.replace(/^(cu|ir)_/,''),f.gear.w[0]==='c'?2:f.gear.w[0]==='i'?3:1)}});target=findTarget();$('act').textContent=target.label;$('act').style.opacity=target.t==='idle'?.55:1;S.builds.forEach(b=>{if(b.k==='garden'&&b.mesh){const c=b.mesh.userData.crops;c.visible=season()!==3;c.scale.y=b.ripe?1.2:.5}if(b.k==='farm'&&b.mesh){fillField(b.mesh,b.crop||'grain');const c=b.mesh.userData.crops;c.visible=!!b.sown;c.scale.y=b.ripe?1.2:.45}if(isTree(b.k)&&b.mesh){const u=b.mesh.userData,young=clamp(.45+(b.age||0)*.09,.45,1);b.mesh.scale.setScalar(young);u.fruit.visible=!!b.ripe;u.leaves.visible=season()!==3}});hud()}
+ hudT-=dt;if(hudT<=0){hudT=.25;placeTrader();ageSacks();wearArmor(hero,S.wear);S.folk.forEach(f=>{const m=folkMesh[f.id];if(m){m.visible=!f.trip;wearArmor(m,f.gear);if(!f.follow&&!f.job&&f.gear&&f.gear.w)hold(m,f.gear.w.replace(/^(cu|ir)_/,''),f.gear.w[0]==='c'?2:f.gear.w[0]==='i'?3:1)}});target=findTarget();$('act').textContent=target.label;$('act').style.opacity=target.t==='idle'?.55:1;S.builds.forEach(b=>{if(b.k==='garden'&&b.mesh){const c=b.mesh.userData.crops;c.visible=season()!==3;c.scale.y=b.ripe?1.2:.5}if(b.k==='farm'&&b.mesh){fillField(b.mesh,b.crop||'grain');const c=b.mesh.userData.crops;c.visible=!!b.sown;c.scale.y=b.ripe?1.2:.45}if(isTree(b.k)&&b.mesh){const u=b.mesh.userData,young=clamp(.45+(b.age||0)*.09,.45,1);b.mesh.scale.setScalar(young);u.fruit.visible=!!b.ripe;u.leaves.visible=season()!==3}});hud()}
  saveT+=dt;if(saveT>8){saveT=0;save()}
 }
 function draw(){
