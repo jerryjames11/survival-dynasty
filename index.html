@@ -34,7 +34,7 @@ body.making #shoot{display:none!important}
 .doll{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#3a2c1c;border-radius:10px;min-width:0}
 #doll{width:auto;height:270px;max-width:100%;object-fit:contain;aspect-ratio:1/2;touch-action:none;cursor:grab}
 .goods{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;padding:6px 0}
-#sheet .good small{font-size:10px;line-height:1.1;margin:0;pointer-events:none;text-align:center}#sheet .good{height:74px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center}.good svg{width:30px;height:30px;pointer-events:none}.good b{font-size:12px;pointer-events:none}
+#sheet .good small{font-size:10px;line-height:1.1;margin:0;pointer-events:none;text-align:center}#sheet .good{height:74px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center}.good svg{width:30px;height:30px;pointer-events:none}.good img{width:40px;height:40px;pointer-events:none}.qty{display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0}.qty b{min-width:52px;text-align:center;font-size:20px}.qty button{min-width:52px;padding:10px}.dropbox{text-align:center}.dropbox>button{width:100%;padding:12px;margin:6px 0}.good b{font-size:12px;pointer-events:none}
 #pick{position:fixed;left:8px;right:8px;bottom:8px;max-height:70%;overflow:auto;background:#2e2216;border:2px solid var(--gold);border-radius:12px;padding:10px;z-index:9;box-shadow:0 0 0 100vmax #0008}
 #pick .pic{width:64px;height:64px}
 .mini-act{position:fixed;right:36px;width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);background:#5a4426ee;z-index:5;padding:0;font-size:13px;font-weight:bold;touch-action:none;display:none}
@@ -241,7 +241,7 @@ function wearArmor(g,w){const u=g.userData,key=Object.values(w||{}).sort().join(
   if(slot==='boots')for(const l of[u.shinL,u.shinR])put(l,p=>p.add(tube(.12,.108,.22),c,0,-.245,0).add(ball(.114),d,0,-.352,.052,0,0,0,1,.66,1.58))}}
 
 /* ---------- state ---------- */
-function fresh(){return{v:2,world:WORLD,map:3,chest:{},sdays:3,realm:null,used:{},awear:{},sites:[],walls:{},autoBuild:false,selfCraft:true,selfTier:'st',wield:'',bowOff:false,ward:{},hasHood:0,gear:{},wear:{},arrows:0,iarrows:0,roads:{},egg:0,milk:0,wool:0,flax:0,carrot:0,cabbage:0,onion:0,apple:0,pear:0,plum:0,thread:0,lincloth:0,woolcloth:0,riding:false,copper:0,iron:0,cubar:0,irbar:0,meat:0,fish:0,berry:0,grain:0,meals:{},buff:{},cavesFound:{},look:null,points:[],guide:null,plants:{madder:0,woad:0,weld:0},pots:{red:0,blue:0,yellow:0,green:0},home:null,seen:{},found:{},towns:[0,1,2,3,4].map(()=>({trust:0,got:[]})),wood:0,stone:0,food:0,hide:0,coin:0,seeds:0,x:0,z:6,hp:100,hunger:100,stam:100,t:.3,day:0,
+function fresh(){return{v:2,world:WORLD,map:3,chest:{},sacks:[],sdays:3,realm:null,used:{},awear:{},sites:[],walls:{},autoBuild:false,selfCraft:true,selfTier:'st',wield:'',bowOff:false,ward:{},hasHood:0,gear:{},wear:{},arrows:0,iarrows:0,roads:{},egg:0,milk:0,wool:0,flax:0,carrot:0,cabbage:0,onion:0,apple:0,pear:0,plum:0,thread:0,lincloth:0,woolcloth:0,riding:false,copper:0,iron:0,cubar:0,irbar:0,meat:0,fish:0,berry:0,grain:0,meals:{},buff:{},cavesFound:{},look:null,points:[],guide:null,plants:{madder:0,woad:0,weld:0},pots:{red:0,blue:0,yellow:0,green:0},home:null,seen:{},found:{},towns:[0,1,2,3,4].map(()=>({trust:0,got:[]})),wood:0,stone:0,food:0,hide:0,coin:0,seeds:0,x:0,z:6,hp:100,hunger:100,stam:100,t:.3,day:0,
  tools:{},builds:[],folk:[],gone:{},q:0,stats:{wood:0},name:pick(NAMES_M),sex:'m',age:18,gen:1,spouse:null,kids:[],rep:0,nextId:1}}
 let S=fresh(),running=false,placing=null;
 
@@ -1201,6 +1201,7 @@ function findTarget(){
  if(walling)return{t:'stopwall',label:'Stop wall'};
  if(placing)return{t:'place',label:'Place here'};
  for(const a of animals)if(!a.dead&&dist(x,z,a.x,a.z)<(a.k==='wolf'?3:4))return{t:'animal',a,label:{wolf:'Fight wolf',deer:'Hunt deer',boar:'Hunt boar',rabbit:'Catch rabbit'}[a.k]};
+ if(nearSacks().some(q=>q.items.some(i=>fits(i)>0)))return{t:'sack',label:'Pick up'};
  for(const st of S.sites){const p=sitePos(st);if(dist(x,z,p.x,p.z)<p.r+1.2)return{t:'work',st,label:'Work'}}
  if(dist(x,z,TP.x,TP.z)<3.5)return{t:'trade',label:'Trade'};
  if(atHome(x,z,2.8))return{t:'camp',label:'Campfire'};
@@ -1224,6 +1225,7 @@ function findTarget(){
   if(b.k==='tailorshop')return{t:'open',m:'sew',label:'Sew'};
   if(b.k==='farm'){if(b.ripe)return{t:'harvest',b,label:'Harvest'};if(!b.sown)return{t:'field',b,label:'Sow'}}}}
  for(const f of S.folk){const m=folkMesh[f.id];if(m&&!f.follow&&f.age>=16&&dist(x,z,m.position.x,m.position.z)<2.2)return{t:'mate',id:f.id,label:'Talk'}}
+ if(nearSacks().length)return{t:'sackfull',label:'Sack'};
  if(Math.abs(x-riverAt(x,z))<6)return{t:'fish',label:'Fish'};
  return{t:'idle',label:'Act'};
 }
@@ -1234,6 +1236,7 @@ function act_(){
  const mining=g.t==='node'&&['rock','copper','iron'].includes(g.n.k),wk=weaponK(),sw=g.t==='animal'&&!!wk&&wk.includes('sword');
  const item=g.t==='fish'&&S.tools.rod?'rod':sw?'sword':g.t==='animal'&&wk?'spear':mining?'pick':'axe';hold(hero,item,g.t==='animal'&&wk?metalOf(wk):tier(item)||1);
  const tire=v=>{if(S.stam<v){toast('Too tired. Rest.');return false}S.stam-=v;return true};
+ if(g.t==='sack'||g.t==='sackfull')return takeSacks();
  if(g.t==='mate'){mateId=g.id;return open('mate')}
  if(g.t==='place')return place();
  if(g.t==='work'){if(needsBuilder(g.st))return toast('Needs builders.');if(!S.tools.hammer)return toast('Craft a hammer first.');if(!tire(3))return;hold(hero,'hammer',1);addWork(g.st,1);wearTool('hammer');beep(260,.1);return}
@@ -1513,7 +1516,7 @@ function die(){const h=heirs()[0];if(h){toast(succeed(h))}else{S.hp=60;S.hunger=
 
 /* ---------- menus ---------- */
 let sheetOpen=null;
-function close(){pickOpen=false;freeDoll();sheetOpen=null;$('sheet').style.display='none'}
+function close(){pickOpen=false;dropSel=null;freeDoll();sheetOpen=null;$('sheet').style.display='none'}
 function row(t,sub,btns,pic){return`<div class="row">${pic?`<img class="pic" alt="" src="${pic}">`:''}<div>${t}<small>${sub}</small></div><div class="btns">${btns||''}</div></div>`}
 const btn=(a,l,off)=>`<button data-a="${a}" ${off?'disabled':''}>${l}</button>`;
 let mateId=0;
@@ -1583,8 +1586,39 @@ function icon(k){const P=(d,f,st)=>`<path d="${d}" fill="${f||'none'}"${st?` str
  seeds:C(10,21,3,'#c8a050')+C(19,23,3,'#c8a050')+C(15,14,3,'#e0b860')+C(23,13,3,'#c8a050')+C(8,11,3,'#e0b860'),coin:C(16,16,12,'#e0b04a')+C(16,16,8,'#f0cc70'),
  arrows:arr('#9a9a94'),iarrows:arr('#e0e6f0'),madder:flower('#c0402a'),woad:flower('#4a6ab8'),weld:flower('#e0c030')};
  return`<svg viewBox="0 0 32 32" aria-hidden="true">${I[k]||C(16,16,10,'#999')}</svg>`}
+/* ---------- dropping and sacks ---------- */
+let dropSel=null,dropN=1,sackG=null;
+const itemName=(t,k)=>t==='g'?(k==='arrows'?'Stone arrows':k==='iarrows'?'Iron arrows':k==='seeds'?'Seeds':cap(LABEL[k]||k)):t==='p'?cap(k):t==='m'?MEALS[k][0]:WEAPONS[k]||ASTAT[k]||CAPES[k]||k==='hammer'||k==='bow'?gearName(k):toolName(k);
+const itemW=(t,k)=>t==='g'?W[k]:t==='p'?.2:t==='m'?1:t==='x'?gearW(k):WEAPONS[k]||k==='bow'?4:3;
+const inBag=(t,k)=>Math.floor(t==='g'?Math.max(0,bagOf(k)):t==='p'?S.plants[k]||0:t==='m'?S.meals[k]||0:t==='x'?S.gear[k]||0:S.tools[k]?1:0);
+const inUse=k=>k===inHand()||k==='bow'&&!S.bowOff;
+function toolGrid(){const list=Object.keys(S.tools).filter(k=>S.tools[k]&&k!=='coat'&&k!=='cloak').map(k=>['t',k,1]).concat(Object.keys(S.gear).filter(k=>S.gear[k]>0).map(k=>['x',k,S.gear[k]]));
+ return`<div class="goods">${list.map(([t,k,n])=>{const nm=itemName(t,k),tag=t==='t'&&inUse(k)?'In use':t==='x'?'Spare':'';return`<button class="good" data-a="drop:${t}:${k}" aria-label="${nm} ${n}" title="${nm}"><img alt="" src="${thumb(k)}">${n>1?`<b>${n}</b>`:''}<small>${tag||nm}</small></button>`}).join('')||'None.'}</div>`}
+function dropPanel(){if(!dropSel)return'';const[t,k]=dropSel,have=inBag(t,k),nm=itemName(t,k);let body;
+ if(t==='t'&&inUse(k))body=`<p>In use. ${k==='bow'?'Remove bow in gear boxes first.':'Choose other with Wield first.'}</p>`;
+ else if(!have)body='<p>None in bag. Camp chest only.</p>';
+ else{dropN=clamp(dropN,1,have);body=`<p>In bag: ${have}</p><div class="qty">${btn('qty:-1','&minus;',dropN<=1)}<b>${dropN}</b>${btn('qty:1','+',dropN>=have)}${btn('qty:all','All',dropN>=have)}</div>${btn('dropit','Drop '+dropN)}<small>Sack lasts two seasons.</small>`}
+ return`<div id="pick" class="dropbox"><h2>${nm}<button data-a="dclose">Close</button></h2>${body}</div>`}
+const dayNow=()=>S.day+(S.t+.8)%1;
+function dropItem(){if(!dropSel)return;const[t,k]=dropSel,n=Math.min(dropN,inBag(t,k));if(n<1||t==='t'&&inUse(k))return;
+ const over=wet(S.x,S.z),x=over?S.x:S.x+Math.sin(hero.rotation.y)*.9,z=over?S.z:S.z+Math.cos(hero.rotation.y)*.9,it={t,k,n};
+ if(t==='g')S[k]-=n;else if(t==='p')S.plants[k]-=n;else if(t==='m')S.meals[k]-=n;else if(t==='x')S.gear[k]-=n;
+ else{it.used=S.used[k]||0;delete S.tools[k];delete S.used[k];if(S.wield===k)S.wield=''}
+ S.sacks.push({x,z,y:over?hero.position.y:height(x,z),at:dayNow(),items:[it]});dropSel=null;syncSacks();toast(`Dropped ${n} ${itemName(t,k).toLowerCase()}.`);save()}
+const nearSacks=()=>(S.sacks||[]).filter(q=>dist(S.x,S.z,q.x,q.z)<1.9);
+const fits=it=>{const w=itemW(it.t,it.k);if(it.t==='t'&&S.tools[it.k])return 0;return w?Math.max(0,Math.min(it.n,Math.floor((BAG-load_())/w+1e-6))):it.n};
+function takeSacks(){let got=0,left=false,own=false;for(const q of nearSacks()){for(const it of q.items){const n=fits(it),{t,k}=it;
+   if(n){if(t==='g')S[k]=(S[k]||0)+n;else if(t==='p')S.plants[k]=(S.plants[k]||0)+n;else if(t==='m')S.meals[k]=(S.meals[k]||0)+n;else if(t==='x')S.gear[k]=(S.gear[k]||0)+n;else{S.tools[k]=1;if(it.used)S.used[k]=it.used}it.n-=n;got+=n}
+   if(it.n>0){if(t==='t'&&S.tools[k])own=true;else left=true}}
+  q.items=q.items.filter(i=>i.n>0)}
+ S.sacks=S.sacks.filter(q=>q.items.length);syncSacks();toast(left?(got?'Took some. Bag full.':'Bag full.'):own?'Already own that tool.':'Picked up.');beep(500);save()}
+function syncSacks(){if(sackG)scene.remove(sackG);sackG=new THREE.Group();const cloth_m=mat(0xa8844e),tie=mat(0x5a3a1c);
+ for(const q of S.sacks||[]){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.SphereGeometry(.36,8,6),cloth_m),neck=new THREE.Mesh(cyl(.1,.14,.16,7),tie),top=new THREE.Mesh(cyl(.17,.09,.14,7),cloth_m);
+  b.scale.y=.85;b.position.y=.29;neck.position.y=.62;top.position.y=.75;g.add(b,neck,top);g.position.set(q.x,q.y,q.z);sackG.add(g)}
+ scene.add(sackG)}
+function ageSacks(){const n=S.sacks.length;if(!n)return;S.sacks=S.sacks.filter(q=>dayNow()-q.at<2*sdays());if(S.sacks.length!==n)syncSacks()}
 function goodsGrid(){const list=['coin',...Object.keys(SELL),'seeds','arrows','iarrows'].map(k=>[k,Math.floor(S[k]||0),k==='arrows'?'Stone arrows':k==='iarrows'?'Iron arrows':k==='seeds'?'Seeds':cap(LABEL[k])]).concat(Object.keys(DYE).map(k=>[k,S.plants[k],cap(k)])).filter(x=>x[1]>0);
- return`<div class="goods">${list.map(([k,n,nm])=>`<button class="good" data-a="name:${k}" aria-label="${nm} ${n}" title="${nm}">${icon(k)}<b>${n}</b><small>${nm}</small></button>`).join('')||'Empty.'}</div>`}
+ return`<div class="goods">${list.map(([k,n,nm])=>`<button class="good" data-a="drop:${Object.hasOwn(DYE,k)?'p':'g'}:${k}" aria-label="${nm} ${n}" title="${nm}">${icon(k)}<b>${n}</b><small>${nm}</small></button>`).join('')||'Empty.'}</div>`}
 $('sheet').addEventListener('pointerdown',e=>{if(e.target.id!=='doll')return;dollDrag=e.clientX;e.target.setPointerCapture(e.pointerId)});
 $('sheet').addEventListener('pointermove',e=>{if(e.target.id!=='doll'||dollDrag===null)return;dollRot+=(e.clientX-dollDrag)*.015;dollDrag=e.clientX;drawDoll()});
 for(const ev of['pointerup','pointercancel'])$('sheet').addEventListener(ev,()=>dollDrag=null);
@@ -1640,8 +1674,8 @@ function open_(m){
  if(m==='sew'){title='Tailor shop';h=row('Cloth',`Linen ${S.lincloth}, wool ${S.woolcloth}.`)+'<div class="head">For you</div>';
   for(const k in SEW){const[n,c]=SEW[k];h+=row(n,'Needs '+costText(c)+'.',btn('sew:'+k,'Sew',!can(c)),pic('s:'+k))}h+=row('Warm wool cloak','Winter protection. Needs 4 wool cloth.',btn('cloak',S.tools.cloak?'Owned':'Sew',S.tools.cloak||S.woolcloth<4));
   h+='<div class="head">For settlers</div>';if(!S.folk.length)h+=row('No settlers yet.','Recruit from towns.');S.folk.forEach(f=>h+=row(f.name,f.clothed?'Well dressed. Works harder.':'Needs 2 linen cloth.',btn('cloth:'+f.id,f.clothed?'Done':'Sew',f.clothed||S.lincloth<2)))}
- if(m==='bag'){title='Bag';h=`<small>${armorText(S.wear)}</small>`+gearView()+'<div class="head">Goods</div>'+goodsGrid();
-  h=`<small>Carrying ${Math.round(load_())} / ${BAG}${atCamp()?'. Camp chest in reach.':'.'}</small><br>`+h+'<div class="head">Meals</div>';let any=0;for(const k in MEALS)if(S.meals[k]>0){any=1;h+=row(`${MEALS[k][0]} (${S.meals[k]})`,MEALS[k][1],btn('meal:'+k,'Eat'),pic('m:'+k))}if(!any)h+=row('No meals.','Cook at campfire or kitchen.');h+=row('Plain food','Restores hunger.',btn('eat','Eat',S.food<1))}
+ if(m==='bag'){title='Bag';h=`<small>${armorText(S.wear)}</small>`+gearView()+'<div class="head">Goods</div>'+goodsGrid()+'<small>Tap an item to drop.</small><div class="head">Tools and gear</div>'+toolGrid();
+  h=`<small>Carrying ${Math.round(load_())} / ${BAG}${atCamp()?'. Camp chest in reach.':'.'}</small><br>`+h+'<div class="head">Meals</div>';let any=0;for(const k in MEALS)if(S.meals[k]>0){any=1;h+=row(`${MEALS[k][0]} (${S.meals[k]})`,MEALS[k][1],btn('meal:'+k,'Eat')+btn('drop:m:'+k,'Drop'),pic('m:'+k))}if(!any)h+=row('No meals.','Cook at campfire or kitchen.');h+=row('Plain food','Restores hunger.',btn('eat','Eat',S.food<1));h+=dropPanel()}
  if(m==='smelt'){title='Smelter';for(const k in SMELT)h+=row(`${cap(LABEL[k])} (${S[k]})`,'Needs '+costText(SMELT[k])+'.',btn('sm:'+k,'Smelt',!can(SMELT[k])),pic('g:'+k));h+=row('Ore',`Copper ${S.copper}, iron ${S.iron}. Mine in caves.`)}
  if(m==='smith'){title='Smithy';let ah='<div class="head">Armor</div>';for(const k in ASTAT){const c=armorCost(k),[b,sl]=ASTAT[k];ah+=row(`${armorName(k)} (${stock(k)} spare)`,`Blocks ${Math.round(b*100)}%, slows ${Math.round(sl*100)}%. Needs ${costText(c)}.`,btn('arm:'+k,'Forge',!can(c)))}
   ah+='<div class="head">Spare weapons for companions</div>';for(const k of['cu_spear','cu_sword','ir_spear','ir_sword']){const c=SMITH[k][2];ah+=row(`${WEAPONS[k][0]} (${stock(k)} spare)`,'Needs '+costText(c)+'.',btn('spare:'+k,'Forge',!can(c)))}
@@ -1698,6 +1732,10 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='fix'){const it=repairList().find(r=>r.id===x);if(it&&can(it.c)){pay(it.c);const[kind,k]=x.split('.');if(kind==='t')delete S.used[k];else delete S.awear[k];toast(it.n+' repaired.');beep(660,.3)}}
  if(c==='slot'){slotSel=x;pickOpen=true}
  if(c==='pclose')pickOpen=false;
+ if(c==='drop'){dropSel=[x,y];dropN=1}
+ if(c==='qty')dropN=x==='all'?1e6:dropN+ +x;
+ if(c==='dclose')dropSel=null;
+ if(c==='dropit')dropItem();
  if(['wear','unwear','give','take','cwear','coff','wield','bowt','garm','hoodt','hair','beard'].includes(c))pickOpen=false;
  if(c==='name'){const b=e.target.closest('[data-a]');return toast(b.title)}
  if(c==='wield'&&S.tools[x]){S.wield=x;holdWield()}
@@ -2128,7 +2166,7 @@ function step(dt){
   m.position.y=height(m.position.x,m.position.z)}
  if(S.hp<=0)die();
  if(placing){const p=spot();ghost.position.set(p.x,height(p.x,p.z)+.05,p.z);ghost.rotation.y=hero.rotation.y+Math.PI;const ok=valid(p)&&can(bcost(placing));ghost.scale.setScalar(ok?1:.8)}
- hudT-=dt;if(hudT<=0){hudT=.25;placeTrader();wearArmor(hero,S.wear);S.folk.forEach(f=>{const m=folkMesh[f.id];if(m){wearArmor(m,f.gear);if(!f.follow&&!f.job&&f.gear&&f.gear.w)hold(m,f.gear.w.replace(/^(cu|ir)_/,''),f.gear.w[0]==='c'?2:f.gear.w[0]==='i'?3:1)}});target=findTarget();$('act').textContent=target.label;$('act').style.opacity=target.t==='idle'?.55:1;S.builds.forEach(b=>{if(b.k==='garden'&&b.mesh){const c=b.mesh.userData.crops;c.visible=season()!==3;c.scale.y=b.ripe?1.2:.5}if(b.k==='farm'&&b.mesh){fillField(b.mesh,b.crop||'grain');const c=b.mesh.userData.crops;c.visible=!!b.sown;c.scale.y=b.ripe?1.2:.45}if(isTree(b.k)&&b.mesh){const u=b.mesh.userData,young=clamp(.45+(b.age||0)*.09,.45,1);b.mesh.scale.setScalar(young);u.fruit.visible=!!b.ripe;u.leaves.visible=season()!==3}});hud()}
+ hudT-=dt;if(hudT<=0){hudT=.25;placeTrader();ageSacks();wearArmor(hero,S.wear);S.folk.forEach(f=>{const m=folkMesh[f.id];if(m){wearArmor(m,f.gear);if(!f.follow&&!f.job&&f.gear&&f.gear.w)hold(m,f.gear.w.replace(/^(cu|ir)_/,''),f.gear.w[0]==='c'?2:f.gear.w[0]==='i'?3:1)}});target=findTarget();$('act').textContent=target.label;$('act').style.opacity=target.t==='idle'?.55:1;S.builds.forEach(b=>{if(b.k==='garden'&&b.mesh){const c=b.mesh.userData.crops;c.visible=season()!==3;c.scale.y=b.ripe?1.2:.5}if(b.k==='farm'&&b.mesh){fillField(b.mesh,b.crop||'grain');const c=b.mesh.userData.crops;c.visible=!!b.sown;c.scale.y=b.ripe?1.2:.45}if(isTree(b.k)&&b.mesh){const u=b.mesh.userData,young=clamp(.45+(b.age||0)*.09,.45,1);b.mesh.scale.setScalar(young);u.fruit.visible=!!b.ripe;u.leaves.visible=season()!==3}});hud()}
  saveT+=dt;if(saveT>8){saveT=0;save()}
 }
 function draw(){
@@ -2156,7 +2194,7 @@ function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return d&&(d.v
 function upgrade(d){if(d.v===1){d.v=2;d.home={x:0,z:0};d.seen={};d.found={};d.towns=fresh().towns;d.q=(d.q||0)+1;for(const id in d.gone)delete d.gone[id]}
  if(d.map===2){d.map=3;d.seen={};d.gone={}}
  if(d.map!==3){d.map=3;d.seen={};d.gone={};d.towns=d.towns||[];while(d.towns.length<5)d.towns.push({trust:0,got:[]});d.chest={};if(d.home)for(const k of ITEM)if(W[k]&&d[k]>0)d.chest[k]=d[k]}return d}
-function start(d){hid=null;setTopo(false);traderN=-1;cancelPlace();clearArrows();paving=0;plan={};planStart=null;drawPlan();closeMap();landT=0;S=Object.assign(fresh(),d);S.folk.forEach(f=>{if(f.age===undefined)f.age=20+f.id*7%20});if(!S.look)S.look=randLook(S.sex);makeHero(S.look,S.sex,S.age);nodes.forEach(n=>n.left=KIND[n.k].hits);syncWorld();syncFolk();running=true;$('title').style.display='none';hud();save()}
+function start(d){hid=null;setTopo(false);traderN=-1;cancelPlace();clearArrows();paving=0;plan={};planStart=null;drawPlan();closeMap();landT=0;S=Object.assign(fresh(),d);S.folk.forEach(f=>{if(f.age===undefined)f.age=20+f.id*7%20});if(!S.look)S.look=randLook(S.sex);makeHero(S.look,S.sex,S.age);nodes.forEach(n=>n.left=KIND[n.k].hits);syncWorld();syncFolk();dropSel=null;syncSacks();running=true;$('title').style.display='none';hud();save()}
 let draft=null;
 function openMake(world){running=false;close();$('title').style.display='none';$('make').style.display='block';document.body.classList.add('making');
  draft=draft||{name:pick(NAMES_M),sex:'m',look:randLook('m'),typed:false};draft.world=world;drawMake();makeHero(draft.look,draft.sex);hero.position.set(0,height(0,6),6);hero.rotation.y=0}
