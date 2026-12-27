@@ -31,8 +31,8 @@ div.good svg{width:32px;height:32px}
 body.making #shoot{display:none!important}
 #sheet.tall{max-height:93%}
 .gv{display:grid;grid-template-columns:84px minmax(0,1fr) 84px;gap:8px}.gcol{display:flex;flex-direction:column;gap:8px;justify-content:center}
-#sheet .slot{height:70px;padding:3px;font-size:12px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden}
-#sheet .slot small{font-size:11px;opacity:.75;margin:0}#sheet .slot.on{border:2px solid var(--gold)}
+#sheet .slot{height:94px;padding:3px;font-size:12px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden}
+#sheet .slot img{width:44px;height:44px;flex:none;pointer-events:none}#sheet .slot small{font-size:11px;opacity:.75;margin:0}#sheet .slot.on{border:2px solid var(--gold)}
 .doll{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#3a2c1c;border-radius:10px;min-width:0}
 #doll{width:auto;height:270px;max-width:100%;object-fit:contain;aspect-ratio:1/2;touch-action:none;cursor:grab}
 .goods{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;padding:6px 0}
@@ -233,7 +233,7 @@ const armorCost=k=>{if(k==='wd_shield')return{wood:8,hide:2};if(k.slice(3)==='sh
 const armorSum=(w,i)=>Object.values(w||{}).reduce((t,k)=>t+(ASTAT[k]?ASTAT[k][i]:0),0);
 /* a bow needs both hands, so a shield on the back blocks nothing then */
 const blockOf=(w,bow)=>armorSum(w,0)-(bow&&w&&w.shield?ASTAT[w.shield][0]:0);
-const armorText=w=>`Blocks ${Math.round(armorSum(w,0)*100)}%. Speed -${Math.round(armorSum(w,1)*100)}%.`;
+const armorText=w=>{const sl=Math.round(armorSum(w,1)*100);return`Blocks ${Math.round(armorSum(w,0)*100)}%. ${sl?`Speed -${sl}%.`:'No slowdown.'}`};
 const WEAPONS={spear:['Stone spear',2],cu_spear:['Copper spear',3],ir_spear:['Iron spear',4],cu_sword:['Copper sword',4],ir_sword:['Iron sword',6]};
 const CAPES={cape_s:['Short cape','short'],cape_l:['Long cape','long']};
 const capeKey=v=>v==='short'?'cape_s':v==='long'?'cape_l':null;
@@ -1775,7 +1775,10 @@ function gearView(f){
  const worn=n=>n==='Hair'?(S.sex==='f'?HAIR_F:HAIR_M)[S.look.hair||0]:n==='Beard'?BEARDS[+S.look.beard||0]:AK[n]?metal(g[AK[n]]):n==='Weapon'?((f?g.w:weaponK())?WEAPONS[f?g.w:weaponK()][0].replace('Copper','Cu').replace('Stone ',''):'None'):
   n==='Bow'?(f?(g.bow?'Equipped':'Empty'):S.tools.bow&&!S.bowOff?`${S.arrows+S.iarrows} arrows`:'Empty'):
   n==='Cape'?(f?(g.cape?CAPES[g.cape][1]:'Empty'):S.look.cape==='none'?'Empty':S.look.cape):cap(S.look.garment);
- const slot=n=>`<button class="slot ${n===slotSel?'on':''}" data-a="slot:${n}" aria-pressed="${n===slotSel}"><span>${n}</span><small>${cap(worn(n))}</small></button>`;
+ /* picture of whatever sits in the box, nothing when empty */
+ const shown=n=>{if(n==='Hair'||n==='Beard'){const k=n.toLowerCase();return headThumb(k,+S.look[k]||0)}
+  const k=AK[n]?g[AK[n]]:n==='Weapon'?(f?g.w:weaponK()):n==='Bow'?((f?g.bow:S.tools.bow&&!S.bowOff)?'bow':''):n==='Cape'?(f?g.cape:capeKey(S.look.cape)):S.look.garment;return k?thumb(k):''};
+ const slot=n=>{const img=shown(n);return`<button class="slot ${n===slotSel?'on':''}" data-a="slot:${n}" aria-pressed="${n===slotSel}">${img?`<img alt="" src="${img}">`:''}<span>${n}</span><small>${cap(worn(n))}</small></button>`};
  const opt=(label,sub,a,l,th)=>row(label,sub,a?btn(a,l):'<span>Wearing</span>',th&&thumb(th));
  let o='';const n=slotSel;
  if(AK[n]){const a=AK[n];for(const k of Object.keys(ASTAT).filter(k=>k.slice(3)===a)){const on=g[a]===k;if(on||stock(k))o+=opt(armorName(k),`Blocks ${Math.round(ASTAT[k][0]*100)}%, slows ${Math.round(ASTAT[k][1]*100)}%.${stock(k)?' Spare: '+stock(k):''}${on&&!f?' '+armorLeft(a)+'% left.':''}`,on?'':(f?`give:${a}:${k}`:`wear:${a}:${k}`),'Wear',k)}
