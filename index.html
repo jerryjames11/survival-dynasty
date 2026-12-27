@@ -106,6 +106,8 @@ body.making #mini,body.making #topo{display:none!important}
 .pbar button{flex:1;padding:14px;font-size:17px}
 #title h1{font-size:36px;color:var(--gold)}
 #title button{width:100%;padding:14px;font-size:17px}
+#title{overflow-y:auto;justify-content:safe center}#title.picking>*:not(h1):not(#slots):not(#err){display:none}
+#slots{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px}.slot_{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:left}.slot_.cur{border-color:var(--gold)}.slot_ small{display:block;color:var(--mut)}.slot_ div{display:flex;gap:6px;margin-top:8px}#title .slot_ button{flex:1;padding:9px 0;font-size:13px}#title [hidden]{display:none}
 .ci svg{width:26px;height:26px;vertical-align:middle;margin-right:8px}
 </style>
 </head>
@@ -126,10 +128,12 @@ body.making #mini,body.making #topo{display:none!important}
 <h1>Survival Dynasty</h1>
 <p>Build a village. Found a dynasty.</p>
 <button id="cont" hidden>Continue</button>
+<button id="slotsb" hidden>Load game</button>
 <button id="new">New game</button>
 <button id="exp" hidden>Export save</button>
 <button id="imp">Import save</button>
 <input id="impf" type="file" accept=".json,application/json" hidden>
+<div id="slots" hidden></div>
 <p id="err"></p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
@@ -137,7 +141,10 @@ body.making #mini,body.making #topo{display:none!important}
 "use strict";
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('err').textContent='3D library failed. Reload page.';}
-const KEY='hearth-heir-v1',DAY=100,SEASONS=['Spring','Summer','Autumn','Winter'],SDAYS=3;
+const BASEKEY='hearth-heir-v1',SLOTKEY='hearth-heir-slot',NSLOTS=5,slotKey=n=>n>1?BASEKEY+'-'+n:BASEKEY;
+const curSlot=()=>{let n=1;try{n=+localStorage.getItem(SLOTKEY)||1}catch(e){}return n>=1&&n<=NSLOTS?n:1};
+let SLOT=curSlot(),KEY=slotKey(SLOT);
+const DAY=100,SEASONS=['Spring','Summer','Autumn','Winter'],SDAYS=3;
 const R=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const NEWKEY='hearth-heir-new';
@@ -1005,19 +1012,39 @@ function drawRoads(){const set={},wetSet={};
  for(const k in WROADS){const[x,z]=tileXZ(k);if(S.builds.some(b=>dist(x,z,b.x,b.z)<BUILD[b.k].r+.8))continue;set[k]=WROADS[k]}
  for(const k in S.roads){const[x,z]=tileXZ(k);if(wet(x,z))wetSet[k]=S.roads[k];else set[k]=S.roads[k]}
  paintTracks(set);drop(roadMesh);const g=roadGeo(wetSet,0);roadMesh=g&&new THREE.Mesh(g,roadMat);if(roadMesh)scene.add(roadMesh)}
-function drawPlan(){drop(planMesh);const g=roadGeo(plan,.07);planMesh=g&&new THREE.Mesh(g,planMat);if(planMesh)scene.add(planMesh)}
+let planSkip={};
+const planLineMat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});
+/* preview follows the same smooth lines the built road will */
+function ribbonGeo(set){const P=[],C=[],col=new THREE.Color(),white=new THREE.Color(0xffffff),all=Object.assign({},set);
+ for(const k in set){const[i,j]=k.split(',').map(Number);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const n=(i+a)+','+(j+b);if(!all[n]&&roadAt(n))all[n]=roadAt(n)}}
+ const v=(x,z)=>{P.push(x,height(x,z)+.22,z);C.push(col.r,col.g,col.b)},tri=(a,b,c)=>{v(...a);v(...b);v(...c)};
+ for(const l of trackLines(all).lines){const dx=l.x1-l.x0,dz=l.z1-l.z0,len=Math.hypot(dx,dz)||.01,n=Math.max(1,Math.ceil(len/.5)),nx=-dz/len*.75,nz=dx/len*.75;col.set(ROADS[l.t].col).lerp(white,.3);
+  for(let i=0;i<n;i++){const x=l.x0+dx*i/n,z=l.z0+dz*i/n,X=l.x0+dx*(i+1)/n,Z=l.z0+dz*(i+1)/n;tri([x+nx,z+nz],[x-nx,z-nz],[X+nx,Z+nz]);tri([X+nx,Z+nz],[x-nx,z-nz],[X-nx,Z-nz])}
+  for(const[cx,cz]of[[l.x0,l.z0],[l.x1,l.z1]])for(let a=0;a<8;a++)tri([cx,cz],[cx+Math.cos(a*.785)*.75,cz+Math.sin(a*.785)*.75],[cx+Math.cos((a+1)*.785)*.75,cz+Math.sin((a+1)*.785)*.75])}
+ if(!P.length)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return g}
+let planLine=null;
+function drawPlan(){drop(planMesh);drop(planLine);const dry={},damp={};for(const k in plan){const[x,z]=tileXZ(k);(wet(x,z)?damp:dry)[k]=plan[k]}
+ const g=roadGeo(damp,.07);planMesh=g&&new THREE.Mesh(g,planMat);if(planMesh)scene.add(planMesh);
+ const r=Object.keys(dry).length?ribbonGeo(dry):null;planLine=r&&new THREE.Mesh(r,planLineMat);if(planLine)scene.add(planLine)}
+/* tap a planned tile to take it out, tap the same spot to put it back */
+function tapPlan(x,z){const near=set=>{let best=null,bd=2;for(const k in set){const[a,b]=tileXZ(k),d=dist(a,b,x,z);if(d<bd){bd=d;best=k}}return best};
+ const k=near(plan),back=near(planSkip);
+ if(back&&(!k||dist(...tileXZ(back),x,z)<dist(...tileXZ(k),x,z))){plan[back]=planSkip[back];delete planSkip[back];drawPlan();hud();return toast('Tile put back.')}
+ if(!k)return;const[a,b]=tileXZ(k);if(wet(a,b)&&inRoadWater())return toast('Get out of water first.');
+ planSkip[k]=plan[k];delete plan[k];drawPlan();hud();beep(300,.08);toast('Tile removed.')}
+function tapGround(){const o=ray.ray.origin,d=ray.ray.direction;for(let t=1;t<200;t+=.25){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(y<=Math.max(height(x,z),0)+.2)return tapPlan(x,z)}}
 const tileXZ=k=>k.split(',').map(v=>v*2+1),wet=(x,z)=>Math.abs(x-riverAt(x,z))<4.6&&!onBridge(z);
 function planCost(){let stone=0,wood=0;for(const k in plan){stone+=ROADS[plan[k]].stone;const[x,z]=tileXZ(k);if(!S.roads[k]&&wet(x,z))wood+=3}return{stone,wood,n:Object.keys(plan).length}}
 function confirmPlan(){const c=planCost();if(S.stone<c.stone||S.wood<c.wood)return false;S.stone-=c.stone;S.wood-=c.wood;
  const cells=[];for(const k in plan){S.roads[k]=plan[k];const[x,z]=tileXZ(k);if(!wet(x,z))cells.push([x,z])}
  nodes.forEach(n=>{if(!KIND[n.k].cave&&cells.some(c=>Math.abs(n.x-c[0])<1.8&&Math.abs(n.z-c[1])<1.8)){S.gone[n.id]=1e9;drawNode(n)}});
- plan={};paving=0;drawPlan();drawRoads();return true}
-function cancelPlan(){plan={};paving=0;drawPlan();if(planStart&&inRiver(S.x,S.z)){S.x=planStart.x;S.z=planStart.z}}
+ plan={};planSkip={};paving=0;drawPlan();drawRoads();return true}
+function cancelPlan(){planSkip={};plan={};paving=0;drawPlan();if(planStart&&inRiver(S.x,S.z)){S.x=planStart.x;S.z=planStart.z}}
 let paving=0,paveWarn=0;
 function paveAt(x,z){if(!paving)return;const key=rkey(x,z),cur=S.roads[key];
  if(paving<0){if(cur&&!(Math.abs(Math.floor(x/2)*2+1-riverAt(Math.floor(x/2)*2+1,z))<4.6&&inRoadWater())){delete S.roads[key];drawRoads()}return}
  if((WROADS[key]||0)>=paving&&!cur)return;
- if(plan[key]===paving)return;if(cur===paving){if(plan[key]){delete plan[key];drawPlan()}return}
+ if(planSkip[key]||plan[key]===paving)return;if(cur===paving){if(plan[key]){delete plan[key];drawPlan()}return}
  if(Object.keys(S.roads).length+Object.keys(plan).length>=1500)return;
  if(!planCost().n)planStart={x:S.x-Math.sin(hero.rotation.y)*1.5,z:S.z-Math.cos(hero.rotation.y)*1.5};
  if(planStart&&inRiver(planStart.x,planStart.z))planStart={x:S.x,z:S.z};
@@ -1983,7 +2010,7 @@ function open_(m){
   h=row(`Builders ${have.length}/${lv+1}`,have.map(f=>f.name+(f.tool&&f.tool.uses>0?` (hammer ${f.tool.uses})`:' (no hammer)')).join(', ')||'None assigned. Use People.')+row('Auto-fill',S.autoBuild?'On. Takes idle adults.':'Off.',btn('auto',S.autoBuild?'Turn off':'Turn on'))+row('Allow self-crafting',S.selfCraft?'Uses your materials.':'Off. Spares only.',btn('selfc',S.selfCraft?'Turn off':'Turn on'))+row('Hammers they make',`${TIER[S.selfTier].n}: ${costText(TIER[S.selfTier].c)}.`,Object.keys(TIER).map(k=>btn('tier:'+k,TIER[k].n,S.selfTier===k)).join(''))+row('Spare hammers',`${stock('hammer')} in storage. Craft menu.`)+row(up?'Upgrade':'Top level',up?`${lv+2} builders. Needs ${costText(up)}.`:'Five builders.',up?btn('hutup','Upgrade',!can(up)):'');
   h+='<div class="head">Sites</div>'+(S.sites.map((t,i)=>row(siteName(t),i?'Waiting.':'Building now.',i?btn('sfirst:'+i,'First'):'')).join('')||row('Nothing to build.','Use Build menu.'))}
  if(m==='realm'){title='Realm';h=realmPanel()}
- if(m==='help'){title='Help';h=row('Backup','Keep a copy of your game.',btn('export','Export save'))+row('Season length',`${sdays()} days per season.`,[3,4,5,6,7].map(n=>btn('sdays:'+n,n,n===sdays())).join(''))+row('Move','Left stick or WASD keys.')+row('Camera','Drag screen. Or Q, E.')+row('Act','Round button or Space.')+row('Survive','Eat often. Stock winter wood.')+row('Danger','Wolves hunt after dark.')+row('Explore','Map clears as you walk.')+row('River','Cross at wooden bridges.')+row('Set points','Tap map to add.')+row('Roads','Walk to plan. Stop, confirm.')+row('Bow','Hold Shoot, release. F key.')+row('Armor','Forge at smithy. Equip in Bag.')+row('Building','Craft hammer. Tap Work.')+row('Walls','Build menu. Walk, confirm.')+row('Zoom','Pinch, or mouse wheel.')+row('Realm','Town numbers, relations, bans.')+row('Companions','Talk or People. Four max.')+row('Animals','Build pen, buy at towns.')+row('Cloth','Spin, weave, then sew.')+row('Caves','Copper and iron ore.')+row('Metal','Smelter, then smithy.')+row('Inside','Tap any building.')+row('Colors','Pick dye plants. Build dye house.')+row('Barn','Thresh, compost, mix feed.')+row('Births','Spring, one per fed pair.')+row('Trade','Realm screen, Trade tab.')+row('Couriers','Need an idle settler.')+row('Village','Production and storage totals.')+row('Manage','Move or demolish buildings.')+row('Mines','Year 4, at caves.')+row('Food','Raw meat may sicken.')+row('Saving','Autosaves on this device.')+row('Start over','Erases this save.',btn('reset','New game'))}
+ if(m==='help'){title='Help';h=row('Backup','Keep a copy of your game.',btn('export','Export save'))+row('Season length',`${sdays()} days per season.`,[3,4,5,6,7].map(n=>btn('sdays:'+n,n,n===sdays())).join(''))+row('Move','Left stick or WASD keys.')+row('Camera','Drag screen. Or Q, E.')+row('Act','Round button or Space.')+row('Survive','Eat often. Stock winter wood.')+row('Danger','Wolves hunt after dark.')+row('Explore','Map clears as you walk.')+row('River','Cross at wooden bridges.')+row('Set points','Tap map to add.')+row('Roads','Walk to plan. Tap tile to remove.')+row('Bow','Hold Shoot, release. F key.')+row('Armor','Forge at smithy. Equip in Bag.')+row('Building','Craft hammer. Tap Work.')+row('Walls','Build menu. Walk, confirm.')+row('Zoom','Pinch, or mouse wheel.')+row('Realm','Town numbers, relations, bans.')+row('Companions','Talk or People. Four max.')+row('Animals','Build pen, buy at towns.')+row('Cloth','Spin, weave, then sew.')+row('Caves','Copper and iron ore.')+row('Metal','Smelter, then smithy.')+row('Inside','Tap any building.')+row('Colors','Pick dye plants. Build dye house.')+row('Barn','Thresh, compost, mix feed.')+row('Births','Spring, one per fed pair.')+row('Trade','Realm screen, Trade tab.')+row('Couriers','Need an idle settler.')+row('Village','Production and storage totals.')+row('Manage','Move or demolish buildings.')+row('Mines','Year 4, at caves.')+row('Food','Raw meat may sicken.')+row('Saving','Autosaves on this device.')+row('Save slots',`Playing slot ${SLOT} of ${NSLOTS}.`,btn('slots','Open'))+row('Start over','Erases this save.',btn('reset','New game'))}
  $('sheet').innerHTML=`<h2>${title}<button data-a="x">Close</button></h2>${h}`;$('sheet').style.display='block';
  $('sheet').classList.toggle('tall',m==='bag'||m==='mate');
  if(m==='bag'||m==='mate'){makeDoll(m==='mate'?S.folk.find(f=>f.id===mateId):null);drawDoll()}else freeDoll();
@@ -1993,6 +2020,7 @@ $('sheet').addEventListener('input',e=>{if(e.target.id!=='kn'||!cookSel)return;c
 function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest('#pick .row')?.querySelector('[data-a]:not(:disabled)')||e.target,a=hit.dataset.a;if(!a)return;const[c,x,y]=a.split(':');const m=sheetOpen,sc=$('sheet').scrollTop;
  if(c==='x')return close();
  if(c==='export')return exportSave();
+ if(c==='slots'){save();close();fromGame=true;running=false;$('title').style.display='flex';return openSlots()}
  if(c==='rtab'||c==='rgift'||c==='ban')realmAct(c,x);
  if(c.startsWith('t_'))tradeAct(c,x);
  if(c==='vtab')vilTab=x;
@@ -2061,7 +2089,7 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='seed'&&S.coin>=6){S.coin-=6;S.seeds++}
  if(c==='gift'){const st=S.towns[townI];if(st.trust<3&&foodTotal()>=10&&S.coin>=5){takeFood(10);S.coin-=5;st.trust++;toast('Trust grows.');beep(700,.3)}}
  if(c==='rec'){const st=S.towns[townI],j=+x,p=TOWNS[townI].people[j];if(st.trust>j&&!hostile(townI)&&!st.got.includes(j)&&beds()>S.folk.length){st.got.push(j);S.folk.push({id:S.nextId++,name:p[0],sex:p[1],age:townAge(townI,j),skill:p[2],job:null});toast(p[0]+' joins you.');syncFolk();townFolk()}}
- if(c==='road'){if(+x<0&&planCost().n)return open('roadok');paving=+x;cancelPlace();close();return toast(paving>0?'Walk to plan road.':'Walk to remove road.')}
+ if(c==='road'){if(+x<0&&planCost().n)return open('roadok');if(!planCost().n)planSkip={};paving=+x;cancelPlace();close();return toast(paving>0?'Walk to plan road.':'Walk to remove road.')}
  if(c==='rok'){if(confirmPlan()){close();toast('Road built.');beep(420,.3);hud();save()}return}
  if(c==='rno'){cancelPlan();close();toast('Road discarded.');save();return}
  if(c==='fert'&&S.fert>=1&&fieldAt&&!fieldAt.fert){S.fert--;fieldAt.fert=true}
@@ -2088,7 +2116,7 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='buy'&&load_()>=bagCap()&&!atCamp())return toast('Bag full.');
  if(c==='sdays'){setSeasonDays(+x);paintSeason()}
  if(c==='rest'){close();S.t>.6||S.t<.2?sleep():toast('Too early. Come at dusk.');save();return}
- if(c==='reset'){if(e.target.textContent!=='Sure?'){e.target.textContent='Sure?';return}openMake();return}
+ if(c==='reset'){if(e.target.textContent!=='Sure?'){e.target.textContent='Sure?';return}save();newSlot=SLOT;draft=null;openPick();return}
  open(m);$('sheet').scrollTop=sc;hud();save()}
 $('menu').addEventListener('click',e=>{const m=e.target.dataset.m;if(m==='map'){if(running){close();openMap()}return}if(m&&running)sheetOpen===m?close():open(m)});
 
@@ -2283,6 +2311,7 @@ function insideInfo(){const x=insideAt;let kind,title,people=[],extra='';
 function openInside(x){insideAt=x;open('inside')}
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 function tapWorld(px,py){if(!running||placing||sheetOpen)return;ndc.set(px/innerWidth*2-1,1-py/innerHeight*2);ray.setFromCamera(ndc,cam);
+ if(paving>0)return tapGround();
  const hit=ray.intersectObjects([...S.builds.filter(b=>b.mesh&&b.k!=='farm'&&b.k!=='garden'&&!isPen(b.k)&&!isTree(b.k)&&b.k!=='mine'&&b.k!=='barn').map(b=>b.mesh),...townHouses],true)[0];if(!hit)return;
  let o=hit.object;while(o){const b=S.builds.find(b=>b.mesh===o);if(b)return openInside({b});if(o.userData.town)return openInside({town:o.userData.town});o=o.parent}}
 
@@ -2487,11 +2516,11 @@ function loop(now){const dt=Math.min((now-last)/1000||0,.05);last=now;if(running
 /* ---------- save ---------- */
 const data=()=>Object.assign({},S,{builds:S.builds.map(({mesh,...b})=>b)},planStart&&plan[rkey(S.x,S.z)]&&wet(S.x,S.z)&&!S.roads[rkey(S.x,S.z)]?{x:planStart.x,z:planStart.z}:{});
 function save(){if(!running)return;try{const d=data();if(hid)for(const k in hid)d[k]+=hid[k];localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return d&&(d.v===1||d.v===2)?upgrade(d):null}catch(e){return null}}
+function load(n){try{const d=JSON.parse(localStorage.getItem(n?slotKey(n):KEY));return d&&(d.v===1||d.v===2)?upgrade(d):null}catch(e){return null}}
 function upgrade(d){if(d.v===1){d.v=2;d.home={x:0,z:0};d.seen={};d.found={};d.towns=fresh().towns;d.q=(d.q||0)+1;for(const id in d.gone)delete d.gone[id]}
  if(d.map===2){d.map=3;d.seen={};d.gone={}}
  if(d.map!==3){d.map=3;d.seen={};d.gone={};d.towns=d.towns||[];while(d.towns.length<5)d.towns.push({trust:0,got:[]});d.chest={};if(d.home)for(const k of ITEM)if(W[k]&&d[k]>0)d.chest[k]=d[k]}return d}
-function start(d){hid=null;setTopo(false);traderN=-1;cancelPlace();clearArrows();paving=0;plan={};planStart=null;drawPlan();closeMap();landT=0;S=Object.assign(fresh(),d);S.folk.forEach(f=>{if(f.age===undefined)f.age=20+f.id*7%20});if(!S.look)S.look=randLook(S.sex);makeHero(S.look,S.sex,S.age);nodes.forEach(n=>n.left=KIND[n.k].hits);syncWorld();syncFolk();dropSel=null;syncSacks();drawClaims();running=true;$('title').style.display='none';hud();save()}
+function start(d){hid=null;setTopo(false);traderN=-1;cancelPlace();clearArrows();paving=0;plan={};planStart=null;planSkip={};drawPlan();closeMap();landT=0;S=Object.assign(fresh(),d);S.folk.forEach(f=>{if(f.age===undefined)f.age=20+f.id*7%20});if(!S.look)S.look=randLook(S.sex);makeHero(S.look,S.sex,S.age);nodes.forEach(n=>n.left=KIND[n.k].hits);syncWorld();syncFolk();dropSel=null;syncSacks();drawClaims();running=true;$('title').style.display='none';hud();save()}
 let draft=null;
 function openMake(world){running=false;close();$('title').style.display='none';$('make').style.display='block';document.body.classList.add('making');
  draft=draft||{name:pick(NAMES_M),sex:'m',look:randLook('m'),typed:false};draft.world=world;drawMake();makeHero(draft.look,draft.sex);hero.position.set(0,height(0,6),6);hero.rotation.y=0}
@@ -2509,14 +2538,14 @@ function drawMake(){const L=draft.look,hex=c=>'#'+c.toString(16).padStart(6,'0')
  +`<div class="mbar"><button id="mback">Back</button><button id="begin">Begin</button></div>`;$('make').scrollTop=top}
 $('make').addEventListener('input',e=>{if(e.target.id==='pname'){draft.name=e.target.value;draft.typed=true}});
 $('make').addEventListener('click',e=>{if(e.target.id==='mback')return openPick();
- if(e.target.id==='begin'){const d=fresh();d.name=draft.name.replace(/[<>"&]/g,'').trim()||pick(draft.sex==='f'?NAMES_F:NAMES_M);d.sex=draft.sex;d.look=draft.look;d.world=draft.world;
+ if(e.target.id==='begin'){running=false;useSlot(newSlot||SLOT);newSlot=0;const d=fresh();d.name=draft.name.replace(/[<>"&]/g,'').trim()||pick(draft.sex==='f'?NAMES_F:NAMES_M);d.sex=draft.sex;d.look=draft.look;d.world=draft.world;
   if(d.world.t!==WORLD.t||d.world.s!==WORLD.s){try{localStorage.setItem(NEWKEY,JSON.stringify(d));location.reload()}catch(err){toast('Cannot switch realm here.')}return}
   $('make').style.display='none';document.body.classList.remove('making');draft=null;return start(d)}
  const k=e.target.dataset.k;if(!k)return;const v=e.target.dataset.v;
  if(k==='sex'){draft.sex=v;draft.look.garment=v==='f'?'dress':'tunic';draft.look.beard=v==='m'?1:0;draft.look.hair=0;if(!draft.typed)draft.name=pick(v==='f'?NAMES_F:NAMES_M)}
  else draft.look[k]=['garment','top','cape','capeCol'].includes(k)?v:+v;
  drawMake();makeHero(draft.look,draft.sex)});
-$('new').onclick=e=>{if(load()&&e.target.textContent!=='Erase save? Tap again'){e.target.textContent='Erase save? Tap again';return}draft=null;openPick()};
+$('new').onclick=()=>{const n=freeSlot();if(!n){$('err').textContent='All slots full. Delete one.';return openSlots()}newSlot=n;draft=null;openPick()};
 /* ---------- realm picker ---------- */
 const RDESC={valley:'One river. Gentle hills.',high:'Steep hills. More stone and ore.',twin:'Two rivers. More fishing and bushes.',rand:'Fresh layout. Shuffle for more.'};
 let chosen=null,randNo=WORLD.t==='rand'?WORLD.s:0;
@@ -2547,11 +2576,11 @@ function choose(t){chosen=t;$('realms').querySelectorAll('.realm').forEach(e=>{c
 function reroll(v){randNo=v;preview($('realms').querySelector('[data-map=rand]'),cfgOf('rand'));choose('rand')}
 $('realms').addEventListener('click',e=>{const card=e.target.closest('.rcard');if(card)return choose(card.dataset.t);
  if(e.target.id==='shuffle'){reroll(newSeed());$('wseed').value=randNo}
- if(e.target.id==='pback'){$('realms').style.display='none';document.body.classList.remove('making');$('title').style.display='flex';draft=null}
+ if(e.target.id==='pback'){$('realms').style.display='none';document.body.classList.remove('making');$('title').style.display='flex';draft=null;newSlot=0;titleButtons()}
  if(e.target.id==='pnext'){$('realms').style.display='none';openMake(cfgOf(chosen))}});
 $('realms').addEventListener('change',e=>{if(e.target.id==='wseed'){reroll(+e.target.value.replace(/\D/g,'')||newSeed());e.target.value=randNo}});
 /* ---------- backup: export and import ---------- */
-function exportSave(){save();let t=null;try{t=localStorage.getItem(KEY)}catch(e){}
+function exportSave(n){save();let t=null;try{t=localStorage.getItem(typeof n==='number'?slotKey(n):KEY)}catch(e){}
  if(!t)return toast('No save to export.');
  const d=new Date(),name=`survival-dynasty-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
  const down=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)};
@@ -2559,22 +2588,45 @@ function exportSave(){save();let t=null;try{t=localStorage.getItem(KEY)}catch(e)
  let file=null;try{file=new File([t],name,{type:'application/json'})}catch(e){}
  if(file&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')down()});
  else down()}
-let pending=null;
-const impReset=()=>{pending=null;$('imp').textContent='Import save'};
+let newSlot=0,fromGame=false,impSlot=0,armed='';
+const freeSlot=()=>{for(let n=1;n<=NSLOTS;n++)if(!load(n))return n;return 0};
+function useSlot(n){SLOT=n;KEY=slotKey(n);try{localStorage.setItem(SLOTKEY,n)}catch(e){}}
 function readSave(t){try{const d=JSON.parse(t);if(!d||(d.v!==1&&d.v!==2)||typeof d.day!=='number'||!Array.isArray(d.builds))return null;
   if(typeof d.name==='string')d.name=d.name.replace(/[<>"&]/g,'');return upgrade(d)}catch(e){return null}}
-function useSave(d){const w=d.world||{t:'valley',s:0};
- try{localStorage.setItem(KEY,JSON.stringify(d));localStorage.removeItem(NEWKEY)}catch(e){}
- if(w.t!==WORLD.t||w.s!==WORLD.s){try{location.reload()}catch(e){$('err').textContent='Reload page to continue.'}return}
- start(d)}
-$('exp').onclick=exportSave;
-$('imp').onclick=()=>{if(pending){const d=pending;impReset();return useSave(d)}$('err').textContent='';$('impf').value='';$('impf').click()};
-$('impf').onchange=e=>{const f=e.target.files[0];if(!f)return;impReset();const r=new FileReader();
+/* switch to a slot and play it; another realm needs a reload */
+function go(n,d){d=d||load(n);if(!d)return;running=false;fromGame=false;useSlot(n);const w=d.world||{t:'valley',s:0};
+ if(w.t!==WORLD.t||w.s!==WORLD.s){try{localStorage.setItem(NEWKEY,JSON.stringify(d));location.reload()}catch(e){$('err').textContent='Reload page to continue.'}return}
+ closeSlots();start(d)}
+const slotInfo=d=>{const n=d.sdays||SDAYS,w=d.world||{t:'valley'};return`${String(d.name||'Settler').replace(/[<>"&]/g,'')}. ${SEASONS[Math.floor(d.day/n)%4]}, Year ${Math.floor(d.day/(n*4))+1}. ${REALMS[w.t]||''}. ${(d.folk||[]).length} settlers.`};
+function drawSlots(){let h='';const b=(a,n,l)=>`<button data-s="${a}:${n}">${armed===a+':'+n?'Sure?':l}</button>`;
+ for(let n=1;n<=NSLOTS;n++){const d=load(n),cur=n===SLOT&&d;
+  h+=`<div class="slot_${cur?' cur':''}"><b>Slot ${n}${cur?' (current)':''}</b><small>${d?slotInfo(d):'Empty.'}</small><div>`
+   +(d?b('load',n,'Load')+(fromGame&&!cur?b('copy',n,'Save here'):'')+b('exp',n,'Export')+b('imp',n,'Import')+(cur&&fromGame?'':b('del',n,'Delete'))
+    :(fromGame?b('copy',n,'Save here'):'')+b('imp',n,'Import'))+'</div></div>'}
+ $('slots').innerHTML=h+`<button data-s="back:0">Back</button>`}
+function openSlots(){armed='';$('title').classList.add('picking');$('slots').hidden=false;drawSlots()}
+function closeSlots(){armed='';$('title').classList.remove('picking');$('slots').hidden=true;$('err').textContent=''}
+function titleButtons(){const any=[1,2,3,4,5].some(n=>load(n));$('cont').hidden=$('exp').hidden=!load();$('slotsb').hidden=!any}
+$('slots').addEventListener('click',e=>{const a=e.target.dataset.s;if(!a)return;const[c,x]=a.split(':'),n=+x;$('err').textContent='';
+ const sure=()=>{if(armed===a){armed='';return true}armed=a;drawSlots();return false};
+ if(c==='back'){closeSlots();if(fromGame){fromGame=false;$('title').style.display='none';running=true;hud()}else titleButtons();return}
+ if(c==='load')return go(n);
+ if(c==='exp')return exportSave(n);
+ if(c==='imp'){if(load(n)&&!sure())return;impSlot=n;armed='';drawSlots();$('impf').value='';return $('impf').click()}
+ if(c==='del'){if(!sure())return;try{localStorage.removeItem(slotKey(n))}catch(err){}return drawSlots()}
+ if(c==='copy'){if(load(n)&&!sure())return;try{localStorage.setItem(slotKey(n),localStorage.getItem(KEY));$('err').textContent='Saved to slot '+n+'.'}catch(err){$('err').textContent='Save failed. Storage full.'}armed='';drawSlots()}});
+$('exp').onclick=()=>exportSave();
+$('slotsb').onclick=()=>{fromGame=false;$('err').textContent='';openSlots()};
+$('imp').onclick=()=>{$('err').textContent='';impSlot=0;$('impf').value='';$('impf').click()};
+$('impf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
  r.onload=()=>{const d=readSave(r.result);if(!d){$('err').textContent='Not a Survival Dynasty save.';return}
-  if(load()){pending=d;$('imp').textContent='Replace save? Tap again'}else useSave(d)};
+  const n=impSlot||freeSlot();if(!n){$('err').textContent='All slots full. Pick one.';return openSlots()}
+  try{localStorage.setItem(slotKey(n),JSON.stringify(d))}catch(err){$('err').textContent='Import failed. Storage full.';return}
+  if(impSlot&&fromGame&&n!==SLOT){drawSlots();$('err').textContent='Imported to slot '+n+'.';return}
+  go(n,d)};
  r.readAsText(f)};
 $('cont').onclick=()=>start(load()||fresh());
-if(load())$('cont').hidden=$('exp').hidden=false;
+titleButtons();
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 $('map').querySelector('header').firstChild.textContent=REALMS[WORLD.t]+(WORLD.t==='rand'?' #'+WORLD.s:'');
 function boot(d){nodes.forEach(drawNode);paintSeason();const pend=readJSON(NEWKEY);if(pend){try{localStorage.removeItem(NEWKEY)}catch(e){}start(pend)}else if(d&&(d.v===1||d.v===2))start(upgrade(d));requestAnimationFrame(loop)}
