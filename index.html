@@ -116,6 +116,7 @@ body.making #mini,body.making #topo{display:none!important}
 #slots{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px}.slot_{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:left}.slot_.cur{border-color:var(--gold)}.slot_ small{display:block;color:var(--mut)}.slot_ div{display:flex;gap:6px;margin-top:8px}#title .slot_ button{flex:1;padding:9px 0;font-size:13px}#title [hidden]{display:none}
 .ci svg{width:26px;height:26px;vertical-align:middle;margin-right:8px}
 .tt{width:100%;border-collapse:collapse}.tt th,.tt td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right;vertical-align:middle}.tt th:first-child,.tt td:first-child{text-align:left}.tt th button{background:none;border:0;color:var(--gold);padding:6px 0;font-weight:bold}.tt small{display:block;color:var(--mut)}.tt tr.on{background:#0004}.tt td[colspan]{text-align:left}
+.stw{overflow-x:auto;width:100%;touch-action:pan-x pan-y}.st{border-collapse:separate;border-spacing:0;font-size:13px}.st th,.st td{border-bottom:1px solid var(--line);padding:6px 7px;text-align:center;white-space:nowrap}.st th button{background:none;border:0;color:var(--gold);padding:4px 0;min-height:0;font-size:13px}.st th:first-child,.st td:first-child{position:sticky;left:0;background:#241b12;z-index:1;text-align:left;max-width:104px;overflow:hidden;text-overflow:ellipsis;padding-left:0}.st td.top{color:var(--gold);font-weight:bold}.st .jc select{width:104px;height:34px;background:#3a2c1e;color:#f3e6cc;border:1px solid #7a6038;border-radius:8px;font-size:13px}.st .jc select.warn{border-color:#e8a02a;color:#ffd27a}.st .nm{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -2101,15 +2102,24 @@ function peopleList(){const at=houseOf(),all=S.folk.concat([meP()]);at[0]=homes(
  if(pJob!=='all'&&!jobs.includes(pJob))pJob='all';if(pHouse!=='all'&&!houses.includes(+pHouse))pHouse='all';
  const sel=(id,label,cur,opts)=>`<label>${label}<select data-sel="${id}">${opts.map(([v,n])=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${n}</option>`).join('')}</select></label>`;
  const bar=`<div class="filters">${sel('job','Job',pJob,[['all','All']].concat(jobs.map(j=>[j,j])))}${sel('sex','Sex',pSex,[['all','All'],['m','Male'],['f','Female']])}${sel('house','House',pHouse,[['all','All']].concat(houses.map(n=>[n,homeLabel(n)])))}</div>`;
- const by={name:(a,b)=>a.name.localeCompare(b.name),age:(a,b)=>a.age-b.age,job:(a,b)=>jobName(a).localeCompare(jobName(b)),house:(a,b)=>(at[a.id]||0)-(at[b.id]||0)}[pSort]||((a,b)=>0);
+ const by={name:(a,b)=>a.name.localeCompare(b.name),age:(a,b)=>a.age-b.age,job:(a,b)=>jobName(a).localeCompare(jobName(b)),house:(a,b)=>(at[a.id]||0)-(at[b.id]||0)}[pSort]||(pSort.startsWith('s_')?(a,b)=>(stOf(b)[pSort.slice(2)]||0)-(stOf(a)[pSort.slice(2)]||0):(a,b)=>0);
  const list=all.filter(f=>(pJob==='all'||jobName(f)===pJob)&&(pSex==='all'||f.sex===pSex)&&(pHouse==='all'||(at[f.id]||0)===+pHouse)).sort((a,b)=>by(a,b)||a.name.localeCompare(b.name));
  if(pDir<0)list.reverse();return{bar,list,at}}
-let pDir=1,pOpen=-1,stepArm=0;
+let pDir=1,pOpen=-1,stepArm=0,pView='info';
+const stOf=f=>f.id===0?meSt().st:statsOf(f);
+function jobCell(f,slots){const me=f.id===0,off=!me&&f.off;
+ return me||off||f.trip||f.age<16?`<span class="pj">${me?'Leader':f.trip?'Away':off?(f.preg>0?'Expecting':'Resting'):'Child'}</span>`:`<select class="${f.job?'':'warn'}" data-sel="job:${f.id}" aria-label="Job for ${f.name}"><option value="">Idle</option>${slots.map(k=>`<option value="${k}" ${f.job===k?'selected':''} ${f.job!==k&&S.folk.filter(o=>o.job===k).length>=jobSlots(k)?'disabled':''}>${BUILD[k].job}</option>`).join('')}</select>`}
+function statsTable(P_){const slots=Object.keys(BUILD).filter(k=>BUILD[k].job&&count(k));
+ const th=(k,n,up)=>`<th><button data-a="psort:${k}">${n}${pSort===k?(pDir>0===up?' ▲':' ▼'):''}</button></th>`;
+ let h=`<div class="stw"><table class="st"><thead><tr>${th('name','Name',true)}${th('job','Job',true)}${SK.map(([k,n])=>th('s_'+k,n,false)).join('')}</tr></thead><tbody>`;
+ for(const f of P_.list){const v=SK.map(([k])=>Math.round(stOf(f)[k]||0)),top=Math.max(...v);
+  h+=`<tr><td>${nameBtn(f.id,(f.id===0?'♛ ':f.spouse?'★ ':'')+f.name)}</td><td class="jc">${jobCell(f,slots)}</td>${v.map(x=>`<td${x===top?' class="top"':''}>${x}</td>`).join('')}</tr>`}
+ return h+'</tbody></table></div>'}
 function peopleTable(P_){const slots=Object.keys(BUILD).filter(k=>BUILD[k].job&&count(k));
  const th=(k,n)=>`<button class="th" data-a="psort:${k}">${n}${pSort===k?(pDir>0?' ▲':' ▼'):''}</button>`;
  let h=`<div class="ptab"><div class="pr ph">${th('name','Name')}${th('age','Age')}${th('job','Job')}${th('house','Home')}<span></span></div>`;
  for(const f of P_.list){const me=f.id===0,off=!me&&f.off,busy=me||off||f.trip||f.age<16,n=P_.at[f.id];
-  const job=busy?`<span class="pj">${me?'Leader':f.trip?'Away':off?(f.preg>0?'Expecting':'Resting'):'Child'}</span>`:`<select class="${f.job?'':'warn'}" data-sel="job:${f.id}" aria-label="Job for ${f.name}"><option value="">Idle</option>${slots.map(k=>`<option value="${k}" ${f.job===k?'selected':''} ${f.job!==k&&S.folk.filter(o=>o.job===k).length>=jobSlots(k)?'disabled':''}>${BUILD[k].job}</option>`).join('')}</select>`;
+  const job=jobCell(f,slots);
   const home=`<button class="hm ${n?'':'warn'}" ${f.spouse?'disabled':`data-a="homes:${f.id}"`}>${homeLabel(n)}</button>`;
   const mate=f.mate!==undefined&&byId(f.mate);
   h+=`<div class="pr"><div class="pn"><b>${nameBtn(f.id,(me?'♛ ':f.spouse?'★ ':'')+f.name)}</b><small>${f.sex==='m'?'M':'F'}${mate?', wed':''}${f.follow?', following':''}</small></div><span>${f.age}</span>${job}${home}<button class="more" data-a="pmore:${f.id}" aria-label="More for ${f.name}">${pOpen===f.id?'▾':'⋯'}</button></div>`;
@@ -2118,7 +2128,8 @@ function peopleTable(P_){const slots=Object.keys(BUILD).filter(k=>BUILD[k].job&&
  return h+'</div>'}
 $('sheet').addEventListener('change',e=>{if(e.target.id==='hn'&&insideAt&&insideAt.b){const n=e.target.value.replace(/[<>&"'`]/g,'').trim().slice(0,18);if(n)insideAt.b.name=n;else delete insideAt.b.name;save();marks();return open('inside')}
  const k=e.target.dataset&&e.target.dataset.sel;if(!k)return;const v=e.target.value;if(k.startsWith('job:')){const f=S.folk.find(f=>f.id===+k.slice(4));if(f){f.job=v||null;syncFolk();save()}}if(k==='sort')pSort=v;if(k==='job')pJob=v;if(k==='sex')pSex=v;if(k==='house')pHouse=v;open('people')});
-function open(m){return carried(()=>open_(m))}
+let stX=0;$('sheet').addEventListener('scroll',e=>{if(e.target.className==='stw')stX=e.target.scrollLeft},true);
+function open(m){const r=carried(()=>open_(m)),w=$('sheet').querySelector('.stw');if(w)w.scrollLeft=stX;return r}
 function open_(m){
  drawEnd(false);
  sheetOpen=m;let h='',title='';
@@ -2136,7 +2147,7 @@ function open_(m){
   if(S.folk.length)h+=row(`Companions ${followers().length}/4`,'Jobs pause while following.');
   if(!S.folk.length)h=row('No settlers yet.','Build house. Visit towns.');
   h+=engRows();const P_=peopleList();h+=P_.bar;if(!P_.list.length)h+=row('Nobody matches.','Change the filters.');
-  if(P_.list.length)h+=peopleTable(P_);h+=row('Everyone met','Townsfolk and traders.',btn('goto:met','Open'))}
+  h+='<div class="tabs">'+btn('pview:info','Info',pView==='info')+btn('pview:stats','Stats',pView==='stats')+'</div>';if(P_.list.length)h+=pView==='stats'?statsTable(P_):peopleTable(P_);h+=row('Everyone met','Townsfolk and traders.',btn('goto:met','Open'))}
  if(m==='homes'){title='Choose home';h=homesPanel()}
  if(m==='horse'){title='Horse';h=horsePanel()}
  if(m==='card'){const c=cardPanel();title=c.title;h=c.h}
@@ -2255,6 +2266,7 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='vtab')vilTab=x;
  if(c==='psort'){pDir=pSort===x?-pDir:1;pSort=x}
  if(c==='pmore')pOpen=pOpen===+x?-1:+x;
+ if(c==='pview'){pView=x;if(x==='info'&&pSort.startsWith('s_')){pSort='name';pDir=1}}
  if(c==='homes'){homeFor=+x;return open('homes')}
  if(c==='mvh'){const b=homes().find(o=>o.hid===+x);moveTo(homeFor,b);save();return open('homes')}
  if(c==='hsee'){const b=homes().find(o=>o.k==='hall');if(b)return openInside({b})}
