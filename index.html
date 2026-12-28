@@ -29,8 +29,8 @@ button:disabled{opacity:.4;cursor:default}
 div.good svg{width:32px;height:32px}
 .tabs{display:flex;gap:6px;margin:4px 0 8px}.tabs button{flex:1;padding:8px 0;font-size:12px;min-width:0}.tabs button:disabled{border-color:var(--gold);color:var(--gold);opacity:1}
 .cmp{width:100%;border-collapse:collapse;font-size:12px}.cmp td,.cmp th{padding:7px 3px;border-bottom:1px solid var(--line);text-align:right;font-weight:400}.cmp th:first-child{text-align:left}.cmp .me{color:var(--gold)}
-#atk{position:fixed;right:114px;bottom:calc(72px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;border:2px solid var(--gold);background:#7a3226ee;z-index:5;touch-action:none;display:none;font-weight:bold;line-height:1.2;padding:0}body.making #atk{display:none!important}
-#shoot{position:fixed;right:184px;bottom:calc(72px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;border:2px solid var(--gold);background:#5a4426ee;z-index:5;touch-action:none;display:none;font-weight:bold;line-height:1.2;padding:0}
+#atk{position:fixed;right:118px;bottom:calc(72px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;border:2px solid var(--gold);background:#7a3226ee;z-index:5;touch-action:none;display:none;font-weight:bold;line-height:1.2;padding:0}body.making #atk{display:none!important}
+#shoot{position:fixed;right:184px;bottom:calc(176px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;border:2px solid var(--gold);background:#5a4426ee;z-index:5;touch-action:none;display:none;font-weight:bold;line-height:1.2;padding:0}
 body.making #shoot{display:none!important}
 #sheet.tall{max-height:93%}
 .gv{display:grid;grid-template-columns:84px minmax(0,1fr) 84px;gap:8px}.gcol{display:flex;flex-direction:column;gap:8px;justify-content:center}
@@ -49,12 +49,12 @@ body.making #shoot{display:none!important}
 body.making .mini-act,body.making #wlist,body.making #mng,body.making #snapb{display:none!important}
 #mng,#snapb{position:fixed;right:14px;bottom:calc(292px + env(safe-area-inset-bottom));display:none;padding:9px 12px;border-radius:20px;z-index:5}
 #whistle{position:fixed;left:40px;bottom:calc(198px + env(safe-area-inset-bottom));z-index:5;display:none}body.making #whistle,body.making #blockb{display:none!important}
-#blockb{position:fixed;right:114px;bottom:calc(146px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;border:2px solid var(--gold);background:#3a4456ee;z-index:5;touch-action:none;display:none;font-weight:bold;padding:0}
+#blockb{position:fixed;right:110px;bottom:calc(176px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;border:2px solid var(--gold);background:#3a4456ee;z-index:5;touch-action:none;display:none;font-weight:bold;padding:0}
 #dis{position:fixed;left:40px;bottom:calc(198px + env(safe-area-inset-bottom));z-index:5;display:none}
 body.making #dis{display:none!important}
 #act{position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;background:#8a5a26ee;border:2px solid var(--gold);font-weight:bold;z-index:5;touch-action:none}
 #joy{position:fixed;left:18px;bottom:calc(72px + env(safe-area-inset-bottom));width:116px;height:116px;border-radius:50%;background:#0004;border:2px solid #fff4;z-index:5;touch-action:none;transform-origin:left bottom}
-@media (max-width:399px){#shoot{bottom:calc(146px + env(safe-area-inset-bottom))}}
+@media (max-width:399px){#shoot{bottom:calc(176px + env(safe-area-inset-bottom))}}
 #knob{position:absolute;left:35px;top:35px;width:42px;height:42px;border-radius:50%;background:#fff8}
 #sheet{position:fixed;left:0;right:0;bottom:0;max-height:72%;overflow:auto;background:#241b12f7;border-top:2px solid var(--gold);padding:12px 12px calc(14px + env(safe-area-inset-bottom));z-index:8;display:none;touch-action:pan-y}
 #sheet h2{position:sticky;top:-12px;z-index:3;background:#241b12;margin:-12px -12px 8px;padding:12px 12px 8px;display:flex;justify-content:space-between;align-items:center;font-size:18px;color:var(--gold)}
@@ -119,6 +119,7 @@ body.making #mini,body.making #topo{display:none!important}
 .stw{overflow-x:auto;width:100%;touch-action:pan-x pan-y}.st{border-collapse:separate;border-spacing:0;font-size:13px}.st th,.st td{border-bottom:1px solid var(--line);padding:6px 7px;text-align:center;white-space:nowrap}.st th button{background:none;border:0;color:var(--gold);padding:4px 0;min-height:0;font-size:13px}.st th:first-child,.st td:first-child{position:sticky;left:0;background:#241b12;z-index:1;text-align:left;max-width:104px;overflow:hidden;text-overflow:ellipsis;padding-left:0}.st td.top{color:var(--gold);font-weight:bold}.st .jc select{width:104px;height:34px;background:#3a2c1e;color:#f3e6cc;border:1px solid #7a6038;border-radius:8px;font-size:13px}.st .jc select.warn{border-color:#e8a02a;color:#ffd27a}.st .nm{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hprev{width:56px;height:56px;vertical-align:middle;margin-right:6px}
 #season{display:none;position:fixed;left:8px;top:122px;z-index:4;flex-direction:column;gap:6px;align-items:stretch;max-width:200px;text-align:center;background:#2a1e14ee;border:2px solid #e0b04a;border-radius:12px;padding:6px 8px 6px 14px;color:#f4ead8}#season button{padding:8px 12px}
+body.tall #atk{right:14px;bottom:calc(176px + env(safe-area-inset-bottom))}body.tall #shoot,body.tall #blockb{right:29px;bottom:calc(280px + env(safe-area-inset-bottom))}body.tall #blockb{bottom:calc(354px + env(safe-area-inset-bottom))}body.tall #eatb{right:103px;bottom:calc(284px + env(safe-area-inset-bottom))}body.tall #wieldb{right:103px;bottom:calc(342px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -2981,7 +2982,10 @@ addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(con
 const joy=$('joy'),knob=$('knob');let jid=null;
 const JOYS=[['Small',.8],['Medium',1],['Large',1.25],['Extra large',1.5]];
 let joySize=1;try{const v=localStorage.getItem('joy-size');if(v!==null&&JOYS[+v])joySize=+v}catch(e){}
-function setJoy(n){joySize=n;joy.style.transform=`scale(${JOYS[n][1]})`;try{localStorage.setItem('joy-size',n)}catch(e){}}
+function setJoy(n){joySize=n;joy.style.transform=`scale(${JOYS[n][1]})`;try{localStorage.setItem('joy-size',n)}catch(e){}fitButtons()}
+/* on narrow screens Attack stacks above Act, clear of the joystick */
+function fitButtons(){document.body.classList.toggle('tall',innerWidth-214<22+116*JOYS[joySize][1])}
+addEventListener('resize',fitButtons);
 setJoy(joySize);
 function jmove(e){if(e.pointerId!==jid)return;const r=joy.getBoundingClientRect();let k=r.width/116||1,x=(e.clientX-r.left-r.width/2)/(45*k),y=(e.clientY-r.top-r.height/2)/(45*k);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}jx=x;jy=y;knob.style.transform=`translate(${x*36}px,${y*36}px)`}
 joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(jid);jmove(e)});joy.addEventListener('pointermove',jmove);
