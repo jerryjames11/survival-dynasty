@@ -118,11 +118,12 @@ body.making #mini,body.making #topo{display:none!important}
 .tt{width:100%;border-collapse:collapse}.tt th,.tt td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right;vertical-align:middle}.tt th:first-child,.tt td:first-child{text-align:left}.tt th button{background:none;border:0;color:var(--gold);padding:6px 0;font-weight:bold}.tt small{display:block;color:var(--mut)}.tt tr.on{background:#0004}.tt td[colspan]{text-align:left}
 .stw{overflow-x:auto;width:100%;touch-action:pan-x pan-y}.st{border-collapse:separate;border-spacing:0;font-size:13px}.st th,.st td{border-bottom:1px solid var(--line);padding:6px 7px;text-align:center;white-space:nowrap}.st th button{background:none;border:0;color:var(--gold);padding:4px 0;min-height:0;font-size:13px}.st th:first-child,.st td:first-child{position:sticky;left:0;background:#241b12;z-index:1;text-align:left;max-width:104px;overflow:hidden;text-overflow:ellipsis;padding-left:0}.st td.top{color:var(--gold);font-weight:bold}.st .jc select{width:104px;height:34px;background:#3a2c1e;color:#f3e6cc;border:1px solid #7a6038;border-radius:8px;font-size:13px}.st .jc select.warn{border-color:#e8a02a;color:#ffd27a}.st .nm{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hprev{width:56px;height:56px;vertical-align:middle;margin-right:6px}
+#season{display:none;position:fixed;left:8px;top:122px;z-index:4;flex-direction:column;gap:6px;align-items:stretch;max-width:200px;text-align:center;background:#2a1e14ee;border:2px solid #e0b04a;border-radius:12px;padding:6px 8px 6px 14px;color:#f4ead8}#season button{padding:8px 12px}
 </style>
 </head>
 <body>
 <div id="top"><div id="res"></div><div id="vit"></div></div>
-<div id="quest"></div>
+<div id="quest"></div><div id="season"><span id="stext"></span><button id="sgo">Start now</button></div>
 <div id="toast"></div>
 <canvas id="mini" role="button" aria-label="Open world map"></canvas>
 <button id="topo" aria-pressed="false">Topo</button>
@@ -1490,7 +1491,7 @@ const W={wood:2,stone:3,copper:3,iron:3,cubar:3,irbar:3,hide:1,food:.5,meat:.5,f
 const ITEM=Object.keys(W);
 let hid=null;
 const atCamp=()=>!!S.home&&dist(S.x,S.z,S.home.x,S.home.z)<BUILD_R;
-const chestOf=k=>Math.min(S.chest[k]||0,hid?hid[k]||0:S[k]);
+const chestOf=k=>k==='coin'?0:Math.min(S.chest[k]||0,hid?hid[k]||0:S[k]);
 const bagOf=k=>hid?S[k]:S[k]-chestOf(k);
 const chestCap=()=>250+500*count('store');
 const stashLoad=()=>Object.entries(S.stash).reduce((t,[y,o])=>t+Object.entries(o).reduce((u,[k,n])=>u+itemW(y,k)*(y==='t'?1:n),0),0);
@@ -1501,11 +1502,11 @@ function load_(){let t=ITEM.reduce((t,k)=>t+W[k]*Math.max(0,bagOf(k)),0);
  for(const k in S.gear)t+=(S.gear[k]||0)*gearW(k);
  for(const k in S.meals)t+=S.meals[k];for(const k in S.plants)t+=S.plants[k]*.2;return t}
 /* away from camp only the bag can be reached */
-function hide(){if(hid)return false;for(const k in S.chest)S.chest[k]=Math.max(0,Math.min(S.chest[k],S[k]));if(atCamp())return false;hid={};for(const k of ITEM){const v=S.chest[k]||0;if(v){hid[k]=v;S[k]-=v}}return true}
+function hide(){if(hid)return false;delete S.chest.coin;for(const k in S.chest)S.chest[k]=Math.max(0,Math.min(S.chest[k],S[k]));if(atCamp())return false;hid={};for(const k of ITEM){const v=S.chest[k]||0;if(v){hid[k]=v;S[k]-=v}}return true}
 function unhide(){if(!hid)return;for(const k in hid)S[k]+=hid[k];hid=null}
 const snap=()=>{const o={};for(const k of ITEM)o[k]=S[k];return o};
 /* move up to n of one item into the chest, returns how many fit */
-function toChest(k,n){const fit=W[k]?Math.floor((chestCap()-chestLoad())/W[k]+1e-6):n,m=Math.max(0,Math.min(n,fit));S.chest[k]=(S.chest[k]||0)+m;return m}
+function toChest(k,n){if(k==='coin')return 0;const fit=W[k]?Math.floor((chestCap()-chestLoad())/W[k]+1e-6):n,m=Math.max(0,Math.min(n,fit));S.chest[k]=(S.chest[k]||0)+m;return m}
 function settle(before){for(const k of ITEM){if(!hid&&S.chest[k]>S[k])S.chest[k]=Math.max(0,S[k])}
  let over=load_()-bagCap(),stored=0,lost=0;if(over<=0)return;
  for(const k of ITEM){const got=S[k]-before[k];if(got<=0||!W[k]||over<=0)continue;const n=Math.min(got,Math.ceil(over/W[k]-1e-6));
@@ -1516,7 +1517,7 @@ function carried(fn){const before0=!hid,mine=hide(),before=snap(),who=S;try{retu
 function villageDay(){const was=!!hid;unhide();const away=S.home&&!atCamp(),mine={},who=S;
  if(away)for(const k of ITEM){if(!W[k])continue;mine[k]=Math.max(0,S[k]-Math.min(S.chest[k]||0,S[k]));S[k]-=mine[k]}
  const before=snap();nextDay_();
- if(S.home){let lost=0;for(const k of ITEM){const d=S[k]-before[k];if(d>0){const m=toChest(k,d);S[k]-=d-m;lost+=d-m}else if(d<0&&S.chest[k])S.chest[k]=Math.max(0,S.chest[k]+d)}if(lost)toast('Chest full. Goods wasted.')}
+ if(S.home){let lost=0;for(const k of ITEM){if(k==='coin')continue;const d=S[k]-before[k];if(d>0){const m=toChest(k,d);S[k]-=d-m;lost+=d-m}else if(d<0&&S.chest[k])S.chest[k]=Math.max(0,S.chest[k]+d)}if(lost)toast('Chest full. Goods wasted.')}
  for(const k in mine)who[k]+=mine[k];if(S!==who)for(const k in mine)S[k]=who[k];
  if(was)hide()}
 let xfer=null;
@@ -1793,7 +1794,7 @@ function eat(k){return carried(()=>eat_(k))}
 function eat_(k){k=k||EATORDER.find(k=>bagOf(k)>=1)||EATORDER.find(k=>S[k]>=1);if(!k||S[k]<1)return toast('No food left.');if(S.hunger>92)return toast('Already full.');
  const[fed,hp]=EDIBLE[k];S[k]-=1;S.hunger=clamp(S.hunger+fed,0,100);S.hp=clamp(S.hp+hp,0,100);S.full=DAY;
  if((k==='meat'||k==='fish')&&R()<.25){S.hp=clamp(S.hp-10,1,100);toast('Raw '+k+' made you sick.')}else toast('Ate '+(k==='food'?'rations':LABEL[k])+'.');beep(400)}
-function sleep(){if(S.t>.5)nextDay();S.t=.25;S.stam=100;S.hp=clamp(S.hp+35,0,100);toast('Rested until morning.');hud()}
+function sleep(){if(S.t>.5)dawn();S.t=.25;S.stam=100;S.hp=clamp(S.hp+35,0,100);toast('Rested until morning.');hud()}
 
 let ghost=null;
 function startPlace(k){if(k==='hall'&&(count('hall')||S.sites.some(t=>t.k==='hall')))return toast('Only one leader\'s house.');if(planCost().n)return open('roadok');if(wallCost().n)return open('wallok');walling=0;paving=0;cancelPlace();placing=k;ghost=makeBuilding(k);ghost.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.55}});scene.add(ghost);close();toast('Walk to spot. Tap Place.')}
@@ -2101,6 +2102,11 @@ function tradeAct(c,x){if(/buy|sell|send|go/.test(c))gain(meSt(),'trade',.3);con
  if(c==='t_pause'){const o=(S.orders||[]).find(o=>o.id==x);if(o){o.paused=!o.paused;o.stall=''}}
  if(c==='t_cancel')S.orders=(S.orders||[]).filter(o=>o.id!=x)}
 function nextDay(){villageDay()}
+/* a new season waits for Start now, or the countdown */
+const nextSeason=()=>Math.floor((S.day+1)/sdays())%4;
+function dawn(){if(nextSeason()===season())return nextDay();if(S.hold===undefined){S.hold=S.wait||120;toast(SEASONS[nextSeason()]+' is ready.');beep(660,.4)}}
+function turnSeason(){if(S.hold===undefined)return;delete S.hold;nextDay();showHold();hud();save()}
+function showHold(){const el=$('season'),on=running&&S.hold!==undefined&&!sheetOpen;el.style.display=on?'flex':'none';if(!on)return;const n=Math.max(0,Math.ceil(S.hold));$('stext').textContent=`${SEASONS[nextSeason()]} is ready. ${n/60|0}:${String(n%60).padStart(2,'0')}`}
 function nextDay_(){
  const was=season();S.day++;const s=season(),msg=[];
  const bonus=count('store')?1.25:1,used={};
@@ -2123,7 +2129,7 @@ function nextDay_(){
   if(isTree(b.k)){b.age=(b.age||0)+1;const F=TREES[b.k].season;if(s===F&&b.age>=6&&b.year!==year()){b.ripe=true;b.year=year()}if(s!==F)b.ripe=false}});
  const mouths=S.folk.length*2+S.kids.length;
  const hungry=foodTotal()<mouths;peopleDay(msg,hungry);
- if(foodTotal()>=mouths)takeFood(mouths);else{takeFood(1e6);if(mouths&&S.folk.length){const gone=S.folk.find(f=>!f.spouse&&!f.trip);if(gone&&R()<.5){msg.push(gone.name+' left hungry.');removeFolk(gone)}}}
+ if(foodTotal()>=mouths)takeFood(mouths);else{takeFood(1e6);if(mouths&&S.folk.length){const gone=S.folk.find(f=>!f.spouse&&!f.trip);if(gone&&R()<.5){msg.push(gone.name+' left hungry.');chron(gone.name+' left hungry.');removeFolk(gone)}}}
  if(s===3&&S.home){const need=2+count('house');if(S.wood>=need)S.wood-=need;else{S.wood=0;S.hp=clamp(S.hp-(S.tools.coat||S.tools.cloak?8:25),1,100);msg.push('No firewood. Freezing!')}}
  if(s===3&&was!==3)for(const id in S.gone)if(S.gone[id]===2e8){delete S.gone[id];const n=nodes.find(n=>n.id===id);if(n)drawNode(n)}
  for(const id in S.gone)if(S.gone[id]<=S.day){delete S.gone[id];const n=nodes.find(n=>n.id===id);if(n)drawNode(n)}
@@ -2166,8 +2172,8 @@ function familySeason(msg){ensureHomes();S.eng=S.eng||[];const me=S.me||(S.me={}
  for(const f of mothers){const o=f||me;
   if(o.preg>0){if(--o.preg)continue;const mom=f?f.id:0,d=o.dad,dp=byId(d),mp=byId(mom),sex=R()<.5?'m':'f';
    const k={id:S.nextId++,sex,name:pick(sex==='m'?NAMES_M:NAMES_F),age:0,mom,dad:d,st:childStats(mp,dp),anc:[mom,d,...((mp&&mp.anc)||[]).slice(0,2),...((dp&&dp.anc)||[]).slice(0,2)]};
-   S.kids.push(k);const age=f?f.age:S.age,risk=.02+.03*(o.births||0)+(age>40?.15:age>30?.05:0);o.births=(o.births||0)+1;o.rest=4;msg.push(`${k.name} born to ${f?f.name:S.name}.`);
-   if(R()<risk){if(f){if(!f.trip){msg.push(f.name+' died in childbirth.');removeFolk(f);continue}}else if(heirs().length){msg.push(succeed(heirs()[0]))}}}
+   S.kids.push(k);const age=f?f.age:S.age,risk=.02+.03*(o.births||0)+(age>40?.15:age>30?.05:0);o.births=(o.births||0)+1;o.rest=4;msg.push(`${k.name} born to ${f?f.name:S.name}.`);chron(`${k.name} born to ${f?f.name:S.name}.`);
+   if(R()<risk){if(f){if(!f.trip){msg.push(f.name+' died in childbirth.');chron(f.name+' died in childbirth.');bury(f,'Childbirth',statsOf(f));removeFolk(f);continue}}else if(heirs().length){msg.push(succeed(heirs()[0],false,'Childbirth'))}}}
   else if(o.rest>0)o.rest--;if(f)f.off=f.preg>0||f.rest>0}
  /* new babies */
  const adults=S.folk.filter(f=>f.age>=18).concat([meP()]);
@@ -2184,7 +2190,11 @@ const WED={food:15,coin:10};
 function engRows(){const list=(S.eng||[]).map(e=>[byId(e.a),byId(e.b),e]).filter(([a,b])=>a&&b&&a.mate===undefined&&b.mate===undefined&&!a.spouse&&!b.spouse);S.eng=list.map(x=>x[2]);
  return list.map(([a,b])=>row(`${a.name} and ${b.name}`,`Want to marry. Wedding: ${WED.food} food, ${WED.coin} coin.`,btn('wed:'+a.id,'Hold wedding',foodTotal()<WED.food||S.coin<WED.coin)+btn('nowed:'+a.id,'Refuse'))).join('')}
 const heirs=()=>{family();return S.folk.filter(f=>isChild(f)&&f.age>=18&&!f.trip)};
-function succeed(k,retire){const old=S.name,oldId=retire?S.nextId++:-1,sp=spouseOf(),was={id:oldId,name:S.name,sex:S.sex,age:S.age,job:null,anc:S.anc,...(S.me||{})};
+function succeed(k,retire,cause){const old=S.name,oldId=S.nextId++,sp=spouseOf();
+ S.past=S.past||[];S.past.push({id:oldId,name:S.name,sex:S.sex,age:S.age,gen:S.gen,from:S.ledFrom||(S.gen===1?1:0),to:year(),cause:retire?'Stepped down':cause||'Died',mate:sp?sp.name:'',kids:S.kids.concat(S.folk).filter(c=>c.mom===0||c.dad===0).map(c=>c.name),builds:S.builds.length,pop:S.folk.length+S.kids.length+1});
+ if(!retire)bury({id:oldId,name:S.name,sex:S.sex,age:S.age,mom:(S.me||{}).mom,dad:(S.me||{}).dad,mate:sp?sp.id:undefined},cause||'Died',meSt().st);
+ chron(`${old} ${retire?'stepped down':'died ('+(cause||'unknown').toLowerCase()+')'}. ${k.name} took over.`);S.ledFrom=year();
+ const was={id:oldId,name:S.name,sex:S.sex,age:S.age,job:null,anc:S.anc,...(S.me||{})};
  S.folk=S.folk.filter(f=>f.id!==k.id);
  const swap=v=>v===0?oldId:v===k.id?0:v;
  if(sp){delete sp.spouse;if(retire){sp.mate=0;was.mate=sp.id}else delete sp.mate;delete sp.bed}
@@ -2194,7 +2204,7 @@ function succeed(k,retire){const old=S.name,oldId=retire?S.nextId++:-1,sp=spouse
  const mine=S.folk.find(f=>f.mate===0&&f.id!==oldId);if(mine){mine.spouse=true;S.spouse=mine.name;delete mine.bed}
  S.hp=S.hunger=S.stam=100;S.look=Object.assign({},S.look,{...randHair(k.id+3,k.sex,k.age),hairC:1+k.id%4,garment:k.sex==='f'?'dress':S.look.garment==='coat'?'coat':'tunic'});makeHero(S.look,S.sex,S.age);syncFolk();beep(520,.8);return `${old} ${retire?'steps down':'passes on'}. ${k.name} leads.`}
 
-function die(){const h=heirs()[0];if(h){toast(succeed(h))}else{S.hp=60;S.hunger=60;S.coin=Math.floor(S.coin/2);S.food=Math.max(S.food,4);toast('You collapsed. Lost half coin.')}
+function die(){const h=heirs()[0],cause=S.hunger<=0?'Starvation':season()===3&&!atHome(S.x,S.z,BUILD_R)?'Cold':'Wounds';if(h){toast(succeed(h,false,cause))}else{chron(S.name+' collapsed and recovered.');S.hp=60;S.hunger=60;S.coin=Math.floor(S.coin/2);S.food=Math.max(S.food,4);toast('You collapsed. Lost half coin.')}
  S.x=home().x;S.z=home().z+4;save()}
 
 /* ---------- people: stats, wishes, loyalty ---------- */
@@ -2232,7 +2242,7 @@ function peopleDay(msg,hungry){meSt();for(const f of[...S.folk]){statsOf(f);loyO
   if(f.age<16)continue;checkWant(f);
   if(f.want&&S.day-f.want.d>2*sdays()){delete f.want;loyal(f,-5)}
   else if(!f.want&&S.folk.filter(o=>o.want).length<3&&R()<.08){const w=newWant(f);if(w)f.want=Object.assign(w,{d:S.day})}
-  if(f.loy<15&&!f.spouse&&!isChild(f)&&!f.trip&&R()<.1){msg.push(f.name+' left the village.');removeFolk(f)}}
+  if(f.loy<15&&!f.spouse&&!isChild(f)&&!f.trip&&R()<.1){msg.push(f.name+' left the village.');chron(f.name+' left the village.');removeFolk(f)}}
  autoEquip()}
 function giveMeal(f,k){if(!(S.meals[k]>0))return toast('None in bag.');S.meals[k]--;const w=f.want;
  if(w&&w.t==='meal'&&w.k===k)granted(f);else{if(f.fed!==S.day){loyal(f,6);f.fed=S.day;toast(f.name+' enjoyed it.')}else toast(f.name+' is full.');beep(560,.15)}}
@@ -2243,6 +2253,10 @@ function outsider(key){if(key==='trader')return{name:'Osbert',sex:'m',age:41,rol
  if(key[0]==='t'){const p=t.people[+j];return{name:p[0],sex:p[1],age:townAge(+i,+j),role:'Lives in '+t.n,skill:p[2],st:rollStats(+i*9+ +j+101,p[2])}}
  const n=VENDORS.findIndex(v=>v.k===j),v=VENDORS[n],sex=(+i+n)%2?'f':'m';return{name:metName(+i,n,sex),sex,age:24+(+i*5+n*9)%30,role:v.n+' at '+t.n,st:rollStats(+i*13+n+201,{smith:'smithy',tailor:'sew',cook:'kitchen',dealer:'animal'}[j])}}
 function meet(key){S.met=S.met||{};S.met[key]=1}
+/* ---------- history and the departed ---------- */
+function chron(m){S.events=S.events||[];S.events.unshift(`Year ${year()}, ${SEASONS[season()]}: ${m}`);S.events.length=Math.min(S.events.length,150)}
+const deadOf=id=>(S.dead||[]).find(d=>d.id===id);
+function bury(p,cause,st){S.dead=S.dead||[];const mate=p.mate!==undefined&&p.mate!==null&&anyone(p.mate);S.dead.push({id:p.id,name:p.name,sex:p.sex,age:p.age,mom:p.mom,dad:p.dad,st:Object.assign({},st),mate:mate?mate.name:'',cause,year:year(),season:season()})}
 const anyone=id=>id===0?meP():S.folk.find(f=>f.id===id)||S.kids.find(k=>k.id===id);
 const nameBtn=(id,name)=>`<button class="nm" data-a="card:f:${id}">${name}</button>`;
 let cardKey=null,cardBack=null;
@@ -2250,9 +2264,12 @@ function openCard(kind,key){if(sheetOpen!=='card')cardBack=sheetOpen;cardKey=[ki
 const bar_=(n,v,max=100)=>`<div class="sbar"><span>${n}</span><i><u style="width:${clamp(v/max*100,0,100)}%"></u></i><b>${Math.floor(v)}</b></div>`;
 function cardPanel(){const[kind,key]=cardKey,back=cardBack?row('','',btn('cback','Back')):'';
  if(kind==='o'){const p=outsider(key);return{title:p.name,h:back+row(`${who(p.sex,p.age)}`,p.role+'.'+(p.skill?' Skilled '+SKILL[p.skill]+'.':''))+'<div class="head">Skills</div>'+SK.map(([k,n])=>bar_(n,p.st[k]||5)).join('')}}
- const id=+key,p=anyone(id);if(!p)return{title:'Gone',h:back+row('No longer here.','')};
+ const id=+key,p=anyone(id),found=i=>anyone(i)||deadOf(i);
+ if(!p){const d=deadOf(id);if(!d)return{title:'Gone',h:back+row('No longer here.','')};
+  const link=o=>nameBtn(o.id===undefined?0:o.id,o.name),par=[d.mom,d.dad].filter(v=>v!==undefined&&v>=0).map(found).filter(Boolean),ch=S.kids.concat(S.folk,S.dead).filter(k=>k.mom===id||k.dad===id);
+  return{title:d.name,h:back+row(who(d.sex,d.age),`Died: ${d.cause.toLowerCase()}. ${SEASONS[d.season]}, year ${d.year}.`)+row('Married to',d.mate||'Nobody')+(par.length?row('Parents',par.map(link).join(' ')):'')+(ch.length?row('Children',ch.map(link).join(' ')):'')+'<div class="head">Skills</div>'+SK.map(([k,n])=>bar_(n,d.st[k]||1)).join('')}}
  const me=id===0,kid=S.kids.includes(p),mate=p.mate!==undefined&&p.mate!==null&&anyone(p.mate),at=me?home_of(meP()):p.spouse?familyHome():kid?null:homes().find(b=>b.hid===p.bed),st=me?meSt().st:statsOf(p);
- const list=ids=>ids.map(i=>anyone(i)).filter(Boolean).map(o=>nameBtn(o.id===undefined?0:o.id,o.name)).join(' ')||'Unknown';
+ const list=ids=>ids.map(found).filter(Boolean).map(o=>nameBtn(o.id===undefined?0:o.id,o.name)).join(' ')||'Unknown';
  const kids=S.kids.concat(S.folk).concat(me?[]:[]).filter(k=>k.mom===id||k.dad===id);
  let h=back+row(`${who(p.sex,p.age)}`,me?'Village leader.':kid?'Child.':`${p.spouse?'Your spouse. ':''}${p.trip?'Courier, away':p.off?(p.preg>0?'Expecting':'Resting'):p.job?BUILD[p.job].job:'Idle'}.${at?' '+homeName(at)+'.':' No house.'}`);
  h+=`<div class="row"><div>Married to<small>${mate?nameBtn(p.mate,mate.name):'Nobody'}</small></div></div>`;
@@ -2446,7 +2463,8 @@ function peopleList(){const at=houseOf(),all=S.folk.concat([meP()]);at[0]=homes(
  const by={name:(a,b)=>a.name.localeCompare(b.name),age:(a,b)=>a.age-b.age,job:(a,b)=>jobName(a).localeCompare(jobName(b)),house:(a,b)=>(at[a.id]||0)-(at[b.id]||0)}[pSort]||(pSort.startsWith('s_')?(a,b)=>(stOf(b)[pSort.slice(2)]||0)-(stOf(a)[pSort.slice(2)]||0):(a,b)=>0);
  const list=all.filter(f=>(pJob==='all'||jobName(f)===pJob)&&(pSex==='all'||f.sex===pSex)&&(pHouse==='all'||(at[f.id]||0)===+pHouse)).sort((a,b)=>by(a,b)||a.name.localeCompare(b.name));
  if(pDir<0)list.reverse();return{bar,list,at}}
-let pDir=1,pOpen=-1,stepArm=0,pView='info';
+let pDir=1,pOpen=-1,stepArm=0,pView='info',pLife='alive';
+function deadList(){const l=(S.dead||[]).slice().reverse();return'<div class="head">Deceased</div>'+(l.map(d=>row(nameBtn(d.id,d.name),`${who(d.sex,d.age)}. ${d.cause}, year ${d.year}.`)).join('')||row('Nobody.','Records start with this update.'))}
 const stOf=f=>f.id===0?meSt().st:statsOf(f);
 function jobCell(f,slots){const me=f.id===0,off=!me&&f.off;
  return me||off||f.trip||f.age<16?`<span class="pj">${me?'Leader':f.trip?'Away':off?(f.preg>0?'Expecting':'Resting'):'Child'}</span>`:`<select class="${f.job?'':'warn'}" data-sel="job:${f.id}" aria-label="Job for ${f.name}"><option value="">Idle</option>${slots.map(k=>`<option value="${k}" ${f.job===k?'selected':''} ${f.job!==k&&S.folk.filter(o=>o.job===k).length>=jobSlots(k)?'disabled':''}>${BUILD[k].job}</option>`).join('')}</select>`}
@@ -2467,8 +2485,9 @@ function peopleTable(P_){const slots=Object.keys(BUILD).filter(k=>BUILD[k].job&&
   if(pOpen===f.id){const kids=S.kids.concat(S.folk).filter(k=>k.mom===f.id||k.dad===f.id).length;
    h+=`<div class="px"><small>${who(f.sex,f.age)}. ${mate?'Married to '+mate.name:'Not married'}. Children ${kids}.${f.preg>0?` Expecting, ${f.preg} season${f.preg>1?'s':''} left.`:f.rest>0?` Resting, ${f.rest} season${f.rest>1?'s':''} left.`:''}${f.skill?' Skilled '+SKILL[f.skill]+'.':''}</small><div class="btns">${me?btn('goto:bag','Gear'):busy&&!off?'':followBtn(f)+btn('gr:'+f.id,'Gear')}</div></div>`}}
  return h+'</div>'}
+$('sgo').addEventListener('click',turnSeason);
 $('sheet').addEventListener('change',e=>{if(e.target.id==='hn'&&insideAt&&insideAt.b){const n=e.target.value.replace(/[<>&"'`]/g,'').trim().slice(0,18);if(n)insideAt.b.name=n;else delete insideAt.b.name;save();marks();return open('inside')}
- const k=e.target.dataset&&e.target.dataset.sel;if(!k)return;const v=e.target.value;if(k.startsWith('job:')){const f=S.folk.find(f=>f.id===+k.slice(4));if(f){f.job=v||null;syncFolk();save()}}if(k==='sort')pSort=v;if(k==='job')pJob=v;if(k==='sex')pSex=v;if(k==='house')pHouse=v;open('people')});
+ const k=e.target.dataset&&e.target.dataset.sel;if(!k)return;const v=e.target.value;if(k.startsWith('job:')){const f=S.folk.find(f=>f.id===+k.slice(4));if(f){f.job=v||null;syncFolk();save()}}if(k==='life')pLife=v;if(k==='sort')pSort=v;if(k==='job')pJob=v;if(k==='sex')pSex=v;if(k==='house')pHouse=v;open('people')});
 let stX=0;$('sheet').addEventListener('scroll',e=>{if(e.target.className==='stw')stX=e.target.scrollLeft},true);
 function open(m){const r=carried(()=>open_(m)),w=$('sheet').querySelector('.stw');if(w)w.scrollLeft=stX;return r}
 function open_(m){
@@ -2487,8 +2506,13 @@ function open_(m){
  if(m==='people'){title=`People (${S.folk.length}/${beds()} beds)`;
   if(S.folk.length)h+=row(`Companions ${followers().length}/4`,'Jobs pause while following.');
   if(!S.folk.length)h=row('No settlers yet.','Build house. Visit towns.');
-  h+=engRows();const P_=peopleList();h+=P_.bar;if(!P_.list.length)h+=row('Nobody matches.','Change the filters.');
-  h+='<div class="tabs">'+btn('pview:info','Info',pView==='info')+btn('pview:stats','Stats',pView==='stats')+'</div>';if(P_.list.length)h+=pView==='stats'?statsTable(P_):peopleTable(P_);h+=row('Everyone met','Townsfolk and traders.',btn('goto:met','Open'))}
+  h+=engRows();h+=`<div class="filters"><label>Status<select data-sel="life">${[['alive','Living'],['dead','Deceased'],['all','All']].map(([v,n])=>`<option value="${v}" ${pLife===v?'selected':''}>${n}</option>`).join('')}</select></label></div>`;
+  if(pLife==='dead'){h+=deadList()}else{const P_=peopleList();h+=P_.bar;if(!P_.list.length)h+=row('Nobody matches.','Change the filters.');
+  h+='<div class="tabs">'+btn('pview:info','Info',pView==='info')+btn('pview:stats','Stats',pView==='stats')+'</div>';if(P_.list.length)h+=pView==='stats'?statsTable(P_):peopleTable(P_);if(pLife==='all')h+=deadList()}h+=row('History','Leaders and events.',btn('goto:history','Open'))+row('Everyone met','Townsfolk and traders.',btn('goto:met','Open'))}
+ if(m==='history'){title='History';const P_=S.past||[];
+  h=row(`♛ ${S.name}, age ${S.age}`,`Generation ${S.gen}. Leading ${S.ledFrom||S.gen===1?'since year '+(S.ledFrom||1):'now'}.`)+'<div class="head">Past leaders</div>'
+  +(P_.slice().reverse().map(p=>row(p.cause==='Stepped down'?p.name:nameBtn(p.id,p.name),`Generation ${p.gen}. ${p.from?'Years '+p.from+' to '+p.to:'Until year '+p.to}. ${p.cause}, age ${p.age}. ${p.mate?'Married '+p.mate+'. ':''}${p.kids.length?'Children: '+p.kids.join(', ')+'. ':''}${p.builds} buildings, ${p.pop} people.`)).join('')||row('None yet.','You are first recorded.'))
+  +'<div class="head">Events</div>'+((S.events||[]).map(e=>row(e,'')).join('')||row('Nothing yet.','Recorded from now on.'))}
  if(m==='homes'){title='Choose home';h=homesPanel()}
  if(m==='horse'){title='Horse';h=horsePanel()}
  if(m==='card'){const c=cardPanel();title=c.title;h=c.h}
@@ -2498,7 +2522,7 @@ function open_(m){
  if(m==='mate'){const f=S.folk.find(f=>f.id===mateId);if(!f)return close();const g=f.gear||{};title=f.name;
   h=row(f.follow?'Following you':f.hurt?'Hurt. Resting today.':'Talk',`Health ${Math.round(f.hp===undefined?40:f.hp)}/40. ${armorText(g)}`,followBtn(f));
   h+=gearView(f);h+=row('Gear from chest','They take the best stored there.')}
- if(m==='family'){title='Dynasty';h=row(`${S.name}, age ${S.age}`,`Generation ${S.gen}. Year ${year()}.`);
+ if(m==='family'){title='Dynasty';h=row(`${S.name}, age ${S.age}`,`Generation ${S.gen}. Year ${year()}.`,btn('goto:history','History'));
   h+=engRows();const m_=S.me||{};if(m_.preg>0||m_.rest>0)h+=row(m_.preg>0?'You are expecting':'You are resting','You can still do everything.');
   if(S.spouse)h+=row('Spouse: '+S.spouse,'Children come when you share a bed.');
   else{const c=S.age<18?[]:S.folk.filter(f=>f.sex!==S.sex&&f.age>=18&&f.mate===undefined&&!related(meP(),f));h+=row('Courtship','Gift costs 20 coin, 15 food. Needs house.');
@@ -2581,7 +2605,7 @@ function open_(m){
   h=row(`Builders ${have.length}/${lv+1}`,have.map(f=>f.name+(f.tool&&f.tool.uses>0?` (hammer ${f.tool.uses})`:' (no hammer)')).join(', ')||'None assigned. Use People.')+row('Auto-fill',S.autoBuild?'On. Takes idle adults.':'Off.',btn('auto',S.autoBuild?'Turn off':'Turn on'))+row('Allow self-crafting',S.selfCraft?'Uses your materials.':'Off. Spares only.',btn('selfc',S.selfCraft?'Turn off':'Turn on'))+row('Hammers they make',`${TIER[S.selfTier].n}: ${costText(TIER[S.selfTier].c)}.`,Object.keys(TIER).map(k=>btn('tier:'+k,TIER[k].n,S.selfTier===k)).join(''))+row('Chest hammers',`${S.stash.x.hammer||0} in chest.`)+row(up?'Upgrade':'Top level',up?`${lv+2} builders. Needs ${costText(up)}.`:'Five builders.',up?btn('hutup','Upgrade',!can(up)):'');
   h+='<div class="head">Sites</div>'+(S.sites.map((t,i)=>row(siteName(t),i?'Waiting.':'Building now.',i?btn('sfirst:'+i,'First'):'')).join('')||row('Nothing to build.','Use Build menu.'))}
  if(m==='realm'){title='Realm';h=realmPanel()}
- if(m==='help'){title='Help';h=row('Backup','Keep a copy of your game.',btn('export','Export save'))+row('Joystick size',JOYS[joySize][0]+'.',JOYS.map((j,i)=>btn('joy:'+i,['S','M','L','XL'][i],i===joySize)).join(''))+row('House names',S.labels===false?'Hidden.':'Shown over houses.',btn('labels',S.labels===false?'Show':'Hide'))+row('Season length',`${sdays()} days per season.`,[3,4,5,6,7].map(n=>btn('sdays:'+n,n,n===sdays())).join(''))+row('Move','Left stick or WASD keys.')+row('Camera','Drag screen. Or Q, E.')+row('Act','Round button or Space.')+row('Survive','Eat often. Stock winter wood.')+row('Danger','Wolves hunt after dark.')+row('Explore','Map clears as you walk.')+row('River','Cross at wooden bridges.')+row('Set points','Tap map to add.')+row('Roads','Walk to plan. Tap tile to remove.')+row('Bow','Hold Shoot, release. F key.')+row('Armor','Forge at smithy. Equip in Bag.')+row('Block','Wear shield. Hold Block or B.')+row('Horse','Own one. Tap Whistle.')+row('Building','Craft hammer. Tap Work.')+row('Walls','Build menu. Walk, confirm.')+row('Zoom','Pinch, or mouse wheel.')+row('Realm','Town numbers, relations, bans.')+row('Companions','Talk or People. Four max.')+row('Animals','Build pen, buy at towns.')+row('Cloth','Spin, weave, then sew.')+row('Caves','Copper and iron ore.')+row('Metal','Smelter, then smithy.')+row('Inside','Tap any building.')+row('Colors','Pick dye plants. Build dye house.')+row('Barn','Thresh, compost, mix feed.')+row('Births','Spring, one per fed pair.')+row('Trade','Realm screen, Trade tab.')+row('Couriers','Need an idle settler.')+row('Village','Production and storage totals.')+row('Manage','Move or demolish buildings.')+row('Mines','Year 4, at caves.')+row('Food','Raw meat may sicken.')+row('Saving','Autosaves on this device.')+row('Save slots',`Playing slot ${SLOT} of ${NSLOTS}.`,btn('slots','Open'))+row('Start over','Erases this save.',btn('reset','New game'))}
+ if(m==='help'){title='Help';h=row('Backup','Keep a copy of your game.',btn('export','Export save'))+row('Joystick size',JOYS[joySize][0]+'.',JOYS.map((j,i)=>btn('joy:'+i,['S','M','L','XL'][i],i===joySize)).join(''))+row('House names',S.labels===false?'Hidden.':'Shown over houses.',btn('labels',S.labels===false?'Show':'Hide'))+row('Season length',`${sdays()} days per season.`,[3,4,5,6,7].map(n=>btn('sdays:'+n,n,n===sdays())).join(''))+row('Season wait',`Countdown before season changes.`,[60,120,300].map(n=>btn('swait:'+n,n/60+' min',(S.wait||120)===n)).join(''))+row('Move','Left stick or WASD keys.')+row('Camera','Drag screen. Or Q, E.')+row('Act','Round button or Space.')+row('Survive','Eat often. Stock winter wood.')+row('Danger','Wolves hunt after dark.')+row('Explore','Map clears as you walk.')+row('River','Cross at wooden bridges.')+row('Set points','Tap map to add.')+row('Roads','Walk to plan. Tap tile to remove.')+row('Bow','Hold Shoot, release. F key.')+row('Armor','Forge at smithy. Equip in Bag.')+row('Block','Wear shield. Hold Block or B.')+row('Horse','Own one. Tap Whistle.')+row('Building','Craft hammer. Tap Work.')+row('Walls','Build menu. Walk, confirm.')+row('Zoom','Pinch, or mouse wheel.')+row('Realm','Town numbers, relations, bans.')+row('Companions','Talk or People. Four max.')+row('Animals','Build pen, buy at towns.')+row('Cloth','Spin, weave, then sew.')+row('Caves','Copper and iron ore.')+row('Metal','Smelter, then smithy.')+row('Inside','Tap any building.')+row('Colors','Pick dye plants. Build dye house.')+row('Barn','Thresh, compost, mix feed.')+row('Births','Spring, one per fed pair.')+row('Trade','Realm screen, Trade tab.')+row('Couriers','Need an idle settler.')+row('Village','Production and storage totals.')+row('Manage','Move or demolish buildings.')+row('Mines','Year 4, at caves.')+row('Food','Raw meat may sicken.')+row('Saving','Autosaves on this device.')+row('Save slots',`Playing slot ${SLOT} of ${NSLOTS}.`,btn('slots','Open'))+row('Start over','Erases this save.',btn('reset','New game'))}
  $('sheet').innerHTML=`<h2>${title}<button data-a="x">Close</button></h2>${h}`;$('sheet').style.display='block';
  $('sheet').classList.toggle('tall',m==='bag'||m==='mate');
  if(m==='bag'||m==='mate'){makeDoll(m==='mate'?S.folk.find(f=>f.id===mateId):null);drawDoll()}else freeDoll();
@@ -2716,7 +2740,8 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='goto')return open(x);
  if(c==='buy'&&load_()>=bagCap()&&!atCamp())return toast('Bag full.');
  if(c==='joy')setJoy(+x);
- if(c==='sdays'){setSeasonDays(+x);paintSeason()}
+ if(c==='sdays'){delete S.hold;setSeasonDays(+x);paintSeason()}
+ if(c==='swait'){S.wait=+x;if(S.hold!==undefined)S.hold=Math.min(S.hold,+x)}
  if(c==='rest'){close();S.t>.6||S.t<.2?sleep():toast('Too early. Come at dusk.');save();return}
  if(c==='reset'){if(e.target.textContent!=='Sure?'){e.target.textContent='Sure?';return}save();newSlot=SLOT;draft=null;openPick();return}
  open(m);$('sheet').scrollTop=sc;hud();save()}
@@ -2801,7 +2826,7 @@ $('mapb').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;
  if(a==='name'){if(nm)mapSel.pt.n=nm;save();return drawMap()}
  if(a==='del'){if(S.guide===mapSel.pt.id)S.guide=null;S.points=S.points.filter(p=>p!==mapSel.pt);mapSel=null;save();return drawMap()}
  if(a==='guide'){S.guide=S.guide===mapSel.pt.id?null:mapSel.pt.id;save();closeMap();pointsStep();hud();return}
- if(a==='go'&&mapSel){const q=mapSel.pt;S.x=q?q.px:mapSel.x;S.z=q?q.pz:mapSel.z;if(q)mapSel.n=q.n;S.hunger=clamp(S.hunger-8,0,100);const before=S.t;S.t+=.08;if(S.t>=1)S.t-=1;if(before<.2&&S.t>=.2)nextDay();S.prev=S.t;const n=mapSel.n;closeMap();toast('Arrived at '+n+'.');reveal();save();hud()}});
+ if(a==='go'&&mapSel){const q=mapSel.pt;S.x=q?q.px:mapSel.x;S.z=q?q.pz:mapSel.z;if(q)mapSel.n=q.n;S.hunger=clamp(S.hunger-8,0,100);const before=S.t;S.t+=.08;if(S.t>=1)S.t-=1;if(before<.2&&S.t>=.2)dawn();S.prev=S.t;const n=mapSel.n;closeMap();toast('Arrived at '+n+'.');reveal();save();hud()}});
 
 /* ---------- minimap ---------- */
 const mini=$('mini'),MR=58,MS=1.4,mctx=mini.getContext('2d'),land=document.createElement('canvas'),lctx=land.getContext('2d');
@@ -3118,7 +3143,7 @@ let last=0,walk=0,hudT=0,saveT=0;
 const sky=[new THREE.Color(0x101830),new THREE.Color(0x9fc4e8),new THREE.Color(0xe8a070)];
 function step(dt){
  S.t+=dt/DAY;if(S.t>=1){S.t-=1}
- if(S.t>=.2&&S.prev<.2)nextDay();S.prev=S.t;
+ if(S.t>=.2&&S.prev<.2)dawn();S.prev=S.t;if(S.hold!==undefined&&(S.hold-=dt)<=0)turnSeason();showHold();
  cool-=dt;swingT-=dt;
  /* move */
  let mx=jx+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),mz=jy+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
@@ -3192,7 +3217,7 @@ function draw(){
  fireLight.intensity=1.6-day*1.4;flame.scale.y=1+Math.sin(performance.now()/90)*.2;
  const py=walkY(S.x,S.z),d=(cam.aspect<1?11.5:9.5)*camZ;
  cam.position.set(S.x+Math.sin(yaw)*d,py+d*.68,S.z+Math.cos(yaw)*d);cam.lookAt(S.x,py+1,S.z);
- if(!running){shootB.style.display='none';mount.visible=false;$('dis').style.display='none';$('whistle').style.display='none';$('blockb').style.display='none';$('atk').style.display='none'}if(draft){const L_=(a,b)=>a+(b-a)*makeZ,d=L_(5.1,3.2);cam.position.set(0,py0()+L_(1.7,2),6+d);cam.lookAt(0,py0()+L_(-.33,.62),6)}
+ if(!running){$('season').style.display='none';shootB.style.display='none';mount.visible=false;$('dis').style.display='none';$('whistle').style.display='none';$('blockb').style.display='none';$('atk').style.display='none'}if(draft){const L_=(a,b)=>a+(b-a)*makeZ,d=L_(5.1,3.2);cam.position.set(0,py0()+L_(1.7,2),6+d);cam.lookAt(0,py0()+L_(-.33,.62),6)}
  for(const r of caveRoofs)r.g.visible=!running||dist(S.x,S.z,r.c.x,r.c.z)>13;
  if(S){cullNodes();for(const t of TOWNS)t.g.visible=dist(S.x,S.z,t.x,t.z)<175}
  ren.render(scene,cam)}
