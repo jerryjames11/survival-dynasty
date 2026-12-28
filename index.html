@@ -29,7 +29,8 @@ button:disabled{opacity:.4;cursor:default}
 div.good svg{width:32px;height:32px}
 .tabs{display:flex;gap:6px;margin:4px 0 8px}.tabs button{flex:1;padding:8px 0;font-size:12px;min-width:0}.tabs button:disabled{border-color:var(--gold);color:var(--gold);opacity:1}
 .cmp{width:100%;border-collapse:collapse;font-size:12px}.cmp td,.cmp th{padding:7px 3px;border-bottom:1px solid var(--line);text-align:right;font-weight:400}.cmp th:first-child{text-align:left}.cmp .me{color:var(--gold)}
-#shoot{position:fixed;right:118px;bottom:calc(72px + env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;border:2px solid var(--gold);background:#5a4426ee;z-index:5;touch-action:none;display:none;font-weight:bold;line-height:1.2;padding:0}
+#atk{position:fixed;right:114px;bottom:calc(72px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;border:2px solid var(--gold);background:#7a3226ee;z-index:5;touch-action:none;display:none;font-weight:bold;line-height:1.2;padding:0}body.making #atk{display:none!important}
+#shoot{position:fixed;right:184px;bottom:calc(72px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;border:2px solid var(--gold);background:#5a4426ee;z-index:5;touch-action:none;display:none;font-weight:bold;line-height:1.2;padding:0}
 body.making #shoot{display:none!important}
 #sheet.tall{max-height:93%}
 .gv{display:grid;grid-template-columns:84px minmax(0,1fr) 84px;gap:8px}.gcol{display:flex;flex-direction:column;gap:8px;justify-content:center}
@@ -48,11 +49,12 @@ body.making #shoot{display:none!important}
 body.making .mini-act,body.making #wlist,body.making #mng,body.making #snapb{display:none!important}
 #mng,#snapb{position:fixed;right:14px;bottom:calc(292px + env(safe-area-inset-bottom));display:none;padding:9px 12px;border-radius:20px;z-index:5}
 #whistle{position:fixed;left:40px;bottom:calc(198px + env(safe-area-inset-bottom));z-index:5;display:none}body.making #whistle,body.making #blockb{display:none!important}
-#blockb{position:fixed;right:118px;bottom:calc(158px + env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;border:2px solid var(--gold);background:#3a4456ee;z-index:5;touch-action:none;display:none;font-weight:bold;padding:0}
+#blockb{position:fixed;right:114px;bottom:calc(146px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;border:2px solid var(--gold);background:#3a4456ee;z-index:5;touch-action:none;display:none;font-weight:bold;padding:0}
 #dis{position:fixed;left:40px;bottom:calc(198px + env(safe-area-inset-bottom));z-index:5;display:none}
 body.making #dis{display:none!important}
 #act{position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;background:#8a5a26ee;border:2px solid var(--gold);font-weight:bold;z-index:5;touch-action:none}
 #joy{position:fixed;left:18px;bottom:calc(72px + env(safe-area-inset-bottom));width:116px;height:116px;border-radius:50%;background:#0004;border:2px solid #fff4;z-index:5;touch-action:none;transform-origin:left bottom}
+@media (max-width:399px){#shoot{bottom:calc(146px + env(safe-area-inset-bottom))}}
 #knob{position:absolute;left:35px;top:35px;width:42px;height:42px;border-radius:50%;background:#fff8}
 #sheet{position:fixed;left:0;right:0;bottom:0;max-height:72%;overflow:auto;background:#241b12f7;border-top:2px solid var(--gold);padding:12px 12px calc(14px + env(safe-area-inset-bottom));z-index:8;display:none;touch-action:pan-y}
 #sheet h2{position:sticky;top:-12px;z-index:3;background:#241b12;margin:-12px -12px 8px;padding:12px 12px 8px;display:flex;justify-content:space-between;align-items:center;font-size:18px;color:var(--gold)}
@@ -113,6 +115,7 @@ body.making #mini,body.making #topo{display:none!important}
 #title{overflow-y:auto;justify-content:safe center}#title.picking>*:not(h1):not(#slots):not(#err){display:none}
 #slots{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px}.slot_{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:left}.slot_.cur{border-color:var(--gold)}.slot_ small{display:block;color:var(--mut)}.slot_ div{display:flex;gap:6px;margin-top:8px}#title .slot_ button{flex:1;padding:9px 0;font-size:13px}#title [hidden]{display:none}
 .ci svg{width:26px;height:26px;vertical-align:middle;margin-right:8px}
+.tt{width:100%;border-collapse:collapse}.tt th,.tt td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right;vertical-align:middle}.tt th:first-child,.tt td:first-child{text-align:left}.tt th button{background:none;border:0;color:var(--gold);padding:6px 0;font-weight:bold}.tt small{display:block;color:var(--mut)}.tt tr.on{background:#0004}.tt td[colspan]{text-align:left}
 </style>
 </head>
 <body>
@@ -122,7 +125,7 @@ body.making #mini,body.making #topo{display:none!important}
 <canvas id="mini" role="button" aria-label="Open world map"></canvas>
 <button id="topo" aria-pressed="false">Topo</button>
 <button id="mng"></button><button id="snapb"></button><div id="joy"><div id="knob"></div></div>
-<button id="act">Act</button><button id="eatb" class="mini-act">Eat</button><button id="wieldb" class="mini-act">Wield</button><div id="wlist" role="listbox" aria-label="Weapons"></div><button id="dis">Dismount</button><button id="whistle">Whistle</button><button id="blockb">Block</button><button id="shoot">Shoot</button>
+<button id="act">Act</button><button id="atk">Attack</button><button id="eatb" class="mini-act">Eat</button><button id="wieldb" class="mini-act">Wield</button><div id="wlist" role="listbox" aria-label="Weapons"></div><button id="dis">Dismount</button><button id="whistle">Whistle</button><button id="blockb">Block</button><button id="shoot">Shoot</button>
 <div id="menu"><button data-m="map">Map</button><button data-m="build">Build</button><button data-m="craft">Craft</button><button data-m="bag">Bag</button><button data-m="village">Village</button><button data-m="people">People</button><button data-m="family">Family</button><button data-m="realm">Realm</button><button data-m="help">Help</button></div>
 <div id="sheet"></div>
 <div id="map"><header>World map<button id="mapx">Close</button></header><canvas id="mapc"></canvas><div id="mapz"><button data-z="out">Zoom out</button><button data-z="me">Find me</button><button data-z="in">Zoom in</button></div><div id="mapi"></div><div id="mapb"></div></div>
@@ -1324,7 +1327,6 @@ function findTarget(){
  if(paving)return{t:'stoproad',label:'Stop road'};
  if(walling)return{t:'stopwall',label:'Stop wall'};
  if(placing)return{t:'place',label:'Place here'};
- for(const a of animals)if(!a.dead&&dist(x,z,a.x,a.z)<(a.k==='wolf'?3:4))return{t:'animal',a,label:{wolf:'Fight wolf',deer:'Hunt deer',boar:'Hunt boar',rabbit:'Catch rabbit'}[a.k]};
  if(nearSacks().some(q=>q.items.some(i=>fits(i)>0)))return{t:'sack',label:'Pick up'};
  for(const st of S.sites){const p=sitePos(st);if(dist(x,z,p.x,p.z)<p.r+1.2)return{t:'work',st,label:'Work'}}
  if(dist(x,z,TP.x,TP.z)<3.5)return{t:'trade',label:'Trade'};
@@ -1356,12 +1358,26 @@ function findTarget(){
  if(Math.abs(x-riverAt(x,z))<6)return{t:'fish',label:'Fish'};
  return{t:'idle',label:'Act'};
 }
+function attackTarget(){let best=null,bd=1e9;for(const a of animals){if(a.dead)continue;const d=dist(S.x,S.z,a.x,a.z);if(d<(a.k==='wolf'?3:4)&&d<bd){bd=d;best=a}}return best}
+function attack(){return carried(()=>attack_())}
+function attack_(){
+ if(!running||cool>0||sheetOpen||placing||paving||walling)return;
+ const a=attackTarget(),wk=weaponK();cool=.45;swingT=.4;
+ hold(hero,wk&&wk.includes('sword')?'sword':wk?'spear':'axe',wk?metalOf(wk):tier('axe')||1);heroT=1.6;
+ if(!a){beep(180,.06);return}
+ hero.rotation.y=Math.atan2(a.x-S.x,a.z-S.z);
+ if((a.k==='deer'||a.k==='boar')&&!Math.max(tier('spear'),tier('sword')))return toast('Craft a spear first.');
+ if(S.stam<8)return toast('Too tired. Rest.');S.stam-=8;
+ let dmg=wk?WEAPONS[wk][1]:1;if(S.buff.grill>0)dmg+=2;
+ a.hp-=dmg;gain(meSt(),'hunt',.5);gain(meSt(),'fight',.3);beep(140,.2);wearTool(wk);
+ if(a.hp<=0)killAnimal(a);else{toast('Hit!');hurt(a)}
+ hud();save()}
 function act(){return carried(()=>act_())}
 function act_(){
  if(!running||cool>0||sheetOpen)return;
  const g=findTarget();cool=.45;swingT=.4;
- const mining=g.t==='node'&&['rock','copper','iron'].includes(g.n.k),wk=weaponK(),sw=g.t==='animal'&&!!wk&&wk.includes('sword');
- const item=g.t==='fish'&&S.tools.rod?'rod':sw?'sword':g.t==='animal'&&wk?'spear':mining?'pick':'axe';hold(hero,item,g.t==='animal'&&wk?metalOf(wk):tier(item)||1);heroT=1.6;
+ const mining=g.t==='node'&&['rock','copper','iron'].includes(g.n.k);
+ const item=g.t==='fish'&&S.tools.rod?'rod':mining?'pick':'axe';hold(hero,item,tier(item)||1);heroT=1.6;
  const tire=v=>{if(S.stam<v){toast('Too tired. Rest.');return false}S.stam-=v;return true};
  if(g.t==='sack'||g.t==='sackfull')return takeSacks();
  if(g.t==='horse')return open('horse');
@@ -1384,10 +1400,6 @@ function act_(){
   if(n.k==='bush'){S.berry+=3;const sd=R()<.2;if(sd)S.seeds++;toast(sd?'+3 berries, seed':'+3 berries')}
   if(DYE[n.k]){S.plants[n.k]+=2;toast('+2 '+n.k)}
   if(n.left<=0){S.gone[n.id]=KIND[n.k].cave?2e8:S.day+KIND[n.k].back;n.left=KIND[n.k].hits;drawNode(n)}
- }else if(g.t==='animal'){const a=g.a,weapon=Math.max(tier('spear'),tier('sword'));if((a.k==='deer'||a.k==='boar')&&!weapon)return toast('Craft a spear first.');if(!tire(8))return;
-  let dmg=weaponK()?WEAPONS[weaponK()][1]:1;if(S.buff.grill>0)dmg+=2;
-  a.hp-=dmg;gain(meSt(),'hunt',.5);gain(meSt(),'fight',.3);beep(140,.2);wearTool(weaponK());
-  if(a.hp<=0)killAnimal(a);else{toast('Hit!');hurt(a)}
  }else if(g.t==='fish'){if(!S.tools.rod)return toast('Craft a rod first.');if(!tire(7))return;cool=1.4;wearTool('rod');gain(meSt(),'fish',.5);
   if(R()<(season()===3?.3:.65)){S.fish+=3;toast('+3 raw fish');beep(640)}else toast('Nothing bit.');
  }else if(g.t==='field'){fieldAt=g.b;open('field')
@@ -1665,6 +1677,9 @@ function townSells(i){const out=[],add=(t,k)=>{if(!out.some(o=>o[0]===t&&o[1]===
 const storeQty=(t,k)=>t==='g'?(k in LOOSE?S[k]:Math.floor(hid?hid[k]||0:chestOf(k))):t==='t'?(k in S.stash.t?1:0):S.stash[t][k]||0;
 const tradeQty=(src,t,k)=>Math.floor(src==='store'?storeQty(t,k):t==='t'?(S.tools[k]&&!inUse(k)?1:0):inBag(t,k));
 const wornPrice=(src,t,k)=>t==='t'?Math.max(.2,1-(src==='store'?S.stash.t[k]||0:S.used[k]||0)/durMax(k)):1;
+const vendPay=(t,k)=>Math.max(1,Math.floor(basePrice(t,k)*.5*wornPrice('bag',t,k)));
+const vendorFor=(k)=>CAPES[k]||k==='coat'?'tailor':'smith';
+const worth=(t,k)=>` Sells ${t==='m'?MEALS[k][3]>>1:t==='g'?`5 for ${SELL[k]*3}`:Math.max(1,Math.floor(basePrice(t,k)*.5))} coin.`;
 const sellTotal=(i,src,t,k,n,here)=>Math.floor(sellEach(i,t,k,here)*wornPrice(src,t,k)*n+1e-6);
 const buyTotal=(i,t,k,n,here)=>Math.ceil(buyEach(i,t,k,here)*n-1e-6);
 function takeFrom(src,t,k,n){if(t==='g'){if(k in LOOSE){S[k]-=n;return}
@@ -1698,7 +1713,7 @@ function shipDay(msg){const done=S.ship||[];S.ship=[];let coin=0;
  for(const o of S.orders||[]){if(o.paused)continue;const have=storeQty(o.t,o.k);let n=o.n;
   if(o.dir==='sell'){n=Math.min(n,have-o.keep);o.stall=n<1?'Not enough stock':trade(o.town,o.dir,'store',o.t,o.k,n,'send')}
   else{if(o.keep){n=Math.min(n,o.keep-have);if(n<1){o.stall='Stocked';continue}}o.stall=trade(o.town,o.dir,'store',o.t,o.k,n,'send')}}}
-let trTown=0,trDir='sell',trSrc='store',trSel=null,trN=1,trKeep=0;
+let trTown=0,trDir='sell',trSrc='store',trSel=null,trN=1,trKeep=0,trSort='n',trUp=1;
 function tradePanel(){const ids=TOWNS.map((_,i)=>i).filter(i=>S.found[i]);if(!ids.length)return row('No towns discovered.','Explore to trade.');
  if(!ids.includes(trTown))trTown=ids[0];const i=trTown,here=inTown(i),src=here?'bag':atCamp()?trSrc:'store';
  let h='<div class="tabs">'+ids.map(j=>btn('t_town:'+j,TOWNS[j].n,j===i)).join('')+'</div>';
@@ -1715,19 +1730,25 @@ function tradePanel(){const ids=TOWNS.map((_,i)=>i).filter(i=>S.found[i]);if(!id
   for(const k of keys(S.stash.t,S.tools))if(k!=='cloak')list.push(['t',k]);for(const t of['x','m','p'])for(const k of keys(S.stash[t],bagSet(t)))list.push([t,k]);
   for(const o of(S.orders||[]))if(o.town===i&&o.dir==='sell'&&!list.some(q=>q[0]===o.t&&q[1]===o.k))list.push([o.t,o.k]);
   list=list.filter(([t,k])=>tradeQty(src,t,k)>0)}
- h+=`<div class="head">${trDir==='sell'?'Your goods':'They sell'}</div>`;if(!list.length)h+=row('Nothing to sell.','Store goods first.');
- for(const[t,k]of list){const sel=trSel&&trSel[0]===t&&trSel[1]==k,have=trDir==='sell'?tradeQty(src,t,k):here?inBag(t==='b'?'g':t,k)||0:t==='b'?0:storeQty(t,k);
-  const each=trDir==='sell'?sellEach(i,t,k,here)*wornPrice(src,t,k):buyEach(i,t,k,here);
-  const tag=trDir==='sell'?(madeBy(i,t,k)?' Local, pays less.':wanted(i,t,k)?' Wanted, pays more.':''):'';
-  h+=row(`${cap(tItem(t,k))}${t==='b'?'':` (${have})`}`,`${+each.toFixed(1)} coin each.${tag}`,btn(`t_sel:${t}.${k}`,sel?'Close':trDir==='sell'?'Sell':'Buy'));
+ h+=`<div class="head">${trDir==='sell'?'Your goods':'They sell'}</div>`;if(!list.length)return h+row('Nothing to sell.','Store goods first.');
+ const rows=list.map(([t,k])=>({t,k,n:cap(tItem(t,k)),h:t==='b'?0:trDir==='sell'?tradeQty(src,t,k):here?inBag(t,k)||0:storeQty(t,k),
+  p:+(trDir==='sell'?sellEach(i,t,k,here)*wornPrice(src,t,k):buyEach(i,t,k,here)).toFixed(1)}));
+ rows.sort((a,b)=>trUp*(trSort==='n'?a.n.localeCompare(b.n):a[trSort]-b[trSort]||a.n.localeCompare(b.n)));
+ const th=(c,l)=>`<th aria-sort="${trSort===c?(trUp>0?'ascending':'descending'):'none'}">${btn('t_sort:'+c,l+(trSort===c?(trUp>0?' &#9650;':' &#9660;'):''))}</th>`;
+ h+=`<table class="tt"><thead><tr>${th('n','Item')}${th('h','Have')}${th('p','Price')}<th></th></tr></thead><tbody>`;
+ for(const{t,k,n,h:have,p:each}of rows){const sel=trSel&&trSel[0]===t&&trSel[1]==k;
+  const tag=trDir==='sell'?(madeBy(i,t,k)?'Local, pays less.':wanted(i,t,k)?'Wanted, pays more.':''):'';
+  h+=`<tr${sel?' class="on"':''}><td>${n}${tag?`<small>${tag}</small>`:''}</td><td>${t==='b'?'':have}</td><td>${each}</td><td>${btn(`t_sel:${t}.${k}`,sel?'Close':trDir==='sell'?'Sell':'Buy')}</td></tr>`;
   if(sel){const tot=trDir==='sell'?sellTotal(i,src,t,k,trN,here):buyTotal(i,t,k,trN,here);
-   h+=row(`Amount ${trN}`,`Total ${tot} coin. You have ${S.coin}.`,btn('t_n:-10','-10')+btn('t_n:-1','-1')+btn('t_n:1','+1')+btn('t_n:10','+10')+btn('t_n:max','Max'))
+   h+='<tr class="on"><td colspan="4">'+row(`Amount ${trN}`,`Total ${tot} coin. You have ${S.coin}.`,btn('t_n:-10','-10')+btn('t_n:-1','-1')+btn('t_n:1','+1')+btn('t_n:10','+10')+btn('t_n:max','Max'))
     +row(here?'Trade now':'Send once',here?'':'Courier leaves today.',btn('t_go',here?cap(trDir):'Send'));
-   if(t!=='b')h+=row(`${trDir==='sell'?'Keep at least':'Stop at'} ${trKeep||(trDir==='sell'?0:'none')}`,'Daily order uses stores.',btn('t_keep:-10','-10')+btn('t_keep:-1','-1')+btn('t_keep:1','+1')+btn('t_keep:10','+10'))+row('Every day',`${cap(trDir)} ${trN} daily.`,btn('t_daily','Set daily'))}}
- return h}
+   if(t!=='b')h+=row(`${trDir==='sell'?'Keep at least':'Stop at'} ${trKeep||(trDir==='sell'?0:'none')}`,'Daily order uses stores.',btn('t_keep:-10','-10')+btn('t_keep:-1','-1')+btn('t_keep:1','+1')+btn('t_keep:10','+10'))+row('Every day',`${cap(trDir)} ${trN} daily.`,btn('t_daily','Set daily'));
+   h+='</td></tr>'}}
+ return h+'</tbody></table>'}
 function tradeAct(c,x){if(/buy|sell|send|go/.test(c))gain(meSt(),'trade',.3);const i=trTown,here=inTown(i),src=here?'bag':atCamp()&&trDir==='sell'?trSrc:'store';
  const max=()=>{if(!trSel)return 1;const[t,k]=trSel;if(t==='b'||t==='t')return 1;if(trDir==='sell')return Math.max(1,tradeQty(src,t,k));
   let m=Math.floor(S.coin/buyEach(i,t,k,here));if(here&&!(k in LOOSE))m=Math.min(m,Math.floor((bagCap()-load_())/itemW(t,k)+1e-6));return clamp(m,1,999)};
+ if(c==='t_sort'){if(trSort===x)trUp=-trUp;else{trSort=x;trUp=x==='n'?1:-1}}
  if(c==='t_town'){trTown=+x;trSel=null}if(c==='t_dir'){trDir=x;trSel=null}if(c==='t_src'){trSrc=x;trSel=null}
  if(c==='t_sel'){const[t,k]=x.split('.');trSel=trSel&&trSel[0]===t&&trSel[1]==k?null:[t,t==='b'?+k:k];trN=1;trKeep=0}
  if(c==='t_n')trN=x==='max'?max():clamp(trN+ +x,1,999);
@@ -2107,10 +2128,10 @@ function open_(m){
   h+='<div class="head">Walls</div>';for(const t in WALL){const W=WALL[t];h+=row(W.n,`${W.d} ${costText(W.c)} a piece.`,btn('wall:'+t,'Plan',!S.home))}h+=row('Remove wall','Walk over pieces.',btn('wall:-1','Remove'))+row('Watchtower',`Snaps to wall. Needs ${costText(bcost('tower'))}.`,btn('b:tower','Build',!can(bcost('tower'))||!Object.keys(S.walls).length),pic('b:tower'));
   h+='<div class="head">Roads</div>';for(const t in ROADS){const Rd=ROADS[t];h+=row(Rd.n,`${Rd.stone?Rd.stone+' stone a piece.':'Free.'} Plan, then confirm.`,btn('road:'+t,'Lay'))}h+=row('Remove road','Walk over pieces.',btn('road:-1','Remove'));
   for(const[name,list] of groups){h+=`<div class="head">${name}</div>`;for(const k of list){const B=BUILD[k];h+=row(`${B.n} (${count(k)})`,`${B.d} Needs ${costText(bcost(k))}.`,btn('b:'+k,'Build',!S.home||!can(bcost(k))),pic('b:'+k))}}}
- if(m==='craft'){title='Craft';{const c=armorCost('wd_shield');h+=row(`Wooden shield (${stock('wd_shield')} in bag)`,`Blocks 8%. No block with bow. Needs ${costText(c)}.`,btn('arm:wd_shield','Craft',!can(c)),thumb('wd_shield'))}for(const k in CRAFT){const C=CRAFT[k];h+=row(C.n,`${C.d} Needs ${costText(C.c)}.`,btn('c:'+k,S.tools[k]?'Owned':'Craft',S.tools[k]||!can(C.c)),pic('t:'+k))}
+ if(m==='craft'){title='Craft';{const c=armorCost('wd_shield');h+=row(`Wooden shield (${stock('wd_shield')} in bag)`,`Blocks 8%. No block with bow. Needs ${costText(c)}.${worth('x','wd_shield')}`,btn('arm:wd_shield','Craft',!can(c)),thumb('wd_shield'))}for(const k in CRAFT){const C=CRAFT[k];h+=row(C.n,`${C.d} Needs ${costText(C.c)}.${k==='cloak'?'':worth('t',k)}`,btn('c:'+k,S.tools[k]?'Owned':'Craft',S.tools[k]||!can(C.c)),pic('t:'+k))}
   h+=packRow(1);h+=row(`Arrows (${S.arrows})`,'5 arrows. Needs 2 wood, 1 stone.',btn('arrows','Craft',S.wood<2||S.stone<1),pic('t:arrows'));
-  h+='<div class="head">Extra gear</div>';for(const k of['hammer','spear','bow'])h+=row(`${gearName(k)} (${stock(k)} in bag)`,'Needs '+costText(CRAFT[k].c)+'.',btn('spare:'+k,'Craft',!can(CRAFT[k].c)));
-  h+='<div class="head">Smithy items</div>';for(const k in SMITH){const[n,d,c]=SMITH[k];h+=row(n,`${d} Needs ${costText(c)}.`,S.tools[k]?btn('x','Owned',1):btn('x','At smithy',1),pic('t:'+k))}}
+  h+='<div class="head">Extra gear</div>';for(const k of['hammer','spear','bow'])h+=row(`${gearName(k)} (${stock(k)} in bag)`,'Needs '+costText(CRAFT[k].c)+'.'+worth('x',k),btn('spare:'+k,'Craft',!can(CRAFT[k].c)));
+  h+='<div class="head">Smithy items</div>';for(const k in SMITH){const[n,d,c]=SMITH[k];h+=row(n,`${d} Needs ${costText(c)}.${worth('t',k)}`,S.tools[k]?btn('x','Owned',1):btn('x','At smithy',1),pic('t:'+k))}}
  if(m==='people'){title=`People (${S.folk.length}/${beds()} beds)`;
   if(S.folk.length)h+=row(`Companions ${followers().length}/4`,'Jobs pause while following.');
   if(!S.folk.length)h=row('No settlers yet.','Build house. Visit towns.');
@@ -2153,25 +2174,25 @@ function open_(m){
   if(P.a==='pig')h+=row('Butcher a pig','+16 raw meat.',btn('butcher','Butcher',!n));
   if(P.a==='horse')h+=row('Ride','Much faster travel.',btn('ride',S.riding?'Riding':'Ride',!n||S.riding));
   if(n)h+=row('Sell one',`${A.price>>1} coin.`,btn('sellstock','Sell'))}
- if(m==='wheel'||m==='loom'){title=BUILD[m].n;h=row('Stock',`Flax ${S.flax}, wool ${S.wool}, thread ${S.thread}, linen ${S.lincloth}, wool cloth ${S.woolcloth}.`);for(const k in MAKE){const[at,n,c]=MAKE[k];if(at===m)h+=row(n,'Needs '+costText(c)+'.',btn('mk:'+k,'Make',!can(c)))}}
+ if(m==='wheel'||m==='loom'){title=BUILD[m].n;h=row('Stock',`Flax ${S.flax}, wool ${S.wool}, thread ${S.thread}, linen ${S.lincloth}, wool cloth ${S.woolcloth}.`);for(const k in MAKE){const[at,n,c]=MAKE[k];if(at===m)h+=row(n,'Needs '+costText(c)+'.'+(SELL[k]?worth('g',k):''),btn('mk:'+k,'Make',!can(c)))}}
  if(m==='sew'){title='Tailor shop';h=row('Cloth',`Linen ${S.lincloth}, wool ${S.woolcloth}.`)+'<div class="head">Bags</div>'+packRow(2)+packRow(3)+'<div class="head">For you</div>';
   for(const k in SEW){const[n,c]=SEW[k];h+=row(n,'Needs '+costText(c)+'.',btn('sew:'+k,'Sew',!can(c)),pic('s:'+k))}h+=row('Warm wool cloak','Winter protection. Needs 4 wool cloth.',btn('cloak',S.tools.cloak?'Owned':'Sew',S.tools.cloak||S.woolcloth<4));
   h+='<div class="head">For settlers</div>';if(!S.folk.length)h+=row('No settlers yet.','Recruit from towns.');S.folk.forEach(f=>h+=row(f.name,f.clothed?'Well dressed. Works harder.':'Needs 2 linen cloth.',btn('cloth:'+f.id,f.clothed?'Done':'Sew',f.clothed||S.lincloth<2)))}
- if(m==='barn'){title='Barn';const act_=(k,n,sub)=>row(n,sub,btn('barn:'+k,'Make '+barnMax(k),!barnMax(k)));
+ if(m==='barn'){title='Barn';const act_=(k,n,sub)=>row(n,sub+(SELL[k]?worth('g',k):''),btn('barn:'+k,'Make '+barnMax(k),!barnMax(k)));
   h='<div class="head">Threshing floor</div>'+act_('gstalk',`Grain stalks (${S.gstalk})`,'Gives grain, grain seed.')+act_('fstalk',`Flax stalks (${S.fstalk})`,'Gives flax, flax seed.')+'<div class="head">Compost table</div>'+act_('fert',`Fertilizer (${S.fert})`,`4 manure each. Manure ${S.manure}.`)+'<div class="head">Feed table</div>'+act_('feed',`Animal feed (${S.feed})`,`6 per mix: 2 grain, 1 cabbage, 1 carrot.`)+row('Farmhand',S.folk.some(f=>f.job==='barn')?'Works here daily.':'Assign in People.')}
  if(m==='manage'){title='Manage';h=managePanel()}
  if(m==='cave'){title='Cave';h=minePanel(caveNo)}
  if(m==='mine'){title='Mine';h=mineB?minePanel(mineB.cave)+row('Demolish','Back: '+costText(refund('mine'))+'.',btn('mdemo','Demolish')):''}
  if(m==='bag'){title='Bag';h=`<small>${armorText(S.wear)}</small>`+gearView()+'<div class="head">Goods</div>'+goodsGrid()+'<small>Tap an item to drop.</small><div class="head">Tools and gear</div>'+toolGrid();
   h=`<small>Carrying ${Math.round(load_())} / ${bagCap()}${atCamp()?'. Camp chest in reach.':'.'}</small><br>`+h+'<div class="head">Meals</div>';let any=0;for(const k in MEALS)if(S.meals[k]>0){any=1;h+=row(`${MEALS[k][0]} (${S.meals[k]})`,MEALS[k][1],btn('meal:'+k,'Eat')+btn('drop:m:'+k,'Drop'),pic('m:'+k))}if(!any)h+=row('No meals.','Cook at campfire or kitchen.');h+=row('Quick eat','Best food in bag first.',btn('eat','Eat',!foodTotal()));if(horseNear())h=row('Saddlebags',`${Math.round(saddleLoad())} / ${SADDLE_CAP}`,btn('goto:horse','Open'))+h;h+=dropPanel()}
- if(m==='smelt'){title='Smelter';for(const k in SMELT)h+=row(`${cap(LABEL[k])} (${S[k]})`,'Needs '+costText(SMELT[k])+'.',btn('sm:'+k,'Smelt',!can(SMELT[k])),pic('g:'+k));h+=row('Ore',`Copper ${S.copper}, iron ${S.iron}. Mine in caves.`)}
- if(m==='smith'){title='Smithy';let ah='<div class="head">Armor</div>';for(const k in ASTAT){const c=armorCost(k),[b,sl]=ASTAT[k];ah+=row(`${armorName(k)} (${stock(k)} in bag)`,`Blocks ${Math.round(b*100)}%, slows ${Math.round(sl*100)}%. Needs ${costText(c)}.`,btn('arm:'+k,'Forge',!can(c)))}
-  ah+='<div class="head">Weapons</div>';for(const k of['cu_spear','cu_sword','ir_spear','ir_sword']){const c=SMITH[k][2];ah+=row(`${WEAPONS[k][0]} (${stock(k)} in bag)`,'Needs '+costText(c)+'.',btn('spare:'+k,'Forge',!can(c)))}
-  h='<div class="head">Repair</div>'+(repairList().map(r=>row(`${r.n} (${r.left}%)`,'Needs '+costText(r.c)+'.',btn('fix:'+r.id,'Repair',!can(r.c)))).join('')||row('Nothing worn.','Gear is fine.'))+ah+row('Bars',`Copper ${S.cubar}, iron ${S.irbar}.`)+row(`Iron arrows (${S.iarrows})`,'10 arrows. Needs 1 iron bar, 2 wood.',btn('iarrows','Forge',S.irbar<1||S.wood<2),pic('t:iarrows'));for(const k in SMITH){const[n,d,c]=SMITH[k];h+=row(n,`${d} Needs ${costText(c)}.`,btn('forge:'+k,S.tools[k]?'Owned':'Forge',S.tools[k]||!can(c)),pic('t:'+k))}}
+ if(m==='smelt'){title='Smelter';for(const k in SMELT)h+=row(`${cap(LABEL[k])} (${S[k]})`,'Needs '+costText(SMELT[k])+'.'+worth('g',k),btn('sm:'+k,'Smelt',!can(SMELT[k])),pic('g:'+k));h+=row('Ore',`Copper ${S.copper}, iron ${S.iron}. Mine in caves.`)}
+ if(m==='smith'){title='Smithy';let ah='<div class="head">Armor</div>';for(const k in ASTAT){const c=armorCost(k),[b,sl]=ASTAT[k];ah+=row(`${armorName(k)} (${stock(k)} in bag)`,`Blocks ${Math.round(b*100)}%, slows ${Math.round(sl*100)}%. Needs ${costText(c)}.${worth('x',k)}`,btn('arm:'+k,'Forge',!can(c)))}
+  ah+='<div class="head">Weapons</div>';for(const k of['cu_spear','cu_sword','ir_spear','ir_sword']){const c=SMITH[k][2];ah+=row(`${WEAPONS[k][0]} (${stock(k)} in bag)`,'Needs '+costText(c)+'.'+worth('x',k),btn('spare:'+k,'Forge',!can(c)))}
+  h='<div class="head">Repair</div>'+(repairList().map(r=>row(`${r.n} (${r.left}%)`,'Needs '+costText(r.c)+'.',btn('fix:'+r.id,'Repair',!can(r.c)))).join('')||row('Nothing worn.','Gear is fine.'))+ah+row('Bars',`Copper ${S.cubar}, iron ${S.irbar}.`)+row(`Iron arrows (${S.iarrows})`,'10 arrows. Needs 1 iron bar, 2 wood.',btn('iarrows','Forge',S.irbar<1||S.wood<2),pic('t:iarrows'));for(const k in SMITH){const[n,d,c]=SMITH[k];h+=row(n,`${d} Needs ${costText(c)}.${worth('t',k)}`,btn('forge:'+k,S.tools[k]?'Owned':'Forge',S.tools[k]||!can(c)),pic('t:'+k))}}
  if(m==='cook'){title=cookKitchen?'Kitchen':'Campfire cooking';const raw=Math.floor(S.meat)+Math.floor(S.fish);
   h=row('Cook all raw',`Meat ${S.meat}, fish ${S.fish}. 1 wood cooks 5.`,btn('cookall','Cook all',!raw||S.wood<1));
-  for(const k of['cmeat','cfish'])h+=row(`${cookName(k)} (${S[k]})`,`Raw: ${S[roastRaw(k)]}.`,btn('ck:'+k,'Cook',!cookMax(k)),`data:image/svg+xml,${encodeURIComponent(icon(k).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))}`);
-  for(const k in MEALS){if(!cookKitchen&&!CAMPMEALS.includes(k))continue;const[n,d,c]=MEALS[k];h+=row(`${n} (${S.meals[k]||0})`,`${d} Needs ${costText(c)}.`,btn('ck:'+k,'Cook',!can(c))+btn('meal:'+k,'Eat',!S.meals[k]),pic('m:'+k))}
+  for(const k of['cmeat','cfish'])h+=row(`${cookName(k)} (${S[k]})`,`Raw: ${S[roastRaw(k)]}.${worth('g',k)}`,btn('ck:'+k,'Cook',!cookMax(k)),`data:image/svg+xml,${encodeURIComponent(icon(k).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))}`);
+  for(const k in MEALS){if(!cookKitchen&&!CAMPMEALS.includes(k))continue;const[n,d,c]=MEALS[k];h+=row(`${n} (${S.meals[k]||0})`,`${d} Needs ${costText(c)}.${worth('m',k)}`,btn('ck:'+k,'Cook',!can(c))+btn('meal:'+k,'Eat',!S.meals[k]),pic('m:'+k))}
   if(cookKitchen){const r=S.cook.r,has=S.folk.some(f=>f.job==='kitchen');h+='<div class="head">Settler cook, per day</div>'+row(has?'Cook assigned.':'No cook yet.',has?'Works from chest.':'Assign in People.')+row('Recipe',r==='roast'?'Roast raw meat, fish.':MEALS[r][0],['roast',...Object.keys(MEALS)].map(k=>btn('crec:'+k,k==='roast'?'Roast':MEALS[k][0],r===k)).join(''))+row(`Daily: ${Math.min(S.cook.n,cookLimit(r))}`,`Most ${cookLimit(r)}. Meals go to chest.`,btn('camt:-1','&minus;',S.cook.n<=1)+btn('camt:1','+',S.cook.n>=cookLimit(r)))}
   h+=row('Pantry',`Berries ${S.berry}, grain ${S.grain}, wood ${S.wood}.`)+cookPanel()}
  if(m==='vendor'&&hostile(townI)){title=TOWNS[townI].n;h=row('They refuse to trade.','Mend relations first. Realm screen.')}
@@ -2186,9 +2207,12 @@ function open_(m){
    else{n=cap(LABEL[k]);d='For forging.';price=SELL[k]*2;p='g:'+k}
    h+=row(n,`${d} ${price} coin.`,btn('buy:'+k+':'+price,owned?'Owned':'Buy',owned||S.coin<price),pic(p))}
   h+='<div class="head">Sell</div>';let any=0;for(const k in SELL)if(S[k]>=5){any=1;h+=row(`${cap(LABEL[k])} (${Math.floor(S[k])})`,`5 for ${SELL[k]*3} coin.`,btn('s:'+k,'Sell 5'))}
-  for(const k in MEALS)if(S.meals[k]>0){any=1;h+=row(`${MEALS[k][0]} (${S.meals[k]})`,`1 for ${MEALS[k][3]>>1} coin.`,btn('sellm:'+k,'Sell 1'))}if(!any)h+=row('Nothing to sell.','Need 5 of something.')}
+  for(const k in MEALS)if(S.meals[k]>0){any=1;h+=row(`${MEALS[k][0]} (${S.meals[k]})`,`1 for ${MEALS[k][3]>>1} coin.`,btn('sellm:'+k,'Sell 1'))}const gear=[...Object.keys(S.tools).filter(k=>S.tools[k]&&k!=='cloak'&&!inUse(k)).map(k=>['t',k]),...Object.keys(S.gear).filter(k=>S.gear[k]>0).map(k=>['x',k])];
+  for(const[y,k]of gear)if(vendorFor(k)===vend){any=1;h+=row(`${cap(tItem(y,k))}${y==='x'?` (${S.gear[k]})`:''}`,`1 for ${vendPay(y,k)} coin.`,btn(`sellg:${y}.${k}`,'Sell 1'),thumb(k)||undefined)}
+  if(!any)h+=row('Nothing to sell.',vend==='smith'?'Need 5 goods, or gear.':vend==='tailor'?'Need 5 goods, capes, coat.':'Need 5 of something.')}
  if(m==='vendor'&&!hostile(townI)&&vend==='dealer'){title=TOWNS[townI].n+' Animals';meet(`v${townI}-dealer`);h=row(`<button class="nm" data-a="card:o:v${townI}-dealer">${outsider(`v${townI}-dealer`).name}</button>`,'Animal dealer. Tap name.')+row('Your coin',String(S.coin));for(const k of DEALER[townI]){const A=STOCKS[k],pens=S.builds.filter(b=>b.k===A.pen),room=pens.some(b=>(b.n||0)<PENS[A.pen].cap);
-   h+=row(A.n,`${A.price} coin. ${room?'Goes to your '+BUILD[A.pen].n.toLowerCase()+'.':pens.length?'Pen is full.':'Build '+BUILD[A.pen].n.toLowerCase()+' first.'}`,btn('animal:'+k,'Buy',!room||S.coin<A.price),pic('a:'+k))}}
+   h+=row(A.n,`${A.price} coin. ${room?'Goes to your '+BUILD[A.pen].n.toLowerCase()+'.':pens.length?'Pen is full.':'Build '+BUILD[A.pen].n.toLowerCase()+' first.'}`,btn('animal:'+k,'Buy',!room||S.coin<A.price),pic('a:'+k))}
+   h+=row(`Animal feed (${Math.floor(S.feed)})`,`${SELL.feed*2} coin each.`,btn('feedbuy:5','Buy 5',S.coin<SELL.feed*10)+btn('feedbuy:20','Buy 20',S.coin<SELL.feed*40))}
  if(m==='inside'){const r=insideInfo();title=r.title;h=`<img class="inside" alt="Inside view" src="${r.img}">`+r.rows}
  if(m==='dye'){title='Dye house';h=row('Plants',Object.keys(DYE).map(k=>DYE[k]+' '+S.plants[k]).join(', '));
   for(const k in POT)h+=row(`${CLOTH[k][0]} dye (${S.pots[k]})`,'Needs '+costText(POT[k])+'.',btn('pot:'+k,'Make',!canPot(k)));
@@ -2286,6 +2310,8 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='lsleep'&&insideAt&&insideAt.b){moveTo(0,insideAt.b);save()}
  if(c==='s'&&S[x]>=5){S[x]-=5;S.coin+=SELL[x]*3}
  if(c==='sellm'&&S.meals[x]>0){S.meals[x]--;S.coin+=MEALS[x][3]>>1}
+ if(c==='sellg'){const[y,k]=x.split('.');if(y==='t'?S.tools[k]&&!inUse(k):S.gear[k]>0){const v=vendPay(y,k);takeFrom('bag',y,k,1);S.coin+=v;toast(`Sold for ${v} coin.`);beep(700,.2)}}
+ if(c==='feedbuy'){const n=+x,cost=n*SELL.feed*2;if(S.coin>=cost){if(load_()+itemW('g','feed')*n>bagCap()+1e-6)toast('Bag full.');else{S.coin-=cost;S.feed+=n;toast(`+${n} animal feed`);beep(640)}}}
  if(c==='sm'&&can(SMELT[x])){gain(meSt(),'smith',.5);pay(SMELT[x]);S[x]++;toast('+1 '+LABEL[x]);beep(240,.3)}
  if(c==='forge'&&!S.tools[x]&&can(SMITH[x][2])){pay(SMITH[x][2]);S.tools[x]=1;toast(SMITH[x][0]+' forged.');beep(900,.3)}
  if(c==='campcook'){cookKitchen=false;return open('cook')}
@@ -2578,6 +2604,8 @@ joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(jid
 const jend=e=>{if(e.pointerId===jid){jid=null;jx=jy=0;knob.style.transform=''}};joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
 $('dis').addEventListener('click',()=>{S.riding=false;Object.assign(horseState(),{with:true,x:S.x+1.6,z:S.z});toast('Dismounted.');save()});
 $('act').addEventListener('pointerdown',e=>{e.preventDefault();act()});
+$('atk').addEventListener('pointerdown',e=>{e.preventDefault();attack()});
+addEventListener('keydown',e=>{if(e.code==='KeyR'&&!e.repeat&&e.target.tagName!=='INPUT')attack()});
 /* ---------- quick eat and wield ---------- */
 let wlistOpen=false;
 const inHand=()=>S.wield==='none'?'none':S.wield==='bow'&&S.tools.bow?'bow':weaponK()||'none';
@@ -2790,7 +2818,7 @@ function step(dt){
  if(S.hp<=0)die();
  if(placing){const p=spot();ghost.position.set(p.x,height(p.x,p.z)+.05,p.z);ghost.rotation.y=p.r;const ok=valid(p)&&(moving||can(bcost(placing)));ghost.scale.setScalar(ok?1:.8)}
  if(heroT>0&&(heroT-=dt)<=0&&!draw_)holdWield();
- hudT-=dt;if(hudT<=0){hudT=.25;marks();placeTrader();ageSacks();heroArmor();S.folk.forEach(f=>{const m=folkMesh[f.id];if(m){m.visible=!f.trip;wearArmor(m,f.gear);if(!f.follow&&!f.job&&f.gear&&f.gear.w)hold(m,f.gear.w.replace(/^(cu|ir)_/,''),f.gear.w[0]==='c'?2:f.gear.w[0]==='i'?3:1)}});target=findTarget();$('act').textContent=target.label;$('act').style.opacity=target.t==='idle'?.55:1;S.builds.forEach(b=>{if(b.k==='garden'&&b.mesh){const c=b.mesh.userData.crops;c.visible=season()!==3;c.scale.y=b.ripe?1.2:.5}if(b.k==='farm'&&b.mesh){fillField(b.mesh,b.crop||'grain');const c=b.mesh.userData.crops;c.visible=!!b.sown;c.scale.y=b.ripe?1.2:.45}if(isTree(b.k)&&b.mesh){const u=b.mesh.userData,young=clamp(.45+(b.age||0)*.09,.45,1);b.mesh.scale.setScalar(young);u.fruit.visible=!!b.ripe;u.leaves.visible=season()!==3}});hud()}
+ hudT-=dt;if(hudT<=0){hudT=.25;marks();placeTrader();ageSacks();heroArmor();S.folk.forEach(f=>{const m=folkMesh[f.id];if(m){m.visible=!f.trip;wearArmor(m,f.gear);if(!f.follow&&!f.job&&f.gear&&f.gear.w)hold(m,f.gear.w.replace(/^(cu|ir)_/,''),f.gear.w[0]==='c'?2:f.gear.w[0]==='i'?3:1)}});{const on=running&&!sheetOpen&&!placing&&!paving&&!walling,a=on?attackTarget():null,b=$('atk');b.style.display=on?'block':'none';b.innerHTML=a?{wolf:'Fight<br>wolf',deer:'Hunt<br>deer',boar:'Hunt<br>boar',rabbit:'Catch<br>rabbit'}[a.k]:'Attack';b.style.opacity=a?1:.55}target=findTarget();$('act').textContent=target.label;$('act').style.opacity=target.t==='idle'?.55:1;S.builds.forEach(b=>{if(b.k==='garden'&&b.mesh){const c=b.mesh.userData.crops;c.visible=season()!==3;c.scale.y=b.ripe?1.2:.5}if(b.k==='farm'&&b.mesh){fillField(b.mesh,b.crop||'grain');const c=b.mesh.userData.crops;c.visible=!!b.sown;c.scale.y=b.ripe?1.2:.45}if(isTree(b.k)&&b.mesh){const u=b.mesh.userData,young=clamp(.45+(b.age||0)*.09,.45,1);b.mesh.scale.setScalar(young);u.fruit.visible=!!b.ripe;u.leaves.visible=season()!==3}});hud()}
  saveT+=dt;if(saveT>8){saveT=0;save()}
 }
 function draw(){
@@ -2804,7 +2832,7 @@ function draw(){
  fireLight.intensity=1.6-day*1.4;flame.scale.y=1+Math.sin(performance.now()/90)*.2;
  const py=walkY(S.x,S.z),d=(cam.aspect<1?11.5:9.5)*camZ;
  cam.position.set(S.x+Math.sin(yaw)*d,py+d*.68,S.z+Math.cos(yaw)*d);cam.lookAt(S.x,py+1,S.z);
- if(!running){shootB.style.display='none';mount.visible=false;$('dis').style.display='none';$('whistle').style.display='none';$('blockb').style.display='none'}if(draft){const L_=(a,b)=>a+(b-a)*makeZ,d=L_(5.1,3.2);cam.position.set(0,py0()+L_(1.7,2),6+d);cam.lookAt(0,py0()+L_(-.33,.62),6)}
+ if(!running){shootB.style.display='none';mount.visible=false;$('dis').style.display='none';$('whistle').style.display='none';$('blockb').style.display='none';$('atk').style.display='none'}if(draft){const L_=(a,b)=>a+(b-a)*makeZ,d=L_(5.1,3.2);cam.position.set(0,py0()+L_(1.7,2),6+d);cam.lookAt(0,py0()+L_(-.33,.62),6)}
  for(const r of caveRoofs)r.g.visible=!running||dist(S.x,S.z,r.c.x,r.c.z)>13;
  if(S){cullNodes();for(const t of TOWNS)t.g.visible=dist(S.x,S.z,t.x,t.z)<175}
  ren.render(scene,cam)}
