@@ -23,7 +23,9 @@ button:disabled{opacity:.4;cursor:default}
 #toast{position:fixed;left:10px;right:10px;top:34%;text-align:center;font-size:16px;text-shadow:0 1px 4px #000,0 0 8px #000;z-index:6;pointer-events:none;transition:opacity .4s;opacity:0}
 #menu{position:fixed;left:0;right:0;bottom:0;display:flex;gap:3px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);z-index:5}
 #menu button{flex:1;padding:10px 0;font-size:11px;min-width:0}
-.plist .row{flex-wrap:wrap}.plist .row>div:first-child{flex:0 0 100%}.plist .btns{justify-content:flex-start;flex-wrap:wrap}.vmap{width:100%;aspect-ratio:1;background:#3a5a2c;border-radius:10px;margin:8px 0}.vmap g[data-a]{cursor:pointer}.vmap text{pointer-events:none}.filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.filters label{font-size:11px;color:var(--mut)}select{font:inherit;font-size:16px;color:var(--ink);background:#100c08;border:1px solid var(--line);border-radius:8px;padding:6px;width:100%}
+.ptab{width:100%}.pr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,1.1fr) 40px;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff1f}
+.pr>*{min-width:0;margin:0}.pn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pn small,.px small{opacity:.7}.ptab select,.ptab .hm,.ptab .more{width:100%;height:38px;padding:0 4px;font-size:13px}.ptab select{background:#3a2c1e;color:#f3e6cc;border:1px solid #7a6038;border-radius:8px}.ptab .warn{border-color:#e8a02a;color:#ffd27a}.ph .th{background:none;border:0;color:#d8b050;text-align:left;padding:4px 0;font-size:13px}.px{padding:6px 0 10px;border-bottom:1px solid #ffffff1f}.px .btns{justify-content:flex-start;margin-top:6px}.pj{opacity:.7;font-size:13px}
+.vmap{width:100%;aspect-ratio:1;background:#3a5a2c;border-radius:10px;margin:8px 0}.vmap g[data-a]{cursor:pointer}.vmap text{pointer-events:none}.filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.filters label{font-size:11px;color:var(--mut)}select{font:inherit;font-size:16px;color:var(--ink);background:#100c08;border:1px solid var(--line);border-radius:8px;padding:6px;width:100%}
 div.good svg{width:32px;height:32px}
 .tabs{display:flex;gap:6px;margin:4px 0 8px}.tabs button{flex:1;padding:8px 0;font-size:12px;min-width:0}.tabs button:disabled{border-color:var(--gold);color:var(--gold);opacity:1}
 .cmp{width:100%;border-collapse:collapse;font-size:12px}.cmp td,.cmp th{padding:7px 3px;border-bottom:1px solid var(--line);text-align:right;font-weight:400}.cmp th:first-child{text-align:left}.cmp .me{color:var(--gold)}
@@ -1927,11 +1929,21 @@ const jobName=f=>f.trip?'Courier':f.job?BUILD[f.job].job:'Idle';
 function peopleList(){const at=houseOf(),jobs=[...new Set(S.folk.map(jobName))].sort(),houses=[...new Set(S.folk.map(f=>at[f.id]||0))].sort((a,b)=>a-b);
  if(pJob!=='all'&&!jobs.includes(pJob))pJob='all';if(pHouse!=='all'&&!houses.includes(+pHouse))pHouse='all';
  const sel=(id,label,cur,opts)=>`<label>${label}<select data-sel="${id}">${opts.map(([v,n])=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${n}</option>`).join('')}</select></label>`;
- const bar=`<div class="filters">${sel('sort','Sort',pSort,[['name','Name'],['age','Age'],['job','Job'],['house','House']])}${sel('job','Job',pJob,[['all','All']].concat(jobs.map(j=>[j,j])))}${sel('sex','Sex',pSex,[['all','All'],['m','Male'],['f','Female']])}${sel('house','House',pHouse,[['all','All']].concat(houses.map(n=>[n,homeLabel(n)])))}</div>`;
+ const bar=`<div class="filters">${sel('job','Job',pJob,[['all','All']].concat(jobs.map(j=>[j,j])))}${sel('sex','Sex',pSex,[['all','All'],['m','Male'],['f','Female']])}${sel('house','House',pHouse,[['all','All']].concat(houses.map(n=>[n,homeLabel(n)])))}</div>`;
  const by={name:(a,b)=>a.name.localeCompare(b.name),age:(a,b)=>a.age-b.age,job:(a,b)=>jobName(a).localeCompare(jobName(b)),house:(a,b)=>(at[a.id]||0)-(at[b.id]||0)}[pSort];
  const list=S.folk.filter(f=>(pJob==='all'||jobName(f)===pJob)&&(pSex==='all'||f.sex===pSex)&&(pHouse==='all'||(at[f.id]||0)===+pHouse)).sort((a,b)=>by(a,b)||a.name.localeCompare(b.name));
- return{bar,list,at}}
-$('sheet').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.sel;if(!k)return;const v=e.target.value;if(k==='sort')pSort=v;if(k==='job')pJob=v;if(k==='sex')pSex=v;if(k==='house')pHouse=v;open('people')});
+ if(pDir<0)list.reverse();return{bar,list,at}}
+let pDir=1,pOpen=0;
+function peopleTable(P_){const slots=Object.keys(BUILD).filter(k=>BUILD[k].job&&count(k));
+ const th=(k,n)=>`<button class="th" data-a="psort:${k}">${n}${pSort===k?(pDir>0?' ▲':' ▼'):''}</button>`;
+ let h=`<div class="ptab"><div class="pr ph">${th('name','Name')}${th('job','Job')}${th('house','Home')}<span></span></div>`;
+ for(const f of P_.list){const busy=f.trip||f.age<16,n=P_.at[f.id];
+  const job=busy?`<span class="pj">${f.trip?'Away':'Child'}</span>`:`<select class="${f.job?'':'warn'}" data-sel="job:${f.id}" aria-label="Job for ${f.name}"><option value="">Idle</option>${slots.map(k=>`<option value="${k}" ${f.job===k?'selected':''} ${f.job!==k&&S.folk.filter(o=>o.job===k).length>=jobSlots(k)?'disabled':''}>${BUILD[k].job}</option>`).join('')}</select>`;
+  const home=`<button class="hm ${n?'':'warn'}" ${f.spouse?'disabled':`data-a="homes:${f.id}"`}>${homeLabel(n)}</button>`;
+  h+=`<div class="pr"><div class="pn"><b>${f.spouse?'★ ':''}${f.name}</b><small>${f.sex==='m'?'M':'F'} ${f.age}${f.follow?', following':''}</small></div>${job}${home}<button class="more" data-a="pmore:${f.id}" aria-label="More for ${f.name}">${pOpen===f.id?'▾':'⋯'}</button></div>`;
+  if(pOpen===f.id)h+=`<div class="px"><small>${who(f.sex,f.age)}${f.spouse?', spouse':f.kin?', sibling':''}. ${f.skill?'Skilled '+SKILL[f.skill]:'No special skill'}.</small><div class="btns">${busy?'':followBtn(f)+btn('gr:'+f.id,'Gear')}</div></div>`}
+ return h+'</div>'}
+$('sheet').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.sel;if(!k)return;const v=e.target.value;if(k.startsWith('job:')){const f=S.folk.find(f=>f.id===+k.slice(4));if(f){f.job=v||null;syncFolk();save()}}if(k==='sort')pSort=v;if(k==='job')pJob=v;if(k==='sex')pSex=v;if(k==='house')pHouse=v;open('people')});
 function open(m){return carried(()=>open_(m))}
 function open_(m){
  drawEnd(false);
@@ -1950,9 +1962,7 @@ function open_(m){
   if(S.folk.length)h+=row(`Companions ${followers().length}/4`,'Jobs pause while following.');
   if(!S.folk.length)h=row('No settlers yet.','Build house. Visit towns.');
   const P_=peopleList();if(S.folk.length)h+=P_.bar;if(S.folk.length&&!P_.list.length)h+=row('Nobody matches.','Change the filters.');
-  h+='<div class="plist">';P_.list.forEach(f=>{const hb_=f.spouse?'':btn('homes:'+f.id,'Home');const slots=Object.keys(BUILD).filter(k=>BUILD[k].job&&count(k));
-   const taken=k=>S.folk.filter(o=>o.job===k&&o!==f).length>=jobSlots(k);
-   h+=row(f.name+(f.spouse?' (spouse)':f.kin?' (sibling)':''),who(f.sex,f.age)+'. '+(f.trip?'Courier, away':f.job?BUILD[f.job].job:'Idle')+'. '+homeLabel(P_.at[f.id])+(f.skill?'. Skilled '+SKILL[f.skill]:''),f.age<16||f.trip?'':followBtn(f)+btn('gr:'+f.id,'Gear')+(f.trip?[]:slots).map(k=>btn(`j:${f.id}:${k}`,BUILD[k].job,f.job===k||taken(k))).join('')+(f.job?btn(`j:${f.id}:`,'Rest'):'')+hb_)});h+='</div>'}
+  if(P_.list.length)h+=peopleTable(P_)}
  if(m==='homes'){title='Choose home';h=homesPanel()}
  if(m==='village'){title='Village';h=villagePanel()}
  if(m==='mate'){const f=S.folk.find(f=>f.id===mateId);if(!f)return close();const g=f.gear||{};title=f.name;
@@ -2046,8 +2056,10 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='rtab'||c==='rgift'||c==='ban')realmAct(c,x);
  if(c.startsWith('t_'))tradeAct(c,x);
  if(c==='vtab')vilTab=x;
+ if(c==='psort'){pDir=pSort===x?-pDir:1;pSort=x}
+ if(c==='pmore')pOpen=pOpen===+x?0:+x;
  if(c==='homes'){homeFor=+x;return open('homes')}
- if(c==='home'){const b=homes().find(o=>o.hid===+x);moveTo(homeFor,b);save();return open('homes')}
+ if(c==='mvh'){const b=homes().find(o=>o.hid===+x);moveTo(homeFor,b);save();return open('homes')}
  if(c==='hsee'){const b=homes().find(o=>o.k==='hall');if(b)return openInside({b})}
  if(c==='hassign')assigning=!assigning;
  if(c==='hrem')moveTo(+x,null);
@@ -2316,12 +2328,12 @@ function villageMap(f){const hs=homes(),all=S.builds;if(!hs.length)return'';cons
  for(const b of all){if(b.k==='house'||b.k==='hall')continue;const p=P(b.x,b.z);v+=`<circle cx="${p[0]}" cy="${p[1]}" r="${(BUILD[b.k].r*.6/u).toFixed(1)}" fill="#6a7a50"/>`}
  if(S.home){const p=P(S.home.x,S.home.z);v+=`<circle cx="${p[0]}" cy="${p[1]}" r="2" fill="#e8742a"/>`}
  let num=0;for(const b of hs){const p=P(b.x,b.z),n=fill(b),hall=b.k==='hall',mine=f&&f.bed===b.hid,full=!hall&&living(b).length>=settlerCap(b),ok=f&&!hall&&!full&&!mine;if(!hall)num++;
-  v+=`<g ${ok?`data-a="home:${b.hid}"`:''}><rect x="${p[0]-8}" y="${p[1]-6}" width="16" height="12" rx="2" fill="${mine?'#d8b050':hall?'#7a3a2c':full?'#4a4038':'#8a6238'}" stroke="${ok?'#ffe9a8':'#2a2018'}" stroke-width=".8"/>`
+  v+=`<g ${ok?`data-a="mvh:${b.hid}"`:''}><rect x="${p[0]-8}" y="${p[1]-6}" width="16" height="12" rx="2" fill="${mine?'#d8b050':hall?'#7a3a2c':full?'#4a4038':'#8a6238'}" stroke="${ok?'#ffe9a8':'#2a2018'}" stroke-width=".8"/>`
    +`<text x="${p[0]}" y="${+p[1]-1}" text-anchor="middle" font-size="4.6" fill="#fff">${hall?'Leader':num}</text><text x="${p[0]}" y="${+p[1]+4.2}" text-anchor="middle" font-size="4.2" fill="#fff">${hall?'family':n.used+'/'+n.cap}</text></g>`}
  return`<svg class="vmap" viewBox="0 0 100 100"><text x="94" y="7" font-size="5" fill="#fff">N</text>${v}</svg>`}
 function homesPanel(){const f=S.folk.find(f=>f.id===homeFor);if(!f)return'';ensureHomes();const at=homes().find(b=>b.hid===f.bed);
- return row(f.name,at?'Lives in '+homeName(at)+'.':'No house.',at?btn('home:0','Remove'):'')+(villageMap(f)||row('No houses yet.','Build one.'))
-  +homes().filter(b=>b.k==='house').map(b=>{const n=fill(b),mine=f.bed===b.hid;return row(`${homeName(b)}: ${n.used}/${n.cap}`,living(b).map(o=>o.name).join(', ')||'Empty.',btn('home:'+b.hid,mine?'Current':living(b).length>=settlerCap(b)?'Full':'Move',mine||living(b).length>=settlerCap(b)))}).join('')}
+ return row(f.name,at?'Lives in '+homeName(at)+'.':'No house.',at?btn('mvh:0','Remove'):'')+(villageMap(f)||row('No houses yet.','Build one.'))
+  +homes().filter(b=>b.k==='house').map(b=>{const n=fill(b),mine=f.bed===b.hid;return row(`${homeName(b)}: ${n.used}/${n.cap}`,living(b).map(o=>o.name).join(', ')||'Empty.',btn('mvh:'+b.hid,mine?'Current':living(b).length>=settlerCap(b)?'Full':'Move',mine||living(b).length>=settlerCap(b)))}).join('')}
 function room(kind,people){const g=new THREE.Group(),p=Part(),wood=0x7a5530,dk=0x4a3420,stone=0x8c8c88;
  p.add(box(8,.2,5.4),0x9a7a50,0,-.1,0);for(let x=-3.5;x<4;x+=1)p.add(box(.03,.02,5.4),dk,x,.01,0);
  p.add(box(8,2.8,.2),0xc8b890,0,1.4,-2.8).add(box(.2,2.8,5.4),0xb8a880,-4.1,1.4,0).add(box(8,.18,.26),dk,0,2.75,-2.75).add(box(1,.9,.06),0x9fc4e8,1.2,1.7,-2.67).add(box(.06,.9,.08),dk,1.2,1.7,-2.66);
