@@ -122,6 +122,14 @@ body.making #mini,body.making #topo{display:none!important}
 body.tall #atk{right:14px;bottom:calc(176px + env(safe-area-inset-bottom))}body.tall #shoot,body.tall #blockb{right:29px;bottom:calc(280px + env(safe-area-inset-bottom))}body.tall #blockb{bottom:calc(354px + env(safe-area-inset-bottom))}body.tall #eatb{right:103px;bottom:calc(284px + env(safe-area-inset-bottom))}body.tall #wieldb{right:103px;bottom:calc(342px + env(safe-area-inset-bottom))}
 .vsub{margin-left:8px;padding-left:8px;border-left:3px solid var(--gold)}
 .crops{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 8px}
+.ws{width:100%;border-collapse:collapse;font-size:12px}.ws th{color:var(--gold);font-weight:400;font-size:11px}.ws td,.ws th{padding:5px 2px;border-bottom:1px solid #ffffff22;text-align:center;vertical-align:middle}
+.ws td:first-child,.ws th:first-child{text-align:left}.ws small{display:block;font-size:10px;line-height:1.3}.ws .e{color:#9fcf7a}.ws .n{opacity:.65}.ws .x{color:#f08a70;opacity:1}
+.ws button{padding:4px 7px;font-size:11px;min-height:0;min-width:0;margin:1px}.ws select{font-size:12px;width:52px;padding:2px 0}.ws .hprev{width:26px;height:26px;float:left;margin-right:4px}
+.wsw,.chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:5px 0;font-size:12px}.wsw button,.chips button{padding:4px 9px;font-size:12px;min-height:0;min-width:0}.wsw select{font-size:12px;max-width:110px}.chips .on{border-color:var(--gold);color:var(--gold)}
+.dmg{position:fixed;pointer-events:none;z-index:40;opacity:0}
+#dmg_t,#dmg_b{left:0;right:0;height:70px}#dmg_l,#dmg_r{top:0;bottom:0;width:48px}
+#dmg_t{top:0;background:linear-gradient(to bottom,rgba(225,20,10,.85),rgba(225,20,10,0))}#dmg_b{bottom:0;background:linear-gradient(to top,rgba(225,20,10,.85),rgba(225,20,10,0))}
+#dmg_l{left:0;background:linear-gradient(to right,rgba(225,20,10,.85),rgba(225,20,10,0))}#dmg_r{right:0;background:linear-gradient(to left,rgba(225,20,10,.85),rgba(225,20,10,0))}
 </style>
 </head>
 <body>
@@ -2484,6 +2492,51 @@ function villageDetail(k,F){const B=BUILD[k],list=S.builds.filter(b=>b.k===k);le
  if(B.job)h+=row('Workers and orders','',btn('bld:'+k,'Manage'));
  return`<div class="vsub">${h}</div>`}
 
+/* ---------- workshop dashboard: one table for what you make and what workers keep ---------- */
+const wsCat={};
+const coin=v=>v?v+'c':'-';
+const gearSell=(t,k)=>coin(Math.max(1,Math.floor(basePrice(t,k)*.5)));
+const goodSell=k=>SELL[k]?coin(+(SELL[k]*.6).toFixed(1)):'-';
+const needs=(c,ok)=>c?`<small class="${ok?'n':'x'}">${costText(c)}</small>`:'';
+const fxArmor=k=>{const[b,sl]=ASTAT[k];return`Blocks ${Math.round(b*100)}%${sl?`, slows ${Math.round(sl*100)}%`:''}`};
+function wsRows(k){const R=[],add=(cat,key,n,fx,cost,have,val,me,extra)=>R.push(Object.assign({cat,key,n,fx,cost,have,val,me},extra)),b=(a,label,off)=>btn(a,label,off),O=ORDER_JOBS.includes(k)?orderItems(k):{};
+ if(k==='smelter')for(const i in SMELT)add('',i,cap(LABEL[i]),'For forging.',SMELT[i],Math.floor(S[i]),goodSell(i),b('sm:'+i,'Make',!can(SMELT[i])));
+ if(k==='wheel'||k==='loom')for(const i in MAKE){const[at,n,c]=MAKE[i],p=i==='yarn'?'thread':i;if(at===k)add('',i,n,'',c,Math.floor(S[p]),goodSell(p),b('mk:'+i,'Make',!can(c)))}
+ if(k==='smithy'){for(const i in SMITH){if(WEAPONS[i])continue;const[n,d,c]=SMITH[i];add('Tools',i,n,d,c,S.tools[i]||i in S.stash.t?1:0,gearSell('t',i),b('forge:'+i,S.tools[i]?'Own':'Make',S.tools[i]||!can(c)))}
+  add('Tools','hammer',CRAFT.hammer.n,CRAFT.hammer.d,CRAFT.hammer.c,gearHave('hammer'),gearSell('t','hammer'),b('c:hammer',S.tools.hammer?'Own':'Make',S.tools.hammer||!can(CRAFT.hammer.c)));
+  for(const i of['spear','bow'])add('Weapons',i,CRAFT[i].n,CRAFT[i].d,CRAFT[i].c,gearHave(i),gearSell('t',i),b('c:'+i,S.tools[i]?'Own':'Make',S.tools[i]||!can(CRAFT[i].c)));
+  for(const i of['cu_spear','cu_sword','ir_spear','ir_sword']){const c=SMITH[i][2];add('Weapons',i,WEAPONS[i][0],'Damage '+WEAPONS[i][1],c,gearHave(i),gearSell('x',i),b('spare:'+i,'Make',!can(c)))}
+  for(const i in ASTAT){const c=armorCost(i);add('Armor',i,(i.slice(3)==='helm'?`<img class="hprev" alt="" src="${thumb(i)}">`:'')+armorName(i),fxArmor(i),c,gearHave(i),gearSell('x',i),b('arm:'+i,'Make',!can(c)))}
+  add('Ammo','arrows','Stone arrows (5)','For the bow.',{wood:2,stone:1},S.arrows,coin(SELL.arrows?+(SELL.arrows*.6*5).toFixed(1):0),b('meart:arrows','Make',!can({wood:2,stone:1})));
+  add('Ammo','iarrows','Iron arrows (10)','Hits harder.',{irbar:1,wood:2},S.iarrows,coin(SELL.iarrows?+(SELL.iarrows*.6*10).toFixed(1):0),b('iarrows','Make',S.irbar<1||S.wood<2))}
+ if(k==='tailorshop'){for(const i in SEW){const[n,c,look]=SEW[i],ck=capeKey(look.cape),row_=O[ck]&&!R.some(r=>r.key===ck);
+   add(ck?'Capes':'Clothes',row_?ck:'sew_'+i,n,ck?'Goes on your back.':'Wear it now.',c,ck?gearHave(ck):'-',ck?gearSell('x',ck):'-',b('sew:'+i,'Make',!can(c)))}
+  add('Capes','cloak','Warm wool cloak','Winter protection.',{woolcloth:4},S.tools.cloak?1:0,'-',b('cloak',S.tools.cloak?'Own':'Make',S.tools.cloak||S.woolcloth<4));
+  add('Settlers','dress','Dress settlers well','They work harder.',{lincloth:2},S.folk.filter(f=>f.clothed).length+'/'+S.folk.length,'-','');
+  S.folk.forEach(f=>add('Settlers','f'+f.id,f.name,f.clothed?'Well dressed.':'Not dressed.',{lincloth:2},f.clothed?1:0,'-',b('cloth:'+f.id,f.clothed?'Done':'Make',f.clothed||S.lincloth<2)));
+  for(const i of[2,3]){const[n,size,c]=PACKS[i],own=(S.pack||0)>=i;add('Bags','pack'+i,n,'Carry '+size+'.',c,own?1:0,'-',b('pack:'+i,own?'Own':'Make',own||!can(c)))}}
+ if(k==='dyer')for(const i in POT)add('Dye',i,CLOTH[i][0]+' dye','Colors clothes.',null,S.pots[i]||0,'-',b('pot:'+i,'Make',!canPot(i)),{note:`<small class="${canPot(i)?'n':'x'}">${costText(POT[i])}</small>`});
+ if(k==='kitchen'){for(const i of['cmeat','cfish'])add('Cooked',i,cookName(i),'Food.',{[roastRaw(i)]:1,wood:1},Math.floor(S[i]),goodSell(i),b('ck:'+i,'Cook',!cookMax(i)));
+  for(const i in MEALS){if(!cookKitchen&&!CAMPMEALS.includes(i))continue;const[n,d,c]=MEALS[i];add('Meals',i,n,d,c,(S.meals[i]||0)+(S.stash.m[i]||0),coin(MEALS[i][3]>>1),b('ck:'+i,'Cook',!can(c))+(S.meals[i]?b('meal:'+i,'Eat'):''))}}
+ if(k==='barn')for(const i of['gstalk','fstalk','fert','feed']){const it=O[i],n=barnMax(i);add('',i,it.n,it.note,null,it.have(),goodSell({gstalk:'grain',fstalk:'flax'}[i]||i),b('barn:'+i,'Make '+n,!n),{note:`<small class="n">${i==='gstalk'?'Stalks '+S.gstalk:i==='fstalk'?'Stalks '+S.fstalk:i==='fert'?'Manure '+S.manure:'Grain '+S.grain}</small>`})}
+ if(k==='gather')for(const i of['berry','mushroom','herb'])add('',i,cap(LABEL[i]||i),i==='herb'?'For remedies.':'Food.',null,Math.floor(S[i]),goodSell(i),'');
+ return R}
+function workshopHead(k){const B=BUILD[k];if(!count(k))return'';const list=S.folk.filter(f=>f.job===k),slots=jobSlots(k);
+ let h=`<div class="wsw"><span>${B.job}s ${list.length}/${slots}</span>${list.map(f=>`<button data-a="unjob:${f.id}">${f.name} &#10005;</button>`).join('')}`;
+ if(list.length<slots){const free=S.folk.filter(f=>f.job!==k&&f.age>=16&&!f.off&&!f.trip&&!f.follow).sort((a,b)=>(a.job?1:0)-(b.job?1:0));
+  if(free.length)h+=`<select data-sel="hire:${k}"><option value="">+ Assign</option>${free.map(f=>`<option value="${f.id}">${f.name} (${f.job?BUILD[f.job].job:'Idle'}, ${Math.round(statsOf(f)[JSTAT[k]]||0)})</option>`).join('')}</select>`}
+ return h+'</div>'}
+function workshopView(k,here){const R=wsRows(k),cats=[...new Set(R.map(r=>r.cat))],items=ORDER_JOBS.includes(k)?orderItems(k):{},want=count(k)?ordersOf(k):{},keeps=ORDER_JOBS.includes(k)&&count(k)>0;
+ if(!cats.includes(wsCat[k]))wsCat[k]=cats[0];
+ let h=workshopHead(k);if(cats.length>1)h+=`<div class="chips">${cats.map(c=>btn(`wcat:${k}.${c}`,c,false).replace('<button','<button class="'+(c===wsCat[k]?'on':'')+'"')).join('')}</div>`;
+ h+=`<table class="ws"><tr><th>Item</th><th>Have</th><th>Value</th>${here?'<th>Me</th>':''}${keeps?'<th>Keep</th>':''}</tr>`;
+ for(const r of R){if(r.cat!==wsCat[k])continue;const it=items[r.key];let sel='';
+  if(keeps&&it){const v=want[r.key]||0,opts=it.one?[0,1]:KEEPS;sel=`<select data-sel="keep:${k}.${r.key}" aria-label="Keep">${opts.map(o=>`<option value="${o}" ${(it.one?Math.min(v,1):v)===o?'selected':''}>${it.one?(o?'On':'Off'):keepName(o)}</option>`).join('')}</select>`}
+  h+=`<tr><td>${r.n}${r.fx?`<small class="e">${r.fx}</small>`:''}${r.note||needs(r.cost,!r.cost||can(r.cost))}</td><td>${r.have}</td><td>${r.val}</td>${here?`<td>${r.me}</td>`:''}${keeps?`<td>${sel}</td>`:''}</tr>`}
+ h+='</table>';
+ const w=keeps?working(k):[];if(keeps){const m=w.length?madeText(simDay(k,w)):'';h+=`<small>${w.length?'Next day: '+(m||'nothing to make')+'.':'Assign a worker to use Keep.'}</small>`}
+ return h}
+
 /* ---------- village overview and people list ---------- */
 let vilTab='products',pSort='name',pJob='all',pSex='all',pHouse='all';
 const working=k=>S.folk.filter(f=>f.job===k&&!f.follow&&!f.hurt&&!f.off&&!f.trip);
@@ -2562,7 +2615,9 @@ function peopleTable(P_){const slots=Object.keys(BUILD).filter(k=>BUILD[k].job&&
  return h+'</div>'}
 $('sgo').addEventListener('click',turnSeason);
 $('sheet').addEventListener('change',e=>{if(e.target.id==='hn'&&insideAt&&insideAt.b){const n=e.target.value.replace(/[<>&"'`]/g,'').trim().slice(0,18);if(n)insideAt.b.name=n;else delete insideAt.b.name;save();marks();return open('inside')}
- const k=e.target.dataset&&e.target.dataset.sel;if(!k)return;const v=e.target.value;if(k.startsWith('job:')){const f=S.folk.find(f=>f.id===+k.slice(4));if(f){f.job=v||null;syncFolk();save()}}if(k==='life')pLife=v;if(k==='sort')pSort=v;if(k==='job')pJob=v;if(k==='sex')pSex=v;if(k==='house')pHouse=v;open('people')});
+ const k=e.target.dataset&&e.target.dataset.sel;if(!k)return;const v=e.target.value;
+ if(k.startsWith('keep:')){const[j,i]=k.slice(5).split('.');S.wo=S.wo||{};S.wo[j]=Object.assign({},ordersOf(j),{[i]:+v});save();return open(sheetOpen)}
+ if(k.startsWith('hire:')){const j=k.slice(5),f=S.folk.find(f=>f.id===+v);if(f&&S.folk.filter(o=>o.job===j).length<jobSlots(j)){f.job=j;syncFolk();save()}return open(sheetOpen)}if(k.startsWith('job:')){const f=S.folk.find(f=>f.id===+k.slice(4));if(f){f.job=v||null;syncFolk();save()}}if(k==='life')pLife=v;if(k==='sort')pSort=v;if(k==='job')pJob=v;if(k==='sex')pSex=v;if(k==='house')pHouse=v;open('people')});
 let stX=0;$('sheet').addEventListener('scroll',e=>{if(e.target.className==='stw')stX=e.target.scrollLeft},true);
 function open(m){const r=carried(()=>open_(m)),w=$('sheet').querySelector('.stw');if(w)w.scrollLeft=stX;return r}
 function open_(m){
@@ -2681,8 +2736,16 @@ function open_(m){
  if(m==='realm'){title='Realm';h=realmPanel()}
  if(m==='help'){title='Help';h=row('Backup','Keep a copy of your game.',btn('export','Export save'))+row('Joystick size',JOYS[joySize][0]+'.',JOYS.map((j,i)=>btn('joy:'+i,['S','M','L','XL'][i],i===joySize)).join(''))+row('House names',S.labels===false?'Hidden.':'Shown over houses.',btn('labels',S.labels===false?'Show':'Hide'))+row('Season length',`${sdays()} days per season.`,[3,4,5,6,7].map(n=>btn('sdays:'+n,n,n===sdays())).join(''))+row('Season wait',`Countdown before season changes.`,[60,120,300].map(n=>btn('swait:'+n,n/60+' min',(S.wait||120)===n)).join(''))+row('Move','Left stick or WASD keys.')+row('Camera','Drag screen. Or Q, E.')+row('Act','Round button or Space.')+row('Survive','Eat often. Stock winter wood.')+row('Danger','Wolves hunt after dark.')+row('Explore','Map clears as you walk.')+row('River','Cross at wooden bridges.')+row('Set points','Tap map to add.')+row('Roads','Walk to plan. Tap tile to remove.')+row('Bow','Hold Shoot, release. F key.')+row('Armor','Forge at smithy. Equip in Bag.')+row('Block','Wear shield. Hold Block or B.')+row('Horse','Own one. Tap Whistle.')+row('Building','Craft hammer. Tap Work.')+row('Walls','Build menu. Walk, confirm.')+row('Zoom','Pinch, or mouse wheel.')+row('Realm','Town numbers, relations, bans.')+row('Companions','Talk or People. Four max.')+row('Animals','Build pen, buy at towns.')+row('Cloth','Spin, weave, then sew.')+row('Caves','Copper and iron ore.')+row('Metal','Smelter, then smithy.')+row('Inside','Tap any building.')+row('Colors','Pick dye plants. Build dye house.')+row('Barn','Thresh, compost, mix feed.')+row('Births','Spring, one per fed pair.')+row('Trade','Realm screen, Trade tab.')+row('Couriers','Need an idle settler.')+row('Village','Production and storage totals.')+row('Manage','Move or demolish buildings.')+row('Mines','Year 4, at caves.')+row('Food','Raw meat may sicken.')+row('Saving','Autosaves on this device.')+row('Save slots',`Playing slot ${SLOT} of ${NSLOTS}.`,btn('slots','Open'))+row('Start over','Erases this save.',btn('reset','New game'))}
  if(m==='bld'){if(!count(bldK))return close();title=BUILD[bldK].n}
- {const wk={smelt:'smelter',smith:'smithy',cook:cookKitchen?'kitchen':0,barn:'barn',mine:mineB?'mine':0,wheel:'wheel',loom:'loom',sew:'tailorshop',dye:'dyer',hut:'bhut',pen:penAt&&penAt.k,field:'farm',bld:bldK,inside:insideAt&&!insideAt.town&&insideAt.b&&insideAt.b.k}[m];
-  const blk=wk?workersBlock(wk):'';if(blk)h=m==='inside'?h.replace(/(<img class="inside"[^>]*>)/,x=>x+blk):blk+(h?'<div class="head">Yourself</div>':'')+h}
+ {const wk={smelt:'smelter',smith:'smithy',cook:'kitchen',barn:'barn',mine:mineB?'mine':0,wheel:'wheel',loom:'loom',sew:'tailorshop',dye:'dyer',hut:'bhut',pen:penAt&&penAt.k,field:'farm',bld:bldK,inside:insideAt&&!insideAt.town&&insideAt.b&&insideAt.b.k}[m];
+  const shop=wk&&(ORDER_JOBS.includes(wk)||(m==='cook'&&!cookKitchen));
+  if(shop){const k=wk||'kitchen',here=m!=='bld'&&k!=='gather',view=workshopView(k,here);
+   if(m==='inside')h=h.replace(/(<img class="inside"[^>]*>)[\s\S]*/,(x,img)=>img+view);
+   else{let extra='';
+    if(m==='smith'){const rl=repairList();if(rl.length)extra='<div class="head">Repair</div>'+rl.map(r=>row(`${r.n} (${r.left}%)`,'Needs '+costText(r.c)+'.',btn('fix:'+r.id,'Repair',!can(r.c)))).join('')}
+    if(m==='cook'){const raw=Math.floor(S.meat)+Math.floor(S.fish);extra=(raw?row('Cook all raw',`Meat ${S.meat}, fish ${S.fish}. 1 wood cooks 5.`,btn('cookall','Cook all',S.wood<1)):'')+cookPanel()}
+    if(m==='dye'){const at=h.indexOf('<div class="row"><div>Your ');extra=at<0?'':'<div class="head">Color clothes</div>'+h.slice(at)}
+    h=view+extra}}
+  else{const blk=wk?workersBlock(wk):'';if(blk)h=m==='inside'?h.replace(/(<img class="inside"[^>]*>)/,x=>x+blk):blk+(h?'<div class="head">Yourself</div>':'')+h}}
  $('sheet').innerHTML=`<h2>${title}<button data-a="x">Close</button></h2>${h}`;$('sheet').style.display='block';
  $('sheet').classList.toggle('tall',m==='bag'||m==='mate');
  if(m==='bag'||m==='mate'){makeDoll(m==='mate'?S.folk.find(f=>f.id===mateId):null);drawDoll()}else freeDoll();
@@ -2692,6 +2755,8 @@ $('sheet').addEventListener('input',e=>{if(e.target.id==='xn'&&xfer){xfer.n=Math
  if(e.target.id!=='kn'||!cookSel)return;carried(()=>{cookN=clamp(+e.target.value.replace(/\D/g,'')||1,1,Math.max(1,cookMax(cookSel)));$('kneed').textContent='Needs '+costText(cookCost(cookSel,cookN))})});
 function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest('#pick .row')?.querySelector('[data-a]:not(:disabled)')||e.target,a=hit.dataset.a;if(!a)return;const[c,x,y]=a.split(':');const m=sheetOpen,sc=$('sheet').scrollTop;
  if(c==='x')return close();
+ if(c==='wcat'){const[k,cat]=x.split('.');wsCat[k]=cat}
+ if(c==='meart'&&can({wood:2,stone:1})){pay({wood:2,stone:1});S.arrows+=5;toast('+5 arrows');beep(600,.2)}
  if(c==='unjob'){const f=S.folk.find(f=>f.id===+x);if(f){f.job=null;syncFolk();save()}}
  if(c==='hire'){const[id,k]=x.split('.'),f=S.folk.find(f=>f.id===+id);if(f&&S.folk.filter(o=>o.job===k).length<jobSlots(k)){f.job=k;syncFolk();save();toast(f.name+' assigned.')}}
  if(c==='keep'){const[k,i,v]=x.split('.');S.wo=S.wo||{};S.wo[k]=Object.assign({},ordersOf(k),{[i]:+v});save()}
@@ -3147,7 +3212,7 @@ function hitLeader(a,m){let dmg=m.dmg*(1-blockOf(S.wear,inHand()==='bow'));
  /* a raised shield only covers the front */
  const off=Math.atan2(a.x-S.x,a.z-S.z)-hero.rotation.y,front=Math.cos(off)>0;
  if(blocking&&front&&S.stam>=6){const sk=meSt().st.block||5;dmg*=1-Math.min(.95,.65+ASTAT[S.wear.shield][0]+sk/500);S.stam-=6;gain(meSt(),'block',1);toast('Blocked!');beep(220,.1)}else toast(m.say);
- S.hp-=dmg;wearArmorHit()}
+ S.hp-=dmg;wearArmorHit();if(dmg>0)hitSide(a)}
 function blockStep(dt){const b=$('blockb'),can_=shieldUp();b.style.display=can_&&!sheetOpen?'block':'none';
  blocking=blockHeld&&can_&&!sheetOpen&&S.stam>=1;if(blocking)S.stam=Math.max(0,S.stam-dt*7);
  const u=hero.userData;if(blocking){u.armL.rotation.x=-1;u.foreL.rotation.x=-.8}else if(u.wasBlock){u.foreL.rotation.x=-.18;u.armL.rotation.x=0}u.wasBlock=blocking;
@@ -3308,7 +3373,17 @@ function draw(){
  if(S){cullNodes();for(const t of TOWNS)t.g.visible=dist(S.x,S.z,t.x,t.z)<175}
  ren.render(scene,cam)}
 const py0=()=>height(0,6);
-function loop(now){const dt=Math.min((now-last)/1000||0,.05);last=now;if(running&&!sheetOpen&&!document.hidden)step(dt);miniStep(dt);draw();requestAnimationFrame(loop)}
+/* ---------- damage pulse: the edge facing the attacker, or all four when the harm is internal ---------- */
+const DMG={t:0,b:0,l:0,r:0},dmgEl={};let hpWas=null,hitFrom=0;
+for(const k in DMG){const d=document.createElement('div');d.className='dmg';d.id='dmg_'+k;document.body.appendChild(d);dmgEl[k]=d}
+function hitSide(a){const dx=a.x-S.x,dz=a.z-S.z,f=-dx*Math.sin(yaw)-dz*Math.cos(yaw),r=dx*Math.cos(yaw)-dz*Math.sin(yaw);
+ DMG[Math.abs(f)>=Math.abs(r)?(f>0?'t':'b'):(r>0?'r':'l')]=1;hitFrom=.3}
+function dmgStep(dt,now){const live=running&&S&&S.hp!==undefined;
+ if(live&&hpWas!==null&&S.hp<hpWas-.001&&hitFrom<=0){const big=hpWas-S.hp>1;for(const k in DMG)if(big)DMG[k]=1;else if(DMG[k]<=0)DMG[k]=.8}
+ hpWas=live?S.hp:null;hitFrom-=dt;
+ const low=live&&!sheetOpen&&S.hp<maxHp()*.25,beat=low?.35+.5*Math.abs(Math.sin(now/320)):0;
+ for(const k in DMG){DMG[k]=Math.max(0,DMG[k]-dt*1.1);dmgEl[k].style.opacity=live?Math.max(DMG[k],beat).toFixed(2):0}}
+function loop(now){const dt=Math.min((now-last)/1000||0,.05);last=now;if(running&&!sheetOpen&&!document.hidden)step(dt);miniStep(dt);dmgStep(dt,now);draw();requestAnimationFrame(loop)}
 
 /* ---------- save ---------- */
 const data=()=>Object.assign({},S,{builds:S.builds.map(({mesh,...b})=>b)},planStart&&plan[rkey(S.x,S.z)]&&wet(S.x,S.z)&&!S.roads[rkey(S.x,S.z)]?{x:planStart.x,z:planStart.z}:{});
