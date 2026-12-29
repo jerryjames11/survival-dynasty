@@ -59,6 +59,9 @@ body.making #dis{display:none!important}
 @media (max-width:399px){#shoot{bottom:calc(176px + env(safe-area-inset-bottom))}}
 #knob{position:absolute;left:35px;top:35px;width:42px;height:42px;border-radius:50%;background:#fff8}
 #sheet{position:fixed;left:0;right:0;bottom:0;max-height:72%;overflow:auto;background:#241b12f7;border-top:2px solid var(--gold);padding:12px 12px calc(14px + env(safe-area-inset-bottom));z-index:8;display:none;touch-action:pan-y}
+.btabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}#sheet .btabs button{padding:6px 10px;font-size:13px;min-height:0}#sheet .btabs button.on{background:#8a5a26;border-color:var(--gold)}
+.btiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#sheet .btile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;font-size:12px;line-height:1.15}#sheet .btile img{width:46px;height:46px;pointer-events:none}.btile i{font-style:normal;font-size:30px;height:46px;line-height:46px}#sheet .btile small{margin:0;font-size:10px;color:#9fcf7a;opacity:1}#sheet .btile.no small{color:#f08a70}#sheet .btile.on{border:2px solid var(--gold);background:#5a3c1c}
+.bpick{position:sticky;bottom:-14px;background:#241b12;border-top:1px solid var(--line);margin:8px -12px -14px;padding:4px 12px 14px}
 #sheet h2{position:sticky;top:-12px;z-index:3;background:#241b12;margin:-12px -12px 8px;padding:12px 12px 8px;display:flex;justify-content:space-between;align-items:center;font-size:18px;color:var(--gold)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);width:100%}
 .row small{color:var(--mut);display:block}
@@ -96,6 +99,8 @@ body.making #top,body.making #quest,body.making #menu,body.making #joy,body.maki
 #arenaui{display:none}body.arena>*:not(#arenaui):not(.rend):not(script){display:none!important}body.arena #arenaui{display:block}
 #artop{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;z-index:7;color:#fff;text-shadow:0 1px 3px #000}#arscore{font-size:19px;font-weight:700;white-space:pre}#armsg{font-size:17px;color:#ffd84a;min-height:22px}
 .arpad{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:7}.arl{left:10px}.arr_{right:10px}.arpad button{width:78px;height:78px;border-radius:50%;font-size:20px;background:#2a2015cc;border:2px solid var(--gold);color:#fff;touch-action:none}.arpad button.on{background:#e0a020}
+#arjoy{position:fixed;left:18px;bottom:calc(34px + env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%;background:#2a201588;border:2px solid var(--gold);z-index:7;touch-action:none}#arknob{position:absolute;left:45px;top:45px;width:60px;height:60px;border-radius:50%;background:#e8dcc0cc;pointer-events:none}
+#arreset{display:none;position:fixed;right:18px;bottom:calc(60px + env(safe-area-inset-bottom));width:100px;height:100px;border-radius:50%;background:#a02818;border:3px solid var(--gold);color:#fff;font-size:19px;z-index:7}
 #arhelp{position:fixed;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:#fff;opacity:.8;z-index:7}
 body.making #mini,body.making #topo,body.making #reachb,body.making #viewb{display:none!important}
 #reachb,#viewb{position:fixed;right:30px;width:72px;padding:6px 0;border-radius:16px;z-index:4;display:none;background:#2a2015dd;border:2px solid var(--line)}#reachb{top:calc(286px + env(safe-area-inset-top))}#viewb{top:calc(328px + env(safe-area-inset-top))}#reachb.on,#viewb.on{background:#8a5a26;border-color:var(--gold)}
@@ -149,8 +154,7 @@ body.tall #atk{right:14px;bottom:calc(176px + env(safe-area-inset-bottom))}body.
 <div id="quest"></div><div id="season"><span id="stext"></span><button id="sgo">Start now</button></div>
 <div id="toast"></div><button id="arenab">Enter arena</button>
 <div id="arenaui"><div id="artop"><div><div id="arscore"></div><div id="armsg" role="status"></div></div><button id="arexit">Exit</button></div>
-<div class="arpad arl"><button data-ar="left" aria-label="Steer left">&#9664;</button><button data-ar="right" aria-label="Steer right">&#9654;</button></div>
-<div class="arpad arr_"><button data-ar="brake">Brake</button><button data-ar="gas">Gas</button></div><div id="arhelp">In air: Gas/Brake flip, arrows spin</div></div>
+<div id="arjoy" role="application" aria-label="Driving joystick"><div id="arknob"></div></div><button id="arreset">Reset</button><div id="arhelp">Up gas, down brake. In air: flip and spin</div></div>
 <canvas id="mini" role="button" aria-label="Open world map"></canvas>
 <button id="topo" aria-pressed="false">Topo</button><button id="reachb" aria-pressed="false">Reach</button><button id="viewb" aria-pressed="false">View</button><div id="reachinfo"></div>
 <button id="mng"></button><button id="snapb"></button><div id="joy"><div id="knob"></div></div>
@@ -2735,17 +2739,26 @@ $('sheet').addEventListener('change',e=>{if(e.target.id==='hn'&&insideAt&&inside
  const k=e.target.dataset&&e.target.dataset.sel;if(!k)return;const v=e.target.value;
  if(k.startsWith('keep:')){const[j,i]=k.slice(5).split('.');S.wo=S.wo||{};S.wo[j]=Object.assign({},ordersOf(j),{[i]:+v});save();return open(sheetOpen)}
  if(k.startsWith('hire:')){const j=k.slice(5),f=S.folk.find(f=>f.id===+v);if(f&&S.folk.filter(o=>o.job===j).length<jobSlots(j)){f.job=j;syncFolk();save()}return open(sheetOpen)}if(k.startsWith('job:')){const f=S.folk.find(f=>f.id===+k.slice(4));if(f){f.job=v||null;syncFolk();save()}}if(k==='life')pLife=v;if(k==='sort')pSort=v;if(k==='job')pJob=v;if(k==='sex')pSex=v;if(k==='house')pHouse=v;open('people')});
+let bTab='Village',bSel='';
+const BTABS={Village:['house','hall','store','bhut','lumber','quarry','lodge','dock','gather'],Farm:['farm','barn','apple','pear','plum','garden'],Animals:['coop','pigpen','fold','stable'],Workshops:['smelter','smithy','kitchen','dyer','wheel','loom','tailorshop'],Lights:['torch','walltorch','lantern','hanglamp','brazier'],Walls:[],Roads:[]};
+function buildItems(){const short=c=>{const m=Object.keys(c).find(k=>(S[k]||0)<c[k]);return m?'need '+(LABEL[m]||m):''};
+ const house=k=>{const B=BUILD[k],c=bcost(k);return{id:'b.'+k,n:B.n,num:count(k),d:`${B.d} Needs ${costText(c)}.`,why:!S.home?'no land':!can(c)?short(c)||'need more':'',a:'b:'+k,l:'Build',img:pic('b:'+k)}};
+ if(bTab==='Walls')return[...Object.entries(WALL).map(([t,W])=>({id:'wall.'+t,n:W.n,d:`${W.d} ${costText(W.c)} a piece.`,why:S.home?'':'no land',a:'wall:'+t,l:'Plan',ic:t==='3'?'&#8862;':'&#9638;'})),
+  Object.assign(house('tower'),{why:!can(bcost('tower'))?short(bcost('tower')):!Object.keys(S.walls).length?'need wall':'',d:`Snaps to wall. Needs ${costText(bcost('tower'))}.`}),{id:'wall.-1',n:'Remove wall',d:'Walk over pieces.',why:'',a:'wall:-1',l:'Remove',ic:'&#10005;'}];
+ if(bTab==='Roads')return[...Object.entries(ROADS).map(([t,R])=>({id:'road.'+t,n:R.n,d:`${R.stone?R.stone+' stone a piece.':'Free.'} Plan, then confirm.`,why:'',a:'road:'+t,l:'Lay',ic:'&#9552;'})),{id:'road.-1',n:'Remove road',d:'Walk over pieces.',why:'',a:'road:-1',l:'Remove',ic:'&#10005;'}];
+ return BTABS[bTab].map(house)}
+function buildMenu(){let h='';if(!S.home)h+=row('No land yet.','Open Map. Settle first.');if(placing)h+=row('Placing '+BUILD[placing].n,'Changed your mind?',btn('cancel','Cancel'));
+ if(S.sites.length){h+='<div class="head">Sites (first gets built)</div>';S.sites.forEach((t,i)=>h+=row(siteName(t),needsBuilder(t)?'Builders only.':'You or builders.',(i?btn('sfirst:'+i,'First'):'')+btn('sdel:'+i,'Cancel')))}
+ const items=buildItems(),sel=items.find(o=>o.id===bSel)||items[0];bSel=sel.id;
+ h+=`<div class="btabs" role="tablist">${Object.keys(BTABS).map(t=>`<button role="tab" aria-selected="${t===bTab}" class="${t===bTab?'on':''}" data-a="btab:${t}">${t}</button>`).join('')}</div>`;
+ h+=`<div class="btiles">${items.map(o=>`<button class="btile${o===sel?' on':''}${o.why?' no':''}" aria-pressed="${o===sel}" data-a="bsel:${o.id}">${o.img?`<img alt="" src="${o.img}">`:`<i>${o.ic}</i>`}<span>${o.n}${o.num?' ('+o.num+')':''}</span><small>${o.why||'ready'}</small></button>`).join('')}</div>`;
+ return h+`<div class="bpick">${row(sel.n,sel.d,btn(sel.a,sel.l,!!sel.why))}</div>`}
 let stX=0;$('sheet').addEventListener('scroll',e=>{if(e.target.className==='stw')stX=e.target.scrollLeft},true);
 function open(m){const r=carried(()=>open_(m)),w=$('sheet').querySelector('.stw');if(w)w.scrollLeft=stX;return r}
 function open_(m){
  drawEnd(false);gearUp();
  sheetOpen=m;let h='',title='';
- if(m==='build'){title='Build';if(!S.home)h+=row('No land yet.','Open Map. Settle first.');if(placing)h+=row('Placing '+BUILD[placing].n,'Changed your mind?',btn('cancel','Cancel'));
-  const groups=[['Lights',['torch','walltorch','lantern','hanglamp','brazier']],['Village',['house','hall','store','bhut','lumber','quarry','lodge','dock','gather']],['Farm and orchard',['farm','barn','apple','pear','plum','garden']],['Animals',['coop','pigpen','fold','stable']],['Workshops',['smelter','smithy','kitchen','dyer','wheel','loom','tailorshop']]];
-  if(S.sites.length){h+='<div class="head">Sites (first gets built)</div>';S.sites.forEach((t,i)=>h+=row(siteName(t),needsBuilder(t)?'Builders only.':'You or builders.',(i?btn('sfirst:'+i,'First'):'')+btn('sdel:'+i,'Cancel')))}
-  h+='<div class="head">Walls</div>';for(const t in WALL){const W=WALL[t];h+=row(W.n,`${W.d} ${costText(W.c)} a piece.`,btn('wall:'+t,'Plan',!S.home))}h+=row('Remove wall','Walk over pieces.',btn('wall:-1','Remove'))+row('Watchtower',`Snaps to wall. Needs ${costText(bcost('tower'))}.`,btn('b:tower','Build',!can(bcost('tower'))||!Object.keys(S.walls).length),pic('b:tower'));
-  h+='<div class="head">Roads</div>';for(const t in ROADS){const Rd=ROADS[t];h+=row(Rd.n,`${Rd.stone?Rd.stone+' stone a piece.':'Free.'} Plan, then confirm.`,btn('road:'+t,'Lay'))}h+=row('Remove road','Walk over pieces.',btn('road:-1','Remove'));
-  for(const[name,list] of groups){h+=`<div class="head">${name}</div>`;for(const k of list){const B=BUILD[k];h+=row(`${B.n} (${count(k)})`,`${B.d} Needs ${costText(bcost(k))}.`,btn('b:'+k,'Build',!S.home||!can(bcost(k))),pic('b:'+k))}}}
+ if(m==='build'){title='Build';h=buildMenu()}
  if(m==='craft'){title='Craft';{const c=armorCost('wd_shield');h+=row(`Wooden shield (${stock('wd_shield')} in bag)`,`Blocks 8%. No block with bow. Needs ${costText(c)}.${worth('x','wd_shield')}`,btn('arm:wd_shield','Craft',!can(c)),thumb('wd_shield'))}for(const k in CRAFT){const C=CRAFT[k];const m=MULTI.includes(k),done=!m&&S.tools[k];h+=row(C.n+(m&&owned(k)?` (${owned(k)} in bag)`:''),`${C.d} Needs ${costText(C.c)}.${k==='cloak'?'':worth('t',k)}`,btn('c:'+k,done?'Owned':'Craft',done||!can(C.c)),pic('t:'+k))}
   h+=packRow(1);h+=row(`Arrows (${S.arrows})`,'5 arrows. Needs 2 wood, 1 stone.',btn('arrows','Craft',S.wood<2||S.stone<1),pic('t:arrows'));
   h+='<div class="head">Smithy items</div>';for(const k in SMITH){const[n,d,c]=SMITH[k];h+=row(n,`${d} Needs ${costText(c)}.${worth('t',k)}`,S.tools[k]?btn('x','Owned',1):btn('x','At smithy',1),pic('t:'+k))}}
@@ -2870,6 +2883,7 @@ $('sheet').addEventListener('click',e=>carried(()=>sheetClick(e)));
 $('sheet').addEventListener('input',e=>{if(e.target.id==='xn'&&xfer){xfer.n=Math.max(1,+e.target.value.replace(/\D/g,'')||1);return}
  if(e.target.id!=='kn'||!cookSel)return;carried(()=>{cookN=clamp(+e.target.value.replace(/\D/g,'')||1,1,Math.max(1,cookMax(cookSel)));$('kneed').textContent='Needs '+costText(cookCost(cookSel,cookN))})});
 function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest('#pick .row')?.querySelector('[data-a]:not(:disabled)')||e.target,a=hit.dataset.a;if(!a)return;const[c,x,y]=a.split(':');const m=sheetOpen,sc=$('sheet').scrollTop;
+ if(c==='btab'){bTab=x;bSel='';open('build');$('sheet').scrollTop=sc;return}if(c==='bsel'){bSel=x;open('build');$('sheet').scrollTop=sc;return}
  if(c==='fire')return fireTap();
  if(c==='x')return close();
  if(c==='wcat'){const[k,cat]=x.split('.');wsCat[k]=cat}
@@ -3694,16 +3708,26 @@ function arTruck(){const keep=atvWheels,body=makeAtv(),wheels=atvWheels;atvWheel
 function enterArena(){if(AR||!S.driving)return;if(!arScene)arScene=arBuild();const t=arTruck();arScene.add(t.outer);
  t.inner.add(hero);hero.position.set(0,1.85,-.5);hero.rotation.set(0,0,0);const u=hero.userData;u.legL.rotation.set(-1.5,0,-.15);u.legR.rotation.set(-1.5,0,.15);u.shinL.rotation.x=u.shinR.rotation.x=1.4;u.armL.rotation.x=u.armR.rotation.x=-1.1;
  arCars.forEach(c=>{c.flat=false;c.g.scale.y=1});
- AR={t,x:-50,z:0,y:0,a:Math.PI/2,v:0,vx:0,vy:0,vz:0,air:false,air_t:0,pitch:0,flip:0,spin:0,auto:0,score:0,msg:'Hit the ramps!',msgT:3,keys:{},cam:null,reset:0};
- jx=jy=0;document.body.classList.add('arena');$('arscore').textContent='';beep(90,.5);arHud()}
+ AR={t,x:-50,z:0,y:0,a:Math.PI/2,v:0,vx:0,vy:0,vz:0,air:false,air_t:0,pitch:0,roll:0,jx:0,jy:0,crash:null,latch:false,flip:0,spin:0,auto:0,score:0,msg:'Hit the ramps!',msgT:3,keys:{},cam:null,reset:0};
+ jx=jy=0;document.body.classList.add('arena');$('arscore').textContent='';$('arreset').style.display='none';arStick(0,0);beep(90,.5);arHud()}
 function leaveArena(){if(!AR)return;S.arenaBest=Math.max(S.arenaBest||0,AR.score);arScene.remove(AR.t.outer);AR.t.outer.traverse(o=>{if(o.isMesh&&o.geometry&&!hero.getObjectById(o.id))o.geometry.dispose()});
  scene.add(hero);hero.rotation.set(0,S.atv.r,0);AR=null;document.body.classList.remove('arena');cam.fov=60;cam.updateProjectionMatrix();toast('Back at the cave.');save()}
 function arSay(m){AR.msg=m;AR.msgT=2.2}
 function arAdd(n,m){AR.score+=n;arSay(`${m} +${n}`);beep(600+Math.min(600,n),.15)}
-function arLand(){const A=AR,flips=Math.round(Math.abs(A.flip)/6.2832),turns=Math.floor((Math.abs(A.spin)+.7)/Math.PI),bad=Math.abs(Math.atan2(Math.sin(A.flip),Math.cos(A.flip)))>1.15;
- if(bad){arSay('Crash landing!');A.v*=.2;beep(70,.5)}else{let n=0,w=[];if(A.air_t>.6){n+=Math.round(A.air_t*10)*10;w.push('Air')}if(flips){n+=flips*500;w.push((flips>1?flips+'x ':'')+(A.flip>0?'Front flip':'Backflip'))}if(turns){n+=turns*200;w.push(turns*180+' spin')}if(n)arAdd(n,w.join(', '))}
+/* landed off its wheels: roll onto a side or the roof and stay there */
+function arCrash(off){const A=AR,roof=Math.abs(off)>2.2,dir=Math.random()<.5?-1:1,turns=Math.abs(A.v)>14?1:0;
+ A.crash={t:0,p0:A.pitch,r:dir*(turns*6.2832+(roof?Math.PI:Math.PI/2))};A.flip=A.spin=A.auto=A.autoLeft=0;A.v*=.7;A.msg='Crashed! Tap Reset.';A.msgT=1e9;beep(70,.6);$('arreset').style.display='block'}
+function arTumble(dt){const A=AR,c=A.crash;c.t=Math.min(1,c.t+dt/(Math.abs(c.r)>6?1.5:.8));const q=1-(1-c.t)*(1-c.t);
+ A.roll=c.r*q;A.pitch=c.p0+arAngle(-arSlope()-c.p0)*Math.min(1,q*1.6);A.v*=1-2.2*dt;
+ A.x=clamp(A.x+Math.sin(A.a)*A.v*dt,-AX+2.5,AX-2.5);A.z=clamp(A.z+Math.cos(A.a)*A.v*dt,-AZ+2.5,AZ-2.5);A.y=arGround(A.x,A.z)}
+function arReset(){const A=AR;if(!A||!A.crash)return;A.crash=null;A.roll=0;A.v=0;A.air=false;A.y=arGround(A.x,A.z);A.pitch=-arSlope();A.msgT=0;$('arreset').style.display='none';beep(300,.2)}
+function arLand(){const A=AR,flips=Math.round(Math.abs(A.flip)/6.2832),turns=Math.floor((Math.abs(A.spin)+.7)/Math.PI);
+ {let n=0,w=[];if(A.air_t>.6){n+=Math.round(A.air_t*10)*10;w.push('Air')}if(flips){n+=flips*500;w.push((flips>1?flips+'x ':'')+(A.flip>0?'Front flip':'Backflip'))}if(turns){n+=turns*200;w.push(turns*180+' spin')}if(n)arAdd(n,w.join(', '))}
  A.flip=A.spin=A.auto=0}
-function arSub(dt){const A=AR,k=A.keys,gas=k.gas?1:0,brake=k.brake?1:0,steer=(k.left?1:0)-(k.right?1:0);
+const arAngle=a=>Math.atan2(Math.sin(a),Math.cos(a)),dead=v=>Math.abs(v)<.18?0:v;
+function arSlope(){const A=AR,fx=Math.sin(A.a),fz=Math.cos(A.a);return Math.atan(clamp((arGround(A.x+fx*.3,A.z+fz*.3)-arGround(A.x-fx*.3,A.z-fz*.3))/.6,-4.5,4.5))}
+function arSub(dt){const A=AR,k=A.keys,ay=clamp((k.gas?1:0)-(k.brake?1:0)+dead(-A.jy),-1,1),gas=Math.max(0,ay),brake=Math.max(0,-ay),steer=clamp((k.left?1:0)-(k.right?1:0)-dead(A.jx),-1,1);
+ if(A.crash)return arTumble(dt);
  let fx=Math.sin(A.a),fz=Math.cos(A.a);
  if(!A.air){
   A.v+=gas*17*dt-brake*24*dt;A.v*=1-(gas||brake?.45:.6)*dt;A.v=clamp(A.v,-11,27);
@@ -3713,20 +3737,21 @@ function arSub(dt){const A=AR,k=A.keys,gas=k.gas?1:0,brake=k.brake?1:0,steer=(k.
   const step_=A.v*Math.cos(th)*dt,nx=A.x+fx*step_,nz=A.z+fz*step_,h=arGround(nx,nz),vy=A.v*Math.sin(th),yb=A.y+vy*dt-.5*AG*dt*dt;
   if(h-A.y>Math.max(.45,Math.abs(step_)*6)){A.v*=-.35;beep(80,.2);return}
   A.x=nx;A.z=nz;
-  if(h<yb-.04&&Math.abs(A.v)>3){A.air=true;A.air_t=0;A.vy=vy;let hv=A.v*Math.cos(th);
+  if(h<yb-.04&&Math.abs(A.v)>3){A.latch=Math.abs(ay)>.3;A.air=true;A.air_t=0;A.vy=vy;let hv=A.v*Math.cos(th);
    /* leaving a half pipe lip: drop back in with a half spin */
    if(arInPipe(nx,nz)&&vy>6&&Math.abs(fz)>.5){hv=-hv*.55;A.vy=Math.min(vy,18);A.auto=Math.PI/Math.max(.4,2*A.vy/AG)*.95;A.autoLeft=Math.PI}
    A.vx=fx*hv;A.vz=fz*hv}
   else{A.y=h;A.pitch+=(-th*(dir<0?1:1)-A.pitch)*Math.min(1,dt*14)}
  }else{
   A.air_t+=dt;A.vy-=AG*dt;A.x+=A.vx*dt;A.y+=A.vy*dt;A.z+=A.vz*dt;
-  const sp=steer*4.6*dt,fl=(gas-brake)*5.2*dt;A.a+=sp;A.spin+=sp;A.pitch+=fl;A.flip+=fl;
+  if(Math.abs(ay)<.3)A.latch=false;const flipIn=!A.latch&&Math.abs(ay)>.55?ay:0,sp=steer*4.6*dt,fl=flipIn*5.2*dt;A.a+=sp;A.spin+=sp;A.pitch+=fl;A.flip+=fl;
   if(A.auto&&A.autoLeft>0){const q=Math.min(A.autoLeft,A.auto*dt);A.a+=q;A.spin+=q;A.autoLeft-=q}
-  if(!gas&&!brake){const t=Math.round(A.pitch/6.2832)*6.2832;A.pitch+=(t-A.pitch)*Math.min(1,dt*1.6)}
+  /* hands off: the truck levels itself to the ground below */
+  if(!flipIn)A.pitch+=arAngle(-arSlope()-A.pitch)*Math.min(1,dt*2.5);
   const h=arGround(A.x,A.z);
   if(A.y<=h){if(A.auto&&A.autoLeft>0){A.a+=A.autoLeft;A.spin+=A.autoLeft;A.autoLeft=0}
    fx=Math.sin(A.a);fz=Math.cos(A.a);const along=A.vx*fx+A.vz*fz,s=clamp((arGround(A.x+fx*.3,A.z+fz*.3)-arGround(A.x-fx*.3,A.z-fz*.3))/.6,-4.5,4.5),th=Math.atan(s),hit=A.vy;
-   A.y=h;A.air=false;A.v=clamp(along*Math.cos(th)+A.vy*Math.sin(th),-14,27);arLand();A.pitch=-th;if(hit<-9)beep(60,.25);A.bounce=Math.min(.5,-hit*.025)}
+   A.y=h;A.air=false;A.v=clamp(along*Math.cos(th)+A.vy*Math.sin(th),-14,27);const off=arAngle(A.pitch+th);if(Math.abs(off)>1.15)arCrash(off);else{arLand();A.pitch=-th}if(hit<-9)beep(60,.25);A.bounce=Math.min(.5,-hit*.025)}
  }
  if(Math.abs(A.x)>AX-2.5){A.x=clamp(A.x,-AX+2.5,AX-2.5);A.v*=-.35;A.vx*=-.4}
  if(Math.abs(A.z)>AZ-2.5){A.z=clamp(A.z,-AZ+2.5,AZ-2.5);A.v*=-.35;A.vz*=-.4}
@@ -3735,7 +3760,7 @@ function arenaStep(dt){const A=AR;for(let i=0;i<3;i++)arSub(dt/3);
  if(A.reset>0&&(A.reset-=dt)<=0)arCars.forEach(c=>{c.flat=false;c.g.scale.y=1});
  A.msgT-=dt;A.bounce=Math.max(0,(A.bounce||0)-dt*1.6);for(const w of A.t.wheels)w.rotation.x+=A.v*dt/1.15;arHud()}
 function arHud(){const A=AR;$('arscore').textContent=`Score ${A.score}   Best ${Math.max(S.arenaBest||0,A.score)}`;$('armsg').textContent=A.msgT>0?A.msg:''}
-function arenaDraw(){const A=AR,o=A.t.outer;o.position.set(A.x,A.y+2+(A.air?0:(A.bounce||0)*Math.abs(Math.sin(performance.now()/60))),A.z);o.rotation.set(A.pitch,A.a,0);
+function arenaDraw(){const A=AR,o=A.t.outer;o.position.set(A.x,A.y+2+.45*Math.abs(Math.sin(A.roll))+(A.air?0:(A.bounce||0)*Math.abs(Math.sin(performance.now()/60))),A.z);o.rotation.set(A.pitch,A.a,A.roll);
  /* chase the way it is travelling, not the way a flip points */
  const moving=A.air?Math.hypot(A.vx,A.vz):Math.abs(A.v);let h=A.camA===undefined?A.a:A.camA;const want=A.air?(moving>6?Math.atan2(A.vx,A.vz):h):arInPipe(A.x,A.z)?h:A.a;
  h+=Math.atan2(Math.sin(want-h),Math.cos(want-h))*.07;A.camA=h;
@@ -3744,11 +3769,14 @@ function arenaDraw(){const A=AR,o=A.t.outer;o.position.set(A.x,A.y+2+(A.air?0:(A
  if(cam.far!==400){cam.far=400;cam.updateProjectionMatrix()}
  cam.position.copy(A.cam);cam.lookAt(A.x,A.y+2,A.z);ren.render(arScene,cam)}
 $('arenab').addEventListener('click',enterArena);$('arexit').addEventListener('click',leaveArena);
-for(const b of document.querySelectorAll('[data-ar]')){const k=b.dataset.ar,set=v=>{if(AR)AR.keys[k]=v;b.classList.toggle('on',v)};
- b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);set(true)});for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>set(false))}
+function arStick(x,y){$('arknob').style.transform=`translate(${x*45}px,${y*45}px)`;if(AR){AR.jx=x;AR.jy=y}}
+{const j=$('arjoy');let id=null;const mv=e=>{if(e.pointerId!==id)return;const r=j.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width*.36),y=(e.clientY-r.top-r.height/2)/(r.height*.36);const d=Math.hypot(x,y);if(d>1){x/=d;y/=d}arStick(x,y)},
+ end=e=>{if(e.pointerId===id){id=null;arStick(0,0)}};
+ j.addEventListener('pointerdown',e=>{e.preventDefault();id=e.pointerId;j.setPointerCapture(id);mv(e)});j.addEventListener('pointermove',mv);for(const ev of['pointerup','pointercancel','lostpointercapture'])j.addEventListener(ev,end)}
+$('arreset').addEventListener('click',arReset);
 const arKey={ArrowUp:'gas',ArrowDown:'brake',ArrowLeft:'left',ArrowRight:'right',KeyW:'gas',KeyS:'brake',KeyA:'left',KeyD:'right'};
 for(const[ev,v]of[['keydown',true],['keyup',false]])addEventListener(ev,e=>{if(AR&&arKey[e.code]){e.preventDefault();AR.keys[arKey[e.code]]=v}});
-addEventListener('blur',()=>{if(AR)AR.keys={}});
+addEventListener('blur',()=>{if(AR){AR.keys={};arStick(0,0)}});
 function loop(now){const dt=Math.min((now-last)/1000||0,.05);last=now;if(AR){if(!document.hidden)arenaStep(dt)}else{if(running&&!sheetOpen&&!document.hidden)step(dt);miniStep(dt);dmgStep(dt,now);$('arenab').style.display=running&&!sheetOpen&&S.driving&&S.under===undefined&&nearCave(S.x,S.z,11)?'block':'none'}draw();requestAnimationFrame(loop)}
 
 /* ---------- save ---------- */
