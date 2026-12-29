@@ -133,6 +133,7 @@ body.tall #atk{right:14px;bottom:calc(176px + env(safe-area-inset-bottom))}body.
 #dmg_t{top:0;background:linear-gradient(to bottom,rgba(225,20,10,.85),rgba(225,20,10,0))}#dmg_b{bottom:0;background:linear-gradient(to top,rgba(225,20,10,.85),rgba(225,20,10,0))}
 #dmg_l{left:0;background:linear-gradient(to right,rgba(225,20,10,.85),rgba(225,20,10,0))}#dmg_r{right:0;background:linear-gradient(to left,rgba(225,20,10,.85),rgba(225,20,10,0))}
 .hearth{position:relative}.hearth img{display:block;width:100%}.hearth button{position:absolute;width:22%;height:36%;transform:translate(-50%,-50%);background:transparent!important;border:0!important;padding:0;min-height:0;touch-action:manipulation}
+.stk{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0;padding:6px 8px;border:1px solid #ffffff22;border-radius:8px;font-size:12px}.stk b{color:var(--gold)}.stk .x,.stk .x b{color:#f08a70}
 </style>
 </head>
 <body>
@@ -2592,9 +2593,17 @@ function workshopHead(k){const B=BUILD[k];if(!count(k))return'';const list=S.fol
  if(list.length<slots){const free=S.folk.filter(f=>f.job!==k&&f.age>=16&&!f.off&&!f.trip&&!f.follow).sort((a,b)=>(a.job?1:0)-(b.job?1:0));
   if(free.length)h+=`<select data-sel="hire:${k}"><option value="">+ Assign</option>${free.map(f=>`<option value="${f.id}">${f.name} (${f.job?BUILD[f.job].job:'Idle'}, ${Math.round(statsOf(f)[JSTAT[k]]||0)})</option>`).join('')}</select>`}
  return h+'</div>'}
+/* what this building uses, and how much of it you have: red when it is too little for anything here */
+function stockStrip(k,R){const need={},add=(m,q)=>need[m]=Math.min(need[m]||1e9,q);
+ for(const r of R)if(r.cost)for(const m in r.cost)add(m,r.cost[m]);
+ if(k==='dyer')for(const i in POT)for(const m in POT[i])add(m,POT[i][m]);
+ if(k==='barn'){add('gstalk',1);add('fstalk',1);add('manure',4);add('grain',2);add('cabbage',1);add('carrot',1)}
+ const have=m=>Math.floor((k==='dyer'&&m!=='wood'?S.plants[m]:S[m])||0);
+ const h=Object.keys(need).map(m=>`<span class="${have(m)<need[m]?'x':''}">${cap(LABEL[m]||{gstalk:'grain stalks',fstalk:'flax stalks'}[m]||m)} <b>${have(m)}</b></span>`).join('');
+ return h?`<div class="stk">${h}</div>`:''}
 function workshopView(k,here){const R=wsRows(k),cats=[...new Set(R.map(r=>r.cat))],items=ORDER_JOBS.includes(k)?orderItems(k):{},want=count(k)?ordersOf(k):{},keeps=ORDER_JOBS.includes(k)&&count(k)>0;
  if(!cats.includes(wsCat[k]))wsCat[k]=cats[0];
- let h=workshopHead(k);if(cats.length>1)h+=`<div class="chips">${cats.map(c=>btn(`wcat:${k}.${c}`,c,false).replace('<button','<button class="'+(c===wsCat[k]?'on':'')+'"')).join('')}</div>`;
+ let h=workshopHead(k)+stockStrip(k,R);if(cats.length>1)h+=`<div class="chips">${cats.map(c=>btn(`wcat:${k}.${c}`,c,false).replace('<button','<button class="'+(c===wsCat[k]?'on':'')+'"')).join('')}</div>`;
  h+=`<table class="ws"><tr><th>Item</th><th>Have</th><th>Value</th>${here?'<th>Me</th>':''}${keeps?'<th>Keep</th>':''}</tr>`;
  for(const r of R){if(r.cat!==wsCat[k])continue;const it=items[r.key];let sel='';
   if(keeps&&it){const v=want[r.key]||0,opts=it.one?[0,1]:KEEPS;sel=`<select data-sel="keep:${k}.${r.key}" aria-label="Keep">${opts.map(o=>`<option value="${o}" ${(it.one?Math.min(v,1):v)===o?'selected':''}>${it.one?(o?'On':'Off'):keepName(o)}</option>`).join('')}</select>`}
