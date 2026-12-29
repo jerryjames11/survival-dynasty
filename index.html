@@ -50,6 +50,7 @@ body.making .mini-act,body.making #wlist,body.making #mng,body.making #snapb{dis
 #mng,#snapb{position:fixed;right:14px;bottom:calc(292px + env(safe-area-inset-bottom));display:none;padding:9px 12px;border-radius:20px;z-index:5}
 #whistle{position:fixed;left:40px;bottom:calc(198px + env(safe-area-inset-bottom));z-index:5;display:none}body.making #whistle,body.making #blockb{display:none!important}
 #blockb{position:fixed;right:110px;bottom:calc(176px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;border:2px solid var(--gold);background:#3a4456ee;z-index:5;touch-action:none;display:none;font-weight:bold;padding:0}
+body.driving #atk,body.driving #blockb,body.driving #wieldb,body.driving #wlist,body.driving #shoot{display:none!important}
 #dis{position:fixed;left:40px;bottom:calc(198px + env(safe-area-inset-bottom));z-index:5;display:none}
 body.making #dis{display:none!important}
 #act{position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;background:#8a5a26ee;border:2px solid var(--gold);font-weight:bold;z-index:5;touch-action:none}
@@ -130,6 +131,7 @@ body.tall #atk{right:14px;bottom:calc(176px + env(safe-area-inset-bottom))}body.
 #dmg_t,#dmg_b{left:0;right:0;height:70px}#dmg_l,#dmg_r{top:0;bottom:0;width:48px}
 #dmg_t{top:0;background:linear-gradient(to bottom,rgba(225,20,10,.85),rgba(225,20,10,0))}#dmg_b{bottom:0;background:linear-gradient(to top,rgba(225,20,10,.85),rgba(225,20,10,0))}
 #dmg_l{left:0;background:linear-gradient(to right,rgba(225,20,10,.85),rgba(225,20,10,0))}#dmg_r{right:0;background:linear-gradient(to left,rgba(225,20,10,.85),rgba(225,20,10,0))}
+.hearth{position:relative}.hearth img{display:block;width:100%}.hearth button{position:absolute;width:22%;height:36%;transform:translate(-50%,-50%);background:transparent!important;border:0!important;padding:0;min-height:0;touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -175,6 +177,11 @@ const WORLD=(readJSON(NEWKEY)||readJSON(KEY)||{}).world||{t:'valley',s:0};
 /* ---------- data ---------- */
 const BUILD={
  up:{n:'House upgrade',d:'',c:{},r:3},
+ torch:{n:'Torch post',d:'Small light at night.',c:{wood:3},r:.5,light:1},
+ walltorch:{n:'Wall torch',d:'Snaps to a wall.',c:{wood:2},r:.5,light:1},
+ lantern:{n:'Lantern post',d:'Brighter street light.',c:{wood:4,irbar:1},r:.5,light:1.3},
+ hanglamp:{n:'Hanging lantern',d:'Snaps to a house door.',c:{irbar:1},r:.5,light:1},
+ brazier:{n:'Brazier',d:'Wide warm glow.',c:{stone:6,irbar:1},r:.7,light:1.7},
  house:{n:'House',d:'2 beds. Can be upgraded.',c:{wood:20,stone:6},r:3},
  store:{n:'Storehouse',d:'Workers bring 25% more.',c:{wood:30,stone:12},r:3},
  lumber:{n:'Woodcutter hut',d:'Job: wood each day.',c:{wood:18,stone:4},r:3,job:'Woodcutter'},
@@ -608,7 +615,7 @@ function wearArmor(g,w,hc){const u=g.userData;hc=hc||hcOf(w);const hk=w&&w.helm,
   if(slot==='boots')for(const l of[u.shinL,u.shinR])put(l,p=>p.add(tube(.12,.108,.22),c,0,-.245,0).add(ball(.114),d,0,-.352,.052,0,0,0,1,.66,1.58))}}
 
 /* ---------- state ---------- */
-function fresh(){return{v:2,world:WORLD,map:3,chest:{},sacks:[],sdays:3,realm:null,used:{},awear:{},sites:[],walls:{},snap:true,claim:{},autoBuild:false,selfCraft:true,selfTier:'st',wield:'',bowOff:false,ward:{},hasHood:0,gear:{},wear:{},arrows:0,iarrows:0,roads:{},egg:0,milk:0,wool:0,flax:0,carrot:0,cabbage:0,onion:0,apple:0,pear:0,plum:0,thread:0,lincloth:0,woolcloth:0,riding:false,copper:0,iron:0,cubar:0,irbar:0,meat:0,fish:0,cmeat:0,cfish:0,gstalk:0,fstalk:0,gseed:0,fseed:0,cseed:0,bseed:0,oseed:0,mushroom:0,herb:0,manure:0,fert:0,feed:0,berry:0,grain:0,pack:0,full:200,stash:{t:{},x:{},m:{},p:{}},cook:{r:'roast',n:10},meals:{},buff:{},cavesFound:{},look:null,points:[],guide:null,plants:{madder:0,woad:0,weld:0},pots:{red:0,blue:0,yellow:0,green:0},home:null,seen:{},found:{},towns:[0,1,2,3,4].map(()=>({trust:0,got:[]})),wood:0,stone:0,food:0,hide:0,coin:0,seeds:0,x:0,z:6,hp:100,hunger:100,stam:100,t:.3,day:0,
+function fresh(){return{atv:null,driving:false,v:2,world:WORLD,map:3,chest:{},sacks:[],sdays:3,realm:null,used:{},awear:{},sites:[],walls:{},snap:true,claim:{},autoBuild:false,selfCraft:true,selfTier:'st',wield:'',bowOff:false,ward:{},hasHood:0,gear:{},wear:{},arrows:0,iarrows:0,roads:{},egg:0,milk:0,wool:0,flax:0,carrot:0,cabbage:0,onion:0,apple:0,pear:0,plum:0,thread:0,lincloth:0,woolcloth:0,riding:false,copper:0,iron:0,cubar:0,irbar:0,meat:0,fish:0,cmeat:0,cfish:0,gstalk:0,fstalk:0,gseed:0,fseed:0,cseed:0,bseed:0,oseed:0,mushroom:0,herb:0,manure:0,fert:0,feed:0,berry:0,grain:0,pack:0,full:200,stash:{t:{},x:{},m:{},p:{}},cook:{r:'roast',n:10},meals:{},buff:{},cavesFound:{},look:null,points:[],guide:null,plants:{madder:0,woad:0,weld:0},pots:{red:0,blue:0,yellow:0,green:0},home:null,seen:{},found:{},towns:[0,1,2,3,4].map(()=>({trust:0,got:[]})),wood:0,stone:0,food:0,hide:0,coin:0,seeds:0,x:0,z:6,hp:100,hunger:100,stam:100,t:.3,day:0,
  tools:{},builds:[],folk:[],gone:{},q:0,stats:{wood:0},name:pick(NAMES_M),sex:'m',age:18,gen:1,spouse:null,kids:[],rep:0,nextId:1}}
 let S=fresh(),running=false,placing=null;
 
@@ -1253,6 +1260,13 @@ function fillField(g,crop){const c=g.userData.crops;if(g.userData.crop===crop)re
     q.add(ico(.09),C.col,x,.17,z,{sy:1.2,var:.2})}}
  const m=new THREE.Mesh(q.done(),new THREE.MeshLambertMaterial({vertexColors:true}));c.add(m)}
 function makeBuilding(k,lv){const g=new THREE.Group();
+ if(BUILD[k].light){const flameAt=(x,y,z,r,h,kind)=>{const m=new THREE.Mesh(kind?box(r*1.5,h,r*1.5):new THREE.ConeGeometry(r,h,7),new THREE.MeshBasicMaterial({color:0xffb040}));m.position.set(x,y,z);g.add(m);g.userData.flame=m;g.userData.lamp=[x,y,z]};
+  if(k==='torch'){mesh(cyl(.09,.12,2,6),0x5a3c20,0,1,0,g);mesh(cyl(.17,.1,.3,7),0x2a2018,0,2.05,0,g);flameAt(0,2.45,0,.17,.55)}
+  if(k==='walltorch'){mesh(box(.1,.1,.4),0x2a2a2e,0,1.45,1,g);mesh(cyl(.07,.07,.7,6),0x5a3c20,0,1.6,1.18,g);flameAt(0,2.15,1.18,.14,.45)}
+  if(k==='lantern'){mesh(cyl(.1,.14,2.7,6),0x3a3a40,0,1.35,0,g);mesh(box(.8,.09,.09),0x3a3a40,.35,2.65,0,g);mesh(box(.4,.08,.4),0x2a2a2e,.7,2.5,0,g);mesh(box(.4,.08,.4),0x2a2a2e,.7,2,0,g);flameAt(.7,2.25,0,.2,.42,1)}
+  if(k==='hanglamp'){mesh(box(.08,.08,.6),0x2a2a2e,.75,2.45,-.25,g);mesh(box(.04,.3,.04),0x2a2a2e,.75,2.28,0,g);mesh(box(.32,.07,.32),0x2a2a2e,.75,2.13,0,g);mesh(box(.32,.07,.32),0x2a2a2e,.75,1.73,0,g);flameAt(.75,1.93,0,.16,.34,1)}
+  if(k==='brazier'){for(let i=0;i<3;i++){const a=i*2.094;mesh(box(.09,.9,.09),0x2a2a2e,Math.cos(a)*.28,.45,Math.sin(a)*.28,g)}mesh(cyl(.55,.3,.35,10),0x45484e,0,1,0,g);mesh(cyl(.45,.45,.1,10),0x1a1210,0,1.18,0,g);flameAt(0,1.55,0,.34,.7)}
+  return g}
  if(k==='mine'){const part=(w,h,d,c,x,y,z,ry)=>{const m=new THREE.Mesh(box(w,h,d),mat(c));m.position.set(x,y,z);m.rotation.y=ry||0;g.add(m)};
   for(const x of[-1.1,1.1])part(.3,2.4,.3,0x6b4a2b,x,1.2,0);part(2.9,.32,.45,0x5a3a1c,0,2.5,0);part(1.9,2.2,.1,0x14100c,0,1.1,-.25);
   for(const x of[-.45,.45])part(.09,.06,2.4,0x6c7076,x,.06,1);for(let i=0;i<5;i++)part(1.3,.06,.18,0x6b4a2b,0,.03,.1+i*.45);
@@ -1677,6 +1691,8 @@ function hud_(){
 let target=null,cool=0;
 function findTarget(){
  const x=S.x,z=S.z;
+ if(S.driving)return{t:'atvoff',label:'Exit ATV'};
+ if(S.atv&&dist(x,z,S.atv.x,S.atv.z)<5)return{t:'atvon',label:'Drive ATV'};
  if(paving)return{t:'stoproad',label:'Stop road'};
  if(walling)return{t:'stopwall',label:'Stop wall'};
  if(placing)return{t:'place',label:'Place here'};
@@ -1713,7 +1729,7 @@ function findTarget(){
  return{t:'idle',label:'Act'};
 }
 function attackTarget(){let best=null,bd=1e9;for(const a of animals){if(a.dead)continue;const d=dist(S.x,S.z,a.x,a.z);if(d<(a.k==='wolf'?3:4)&&d<bd){bd=d;best=a}}return best}
-function attack(){return carried(()=>attack_())}
+function attack(){if(S.driving)return;return carried(()=>attack_())}
 function attack_(){
  if(!running||cool>0||sheetOpen||placing||paving||walling)return;
  const a=attackTarget(),wk=weaponK();cool=.45;swingT=.4;
@@ -1736,6 +1752,8 @@ function act_(){
  if(g.t==='sack'||g.t==='sackfull')return takeSacks();
  if(g.t==='horse')return open('horse');
  if(g.t==='mate'){cardBack=null;cardKey=['f',g.id];return open('card')}
+ if(g.t==='atvon')return driveAtv();
+ if(g.t==='atvoff')return leaveAtv();
  if(g.t==='place')return place();
  if(g.t==='work'){if(needsBuilder(g.st))return toast('Needs builders.');if(!S.tools.hammer)return toast('Craft a hammer first.');if(!tire(3))return;hold(hero,'hammer',1);heroT=1.6;gain(meSt(),'build',.4);addWork(g.st,1);wearTool('hammer');beep(260,.1);return}
  if(g.t==='stopwall'){if(walling>0&&wallCost().n)return open('wallok');walling=0;toast('Wall mode off.');save();return}
@@ -1819,8 +1837,13 @@ function roadSnap(p,r){const all=Object.assign({},WROADS,S.roads);let best=null,
   alongX=has(i+1,j)+has(i-1,j)+has(i+2,j)+has(i-2,j)>=has(i,j+1)+has(i,j-1)+has(i,j+2)+has(i,j-2),off=r+1.6,side=(alongX?p.z-z:p.x-x)<0?-1:1;
  for(const d of[side,-side]){const q=alongX?{x,z:z+d*off}:{x:x+d*off,z};q.r=Math.atan2(x-q.x,z-q.z);if(valid(q))return q}return null}
 function spot(){const rr=BUILD[placing].r,d=rr+2,p={x:S.x+Math.sin(hero.rotation.y)*d,z:S.z+Math.cos(hero.rotation.y)*d,r:hero.rotation.y+Math.PI};
- if(!S.snap||placing==='tower')return p;let best=null,bd=3.5;
- for(const b of others().concat(S.sites.filter(t=>t.k!=='wall'))){const gap=rr+BUILD[b.k].r+.05;if(dist(p.x,p.z,b.x,b.z)>gap+3.5)continue;const a=b.r||0;
+
+ /* wall torches sit on a wall piece facing you; door lanterns hang by the nearest house door */
+ if(placing==='walltorch'){let best=null,bd=5;for(const k in S.walls){if(S.walls[k]===3)continue;const[x,z]=tileXZ(k),d_=dist(x,z,p.x,p.z);if(d_<bd){bd=d_;best={x,z}}}
+  if(!best)return p;const a=Math.round(Math.atan2(S.x-best.x,S.z-best.z)/(Math.PI/2))*(Math.PI/2);return{x:best.x,z:best.z,r:a,snapped:true}}
+ if(placing==='hanglamp'){let best=null,bd=8;for(const b of others()){if(b.k!=='house'&&b.k!=='hall')continue;const a=b.r||0,o=b.k==='hall'?2.65:2.35,q={x:b.x+Math.sin(a)*o,z:b.z+Math.cos(a)*o,r:a,snapped:true},d_=dist(q.x,q.z,p.x,p.z);if(d_<bd){bd=d_;best=q}}return best||p}
+ if(!S.snap||placing==='tower'||BUILD[placing].light)return p;let best=null,bd=3.5;
+ for(const b of others().concat(S.sites.filter(t=>t.k!=='wall')).filter(b=>!BUILD[b.k].light)){const gap=rr+BUILD[b.k].r+.05;if(dist(p.x,p.z,b.x,b.z)>gap+3.5)continue;const a=b.r||0;
   for(const[ux,uz]of[[Math.cos(a),-Math.sin(a)],[-Math.cos(a),Math.sin(a)],[Math.sin(a),Math.cos(a)],[-Math.sin(a),-Math.cos(a)]]){const q={x:b.x+ux*gap,z:b.z+uz*gap,r:a},dd=dist(q.x,q.z,p.x,p.z);if(dd<bd&&valid(q)){bd=dd;best=q}}}
  return best||roadSnap(p,rr)||p}
 function startMove(b){cancelPlace();cancelWalls();walling=0;paving=0;moving=b;placing=b.k;ghost=makeBuilding(b.k);ghost.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.55}});scene.add(ghost);if(b.mesh)b.mesh.visible=false;close();toast('Walk to new spot. Tap Place.')}
@@ -1849,6 +1872,10 @@ function minePanel(i){const c=CAVES[i],b=mineAt(i);if(S.claim[i]!==undefined)ret
  const n=S.folk.filter(f=>f.job==='mine').length;return row('Ore to dig',`Per miner daily: 3 copper or 2 iron.`,btn('more:copper','Copper',(b.ore||'copper')==='copper')+btn('more:iron','Iron',b.ore==='iron'))+row('Miners',n?`${n} assigned in village.`:'None. Assign in People.')}
 function wallSpot(p){let best=null,bd=5;for(const k in S.walls){if(S.walls[k]===3)continue;const[x,z]=tileXZ(k),d=dist(x,z,p.x,p.z);if(d<bd){bd=d;best={x,z}}}return best}
 function valid(p){const r=BUILD[placing].r,riv=Math.abs(p.x-riverAt(p.x,p.z));
+ if(BUILD[placing].light){const on=others().concat(S.sites.filter(t=>t.k!=='wall'));
+  if(!atHome(p.x,p.z,BUILD_R)||riv<3||on.some(b=>BUILD[b.k].light&&dist(p.x,p.z,b.x,b.z)<.9))return false;
+  if(placing==='walltorch')return!!p.snapped;if(placing==='hanglamp')return!!p.snapped;
+  return!on.some(b=>!BUILD[b.k].light&&dist(p.x,p.z,b.x,b.z)<BUILD[b.k].r*.7)}
  if(placing==='tower'){const w=wallSpot(p);return!!w&&!others().concat(S.sites).some(b=>b.k==='tower'&&dist(w.x,w.z,b.x,b.z)<4)}
  if(placing==='bhut'&&!moving&&(count('bhut')||S.sites.some(t=>t.k==='bhut')))return false;
  if(Math.abs(p.x)>HALF-4||Math.abs(p.z)>HALF-4||riv<r+3)return false;
@@ -1856,7 +1883,7 @@ function valid(p){const r=BUILD[placing].r,riv=Math.abs(p.x-riverAt(p.x,p.z));
  if(!atHome(p.x,p.z,BUILD_R)||atHome(p.x,p.z,r+1.5)||nearTown(p.x,p.z,25)||nearCave(p.x,p.z,14+r)||onBridge(p.z)&&riv<9||dist(p.x,p.z,TP.x,TP.z)<r+4)return false;
  return !Object.keys(WROADS).some(k=>{const[x,z]=tileXZ(k);return dist(x,z,p.x,p.z)<r+.6})&&!others().concat(S.sites.filter(t=>t.k!=='wall')).some(b=>dist(p.x,p.z,b.x,b.z)<r+BUILD[b.k].r)&&!Object.keys(S.walls).concat(siteCells()).some(k=>{const[x,z]=tileXZ(k);return dist(x,z,p.x,p.z)<r+.5})}
 function place(){let p=spot();const k=placing,B=BUILD[k];
- if(!valid(p))return toast(k==='tower'?'Stand beside a wall.':k==='bhut'&&(count('bhut')||S.sites.some(t=>t.k==='bhut'))?'One hut per town.':!atHome(p.x,p.z,BUILD_R)?'Build near your camp.':k==='dock'?'Place beside the river.':'Cannot build there.');
+ if(!valid(p))return toast(k==='tower'?'Stand beside a wall.':k==='bhut'&&(count('bhut')||S.sites.some(t=>t.k==='bhut'))?'One hut per town.':!atHome(p.x,p.z,BUILD_R)?'Build near your camp.':k==='dock'?'Place beside the river.':k==='walltorch'?'Stand beside a wall.':k==='hanglamp'?'Stand by a house door.':'Cannot build there.');
  if(moving){const b=moving,q=k==='tower'?wallSpot(p):p;bGroup.remove(b.mesh);b.x=q.x;b.z=q.z;b.r=p.r;S.sites.forEach(t=>{if(t.k==='up'&&t.hid===b.hid){t.x=b.x;t.z=b.z;t.r=b.r}});drawSites();moving=null;addBuildingMesh(b);clearAround(b.x,b.z,B.r+1);cancelPlace();toast(B.n+' moved.');beep(300,.4);save();hud();return}
  if(!can(bcost(k)))return toast('Not enough materials.');pay(bcost(k));if(k==='tower')p=Object.assign(wallSpot(p),{r:p.r});
  nodes.forEach(n=>{if(!KIND[n.k].cave&&dist(n.x,n.z,p.x,p.z)<B.r+1){S.gone[n.id]=1e9;drawNode(n)}});
@@ -2624,7 +2651,7 @@ function open_(m){
  drawEnd(false);
  sheetOpen=m;let h='',title='';
  if(m==='build'){title='Build';if(!S.home)h+=row('No land yet.','Open Map. Settle first.');if(placing)h+=row('Placing '+BUILD[placing].n,'Changed your mind?',btn('cancel','Cancel'));
-  const groups=[['Village',['house','hall','store','bhut','lumber','quarry','lodge','dock','gather']],['Farm and orchard',['farm','barn','apple','pear','plum','garden']],['Animals',['coop','pigpen','fold','stable']],['Workshops',['smelter','smithy','kitchen','dyer','wheel','loom','tailorshop']]];
+  const groups=[['Lights',['torch','walltorch','lantern','hanglamp','brazier']],['Village',['house','hall','store','bhut','lumber','quarry','lodge','dock','gather']],['Farm and orchard',['farm','barn','apple','pear','plum','garden']],['Animals',['coop','pigpen','fold','stable']],['Workshops',['smelter','smithy','kitchen','dyer','wheel','loom','tailorshop']]];
   if(S.sites.length){h+='<div class="head">Sites (first gets built)</div>';S.sites.forEach((t,i)=>h+=row(siteName(t),needsBuilder(t)?'Builders only.':'You or builders.',(i?btn('sfirst:'+i,'First'):'')+btn('sdel:'+i,'Cancel')))}
   h+='<div class="head">Walls</div>';for(const t in WALL){const W=WALL[t];h+=row(W.n,`${W.d} ${costText(W.c)} a piece.`,btn('wall:'+t,'Plan',!S.home))}h+=row('Remove wall','Walk over pieces.',btn('wall:-1','Remove'))+row('Watchtower',`Snaps to wall. Needs ${costText(bcost('tower'))}.`,btn('b:tower','Build',!can(bcost('tower'))||!Object.keys(S.walls).length),pic('b:tower'));
   h+='<div class="head">Roads</div>';for(const t in ROADS){const Rd=ROADS[t];h+=row(Rd.n,`${Rd.stone?Rd.stone+' stone a piece.':'Free.'} Plan, then confirm.`,btn('road:'+t,'Lay'))}h+=row('Remove road','Walk over pieces.',btn('road:-1','Remove'));
@@ -2718,7 +2745,7 @@ function open_(m){
  if(m==='vendor'&&!hostile(townI)&&vend==='dealer'){title=TOWNS[townI].n+' Animals';meet(`v${townI}-dealer`);h=row(`<button class="nm" data-a="card:o:v${townI}-dealer">${outsider(`v${townI}-dealer`).name}</button>`,'Animal dealer. Tap name.')+row('Your coin',String(S.coin));for(const k of DEALER[townI]){const A=STOCKS[k],pens=S.builds.filter(b=>b.k===A.pen),room=pens.some(b=>(b.n||0)<PENS[A.pen].cap);
    h+=row(A.n,`${A.price} coin. ${room?'Goes to your '+BUILD[A.pen].n.toLowerCase()+'.':pens.length?'Pen is full.':'Build '+BUILD[A.pen].n.toLowerCase()+' first.'}`,btn('animal:'+k,'Buy',!room||S.coin<A.price),pic('a:'+k))}
    h+=row(`Animal feed (${Math.floor(S.feed)})`,`${SELL.feed*2} coin each.`,btn('feedbuy:5','Buy 5',S.coin<SELL.feed*10)+btn('feedbuy:20','Buy 20',S.coin<SELL.feed*40))}
- if(m==='inside'){const r=insideInfo();title=r.title;h=`<img class="inside" alt="Inside view" src="${r.img}">`+r.rows}
+ if(m==='inside'){const r=insideInfo();title=r.title;h=`<img class="inside" alt="Inside view" src="${r.img}">`+r.rows;if(r.hot)h=h.replace(/(<img class="inside"[^>]*>)/,`<div class="hearth">$1<button data-a="fire" aria-label="Fireplace" style="left:${r.hot[0]}%;top:${r.hot[1]}%"></button></div>`)}
  if(m==='dye'){title='Dye house';h=row('Plants',Object.keys(DYE).map(k=>DYE[k]+' '+S.plants[k]).join(', '));
   for(const k in POT)h+=row(`${CLOTH[k][0]} dye (${S.pots[k]})`,'Needs '+costText(POT[k])+'.',btn('pot:'+k,'Make',!canPot(k)));
   const have=Object.keys(S.pots).filter(k=>S.pots[k]>0),opts=(who,cur)=>have.map(k=>btn(`use:${who}:${k}`,CLOTH[k][0],cur===k)).join('');
@@ -2754,6 +2781,7 @@ $('sheet').addEventListener('click',e=>carried(()=>sheetClick(e)));
 $('sheet').addEventListener('input',e=>{if(e.target.id==='xn'&&xfer){xfer.n=Math.max(1,+e.target.value.replace(/\D/g,'')||1);return}
  if(e.target.id!=='kn'||!cookSel)return;carried(()=>{cookN=clamp(+e.target.value.replace(/\D/g,'')||1,1,Math.max(1,cookMax(cookSel)));$('kneed').textContent='Needs '+costText(cookCost(cookSel,cookN))})});
 function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest('#pick .row')?.querySelector('[data-a]:not(:disabled)')||e.target,a=hit.dataset.a;if(!a)return;const[c,x,y]=a.split(':');const m=sheetOpen,sc=$('sheet').scrollTop;
+ if(c==='fire')return fireTap();
  if(c==='x')return close();
  if(c==='wcat'){const[k,cat]=x.split('.');wsCat[k]=cat}
  if(c==='meart'&&can({wood:2,stone:1})){pay({wood:2,stone:1});S.arrows+=5;toast('+5 arrows');beep(600,.2)}
@@ -3114,7 +3142,8 @@ function insideInfo(){const x=insideAt;let kind,title,people=[],extra='';
  const home=x.town||x.b.k==='house'||x.b.k==='hall';
  let rows=!x.town&&home?houseRows(x.b):`<div class="head">${home?'Lives here':'Works here'}</div>`+(people.length?people.map(r=>row(r.name+(r.tag?' ('+r.tag+')':''),who(r.sex,r.age))).join(''):row('Nobody.',home?'Empty beds.':'Assign in People.'));
  const img=shot(room(kind,people),640,400,V(.22,.5,1),.66,V(0,.9,-.6));
- return{title,img,rows:rows+extra}}
+ let hot=null;if(!x.town&&x.b.k==='hall'){const q=V(2.7,.75,-2.1).project(pcam);hot=[(q.x+1)*50,(1-q.y)*50]}
+ return{title,img,hot,rows:rows+extra}}
 function openInside(x){insideAt=x;xfer=null;assigning=false;open('inside')}
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 function tapWorld(px,py){if(!running||placing||sheetOpen)return;ndc.set(px/innerWidth*2-1,1-py/innerHeight*2);ray.setFromCamera(ndc,cam);
@@ -3208,7 +3237,7 @@ addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&e.target.tagName!=
 let blocking=false,blockHeld=false;
 const shieldUp=()=>!!S.wear.shield&&inHand()!=='bow'&&!draw_;
 function heroArmor(){hero.userData.hand=!S.shieldBack&&shieldUp();wearArmor(hero,S.wear)}
-function hitLeader(a,m){let dmg=m.dmg*(1-blockOf(S.wear,inHand()==='bow'));
+function hitLeader(a,m){if(S.driving)return;let dmg=m.dmg*(1-blockOf(S.wear,inHand()==='bow'));
  /* a raised shield only covers the front */
  const off=Math.atan2(a.x-S.x,a.z-S.z)-hero.rotation.y,front=Math.cos(off)>0;
  if(blocking&&front&&S.stam>=6){const sk=meSt().st.block||5;dmg*=1-Math.min(.95,.65+ASTAT[S.wear.shield][0]+sk/500);S.stam-=6;gain(meSt(),'block',1);toast('Blocked!');beep(220,.1)}else toast(m.say);
@@ -3231,7 +3260,7 @@ const saddleLoad=()=>['g','x','m','p'].reduce((t,y)=>t+Object.entries(saddle()[y
 function emptySaddle(){const d=saddle();for(const k in d.g)S.chest[k]=(S.chest[k]||0)+d.g[k],S[k]=(S[k]||0)+d.g[k];for(const y of['x','m','p'])for(const k in d[y])S.stash[y][k]=(S.stash[y][k]||0)+d[y][k];S.saddle=null}
 function horseStep(dt,len){const h=horseState(),own=horses()>0;
  if(!own){S.riding=false;h.with=false;if(S.saddle&&saddleLoad()>0)emptySaddle()}
- const wb=$('whistle'),show=own&&!S.riding&&!sheetOpen&&!(h.with&&dist(S.x,S.z,h.x,h.z)<6);wb.style.display=show?'block':'none';
+ const wb=$('whistle'),show=own&&!S.driving&&!S.riding&&!sheetOpen&&!(h.with&&dist(S.x,S.z,h.x,h.z)<6);wb.style.display=show?'block':'none';
  mount.visible=own&&(S.riding||h.with);
  if(S.riding){h.x=S.x;h.z=S.z;h.with=true;return}
  if(!h.with)return;
@@ -3286,7 +3315,7 @@ const walkFlat=(x,z)=>((S.roads[rkey(x,z)]||plan[rkey(x,z)])&&Math.abs(x-riverAt
 function solid(x,z){
  if(Math.abs(x)>HALF||Math.abs(z)>HALF||inRiver(x,z))return true;
  {const w=S.walls[rkey(x,z)];if(w===1||w===2)return true}
- for(const b of S.builds)if(b.k!=='farm'&&b.k!=='garden'&&!isPen(b.k)&&dist(x,z,b.x,b.z)<(isTree(b.k)?.5:1.9))return true;
+ for(const b of S.builds)if(b.k!=='farm'&&b.k!=='garden'&&!isPen(b.k)&&!BUILD[b.k].light&&dist(x,z,b.x,b.z)<(isTree(b.k)?.5:1.9))return true;
  for(const b of solids)if(dist(x,z,b.x,b.z)<(b.r||1.7))return true;
  for(const n of nodes)if((n.k==='tree'||n.k==='rock')&&S.gone[n.id]===undefined&&dist(x,z,n.x,n.z)<.6)return true;
  return false}
@@ -3301,8 +3330,8 @@ function step(dt){
  if(keys.KeyQ)yaw+=dt*2;if(keys.KeyE)yaw-=dt*2;
  const len=Math.hypot(mx,mz);
  if(len>.1){if(len>1){mx/=len;mz/=len}
-  const dx=mx*Math.cos(yaw)+mz*Math.sin(yaw),dz=-mx*Math.sin(yaw)+mz*Math.cos(yaw),road=roadAt(rkey(S.x,S.z)),sp=(S.riding?11.5:(S.hunger>0?7:4)*(1-armorSum(S.wear,1)))*(blocking?.5:1)*(S.buff.tart>0||S.buff.salad>0?1.3:1)*(draw_?.4:1)*(road?ROADS[road].speed:1)*dt;
-  const stuck=solid(S.x,S.z);
+  const dx=mx*Math.cos(yaw)+mz*Math.sin(yaw),dz=-mx*Math.sin(yaw)+mz*Math.cos(yaw),road=roadAt(rkey(S.x,S.z)),sp=(S.driving?19:S.riding?11.5:(S.hunger>0?7:4)*(1-armorSum(S.wear,1)))*(blocking?.5:1)*(S.buff.tart>0||S.buff.salad>0?1.3:1)*(draw_?.4:1)*(road?ROADS[road].speed:1)*dt;
+  const stuck=S.driving||solid(S.x,S.z);
   if(paving>0){const ax=S.x+dx*1.1,az=S.z+dz*1.1;if(Math.abs(ax-riverAt(ax,az))<4.8&&!onBridge(az))paveAt(ax,az)}
   if(stuck||!solid(S.x+dx*sp,S.z))S.x=clamp(S.x+dx*sp,-HALF,HALF);
   if(stuck||!solid(S.x,S.z+dz*sp))S.z=clamp(S.z+dz*sp,-HALF,HALF);
@@ -3311,7 +3340,7 @@ function step(dt){
  if(swingT>0)hero.userData.armR.rotation.x=-2.2*Math.sin(swingT/.4*Math.PI);
  hero.position.set(S.x,walkY(S.x,S.z),S.z);reveal();pointsStep();
  if(len>.1)paveAt(S.x,S.z);
- horseStep(dt,len);gait(dt);blockStep(dt);
+ horseStep(dt,len);gait(dt);blockStep(dt);atvStep(dt,len>.1);
  $('dis').style.display=S.riding?'block':'none';
  if(S.riding){mount.position.set(S.x,walkY(S.x,S.z)+(len>.1?Math.abs(Math.sin(walk))*.1:0),S.z);mount.rotation.y=hero.rotation.y;hero.position.y=mount.position.y+.72;const u=hero.userData;u.legL.rotation.set(-1.15,0,-.52);u.legR.rotation.set(-1.15,0,.52);u.shinL.rotation.x=u.shinR.rotation.x=1.2;u.armL.rotation.x=u.armR.rotation.x=swingT>0?u.armR.rotation.x:-.7}
  else{hero.userData.legL.rotation.z=hero.userData.legR.rotation.z=0}
@@ -3366,13 +3395,57 @@ function draw(){
  {const bare=!!topoU.value;if(bare)grass.visible=flowers.visible=false;reeds.visible=!bare}
  hemi.intensity=.35+.4*day;sun.intensity=.1+.7*day;sun.position.set(S.x+Math.cos(S.t*6.28)*30,40,S.z+20);sun.target.position.set(S.x,0,S.z);
  fireLight.intensity=1.6-day*1.4;flame.scale.y=1+Math.sin(performance.now()/90)*.2;
- const py=walkY(S.x,S.z),d=(cam.aspect<1?11.5:9.5)*camZ;
+ const py=walkY(S.x,S.z),d=(cam.aspect<1?11.5:9.5)*camZ*(S&&S.driving?1.6:1);
  cam.position.set(S.x+Math.sin(yaw)*d,py+d*.68,S.z+Math.cos(yaw)*d);cam.lookAt(S.x,py+1,S.z);
  if(!running){$('season').style.display='none';shootB.style.display='none';mount.visible=false;$('dis').style.display='none';$('whistle').style.display='none';$('blockb').style.display='none';$('atk').style.display='none'}if(draft){const L_=(a,b)=>a+(b-a)*makeZ,d=L_(5.1,3.2);cam.position.set(0,py0()+L_(1.7,2),6+d);cam.lookAt(0,py0()+L_(-.33,.62),6)}
  for(const r of caveRoofs)r.g.visible=!running||dist(S.x,S.z,r.c.x,r.c.z)>13;
  if(S){cullNodes();for(const t of TOWNS)t.g.visible=dist(S.x,S.z,t.x,t.z)<175}
+ if(S){lightStep(day);if(!running&&atvG)atvG.visible=false}
  ren.render(scene,cam)}
 const py0=()=>height(0,6);
+/* ---------- lights: every fixture glows after dusk, the nearest few cast real light ---------- */
+const lampPool=Array.from({length:6},()=>{const l=new THREE.PointLight(0xffa040,0,11);scene.add(l);return l});
+const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(255,190,90,1)');g.addColorStop(1,'rgba(255,160,60,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+function lightStep(day){const n=clamp(1-day*1.6,0,1),lit=[],t=performance.now();
+ for(const b of S.builds){const B=BUILD[b.k];if(!B.light||!b.mesh)continue;const u=b.mesh.userData;if(!u.flame)continue;
+  if(!u.glow){u.glow=new THREE.Mesh(new THREE.PlaneGeometry(7*B.light,7*B.light),new THREE.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));u.glow.rotation.x=-Math.PI/2;u.glow.position.set(u.lamp[0],.14,u.lamp[2]);b.mesh.add(u.glow)}
+  u.glow.material.opacity=n*.45;u.glow.visible=n>.02;u.flame.material.color.setHex(n>.02?0xffb040:0x6a5a48);u.flame.scale.y=n>.02?1+Math.sin(t/90+b.x)*.12:1;
+  if(n>.02&&dist(S.x,S.z,b.x,b.z)<60)lit.push(b)}
+ lit.sort((a,b)=>dist(S.x,S.z,a.x,a.z)-dist(S.x,S.z,b.x,b.z));
+ lampPool.forEach((l,i)=>{const b=lit[i];if(!b){l.intensity=0;return}const[x,y,z]=b.mesh.userData.lamp;l.position.copy(b.mesh.localToWorld(new THREE.Vector3(x,y+.2,z)));l.intensity=n*1.1*BUILD[b.k].light;l.distance=11*BUILD[b.k].light})}
+
+/* ---------- the hidden ATV ---------- */
+let atvG=null,atvWheels=[],atvLift=0,fireTaps=0,fireAt=0;
+function makeAtv(){const g=new THREE.Group(),M=(geo,c,x,y,z,o)=>{const m=new THREE.Mesh(geo,o||new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);g.add(m);return m},B=(w,h,d,c,x,y,z)=>M(new THREE.BoxGeometry(w,h,d),c,x,y,z),black=0x121214,steel=0x6a6e76;
+ B(2.9,1,5.2,black,0,1.65,0);B(2.5,.5,1.7,black,0,2.35,1.55);B(2.7,.8,1.5,black,0,2.45,-1.75);B(1.3,.35,1.2,0x2a1a10,0,2.3,-.5);B(1.3,1,.3,0x2a1a10,0,2.85,-1.1);
+ for(const x of[-1.45,1.45]){B(.14,1.9,.14,steel,x*.9,3.1,-1.3);B(.14,1.7,.14,steel,x*.9,3,.75);B(.14,.14,2.2,steel,x*.9,3.95,-.28);B(1.1,.16,5.7,black,x*1.3,3.06,0);B(.12,.86,5.7,black,x*1.68,2.7,0)}
+ B(2.75,.14,.14,steel,0,3.95,-1.3);B(2.75,.14,.14,steel,0,3.95,.75);B(1.8,.09,.09,steel,0,2.95,.9);B(.1,.5,.1,steel,0,2.7,.95);
+ B(3.1,.45,.3,steel,0,1.35,2.75);B(3.1,.45,.3,steel,0,1.35,-2.75);
+ for(const x of[-.8,.8]){M(new THREE.SphereGeometry(.24,10,8),0,x,2.3,2.45,new THREE.MeshBasicMaterial({color:0xfff0b0}));B(.35,.2,.08,0xc01808,x,2.1,-2.62)}
+ /* flame livery: red, orange and yellow licks trailing back from the nose */
+ const lick=(len,h)=>{const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(0,h);sh.quadraticCurveTo(len*.35,h*1.05,len*.55,h*.75);sh.quadraticCurveTo(len*.4,h*.7,len,h*.72);sh.quadraticCurveTo(len*.55,h*.45,len*.45,h*.5);sh.quadraticCurveTo(len*.6,h*.28,len*.82,h*.2);sh.quadraticCurveTo(len*.4,h*.15,0,0);return new THREE.ShapeGeometry(sh,10)};
+ [[0xd01808,4.4,.92,0],[0xff6a00,3.5,.68,.012],[0xffd020,2.4,.42,.024]].forEach(([c,len,h,off])=>{const mt=new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide});
+  for(const sx of[-1,1]){const f=M(lick(len*1.22,h*.86),c,sx*(2.502+off),2.7-h*.43,2.82,mt);f.rotation.y=Math.PI/2}
+  for(const hx of[-.55,.55]){const f=M(lick(len*.36,h*.6),c,hx-h*.3,2.61+off,2.38,mt);f.rotation.set(-Math.PI/2,0,Math.PI/2)}});
+ atvWheels=[];for(const x of[-1.95,1.95])for(const z of[-1.9,1.9]){const w=new THREE.Group();w.position.set(x,1.15,z);g.add(w);atvWheels.push(w);
+  const add=(geo,c,px,py,pz)=>{const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:c}));m.position.set(px,py,pz);m.rotation.z=Math.PI/2;w.add(m);return m};
+  add(new THREE.CylinderGeometry(1.15,1.15,.85,20),0x1c1c1e,0,0,0);add(new THREE.CylinderGeometry(.55,.55,.9,12),0x9aa0aa,0,0,0);add(new THREE.CylinderGeometry(.18,.18,.96,8),0xc01808,0,0,0);
+  for(let i=0;i<10;i++){const a=i*Math.PI/5,t=new THREE.Mesh(new THREE.BoxGeometry(.9,.18,.34),new THREE.MeshLambertMaterial({color:0x2a2a2c}));t.position.set(0,Math.sin(a)*1.15,Math.cos(a)*1.15);t.rotation.x=-a+Math.PI/2;w.add(t)}}
+ return g}
+const overBuild=(x,z)=>S.builds.some(b=>b.k!=='farm'&&b.k!=='garden'&&!BUILD[b.k].light&&!isPen(b.k)&&!isTree(b.k)&&dist(x,z,b.x,b.z)<BUILD[b.k].r+.8);
+function summonAtv(){const b=S.builds.find(o=>o.k==='hall');if(!b||S.driving)return;const a=b.r||0;S.atv={x:clamp(b.x-Math.sin(a)*8,-HALF+4,HALF-4),z:clamp(b.z-Math.cos(a)*8,-HALF+4,HALF-4),r:a};close();toast('Something rumbles behind the house.');beep(90,.6);save()}
+function driveAtv(){S.riding=false;S.driving=true;S.x=S.atv.x;S.z=S.atv.z;hero.rotation.y=S.atv.r;toast('Engine on.');beep(110,.5);save()}
+function leaveAtv(){const a=S.atv;a.x=S.x;a.z=S.z;a.r=hero.rotation.y;S.driving=false;atvLift=0;S.x=clamp(S.x+Math.cos(a.r)*3.6,-HALF,HALF);S.z=clamp(S.z-Math.sin(a.r)*3.6,-HALF,HALF);toast('Parked.');save()}
+function atvStep(dt,moving){document.body.classList.toggle('driving',!!S.driving);
+ if(!S.atv){if(atvG)atvG.visible=false;return}if(!atvG){atvG=makeAtv();scene.add(atvG)}atvG.visible=true;
+ if(S.driving){S.atv.x=S.x;S.atv.z=S.z;S.atv.r=hero.rotation.y;
+  if(moving){atvWheels.forEach(w=>w.rotation.x+=dt*14);for(const a of animals)if(!a.dead&&dist(S.x,S.z,a.x,a.z)<3.4){killAnimal(a);beep(140,.2)}}}
+ const a=S.atv;atvLift+=((S.driving&&overBuild(a.x,a.z)?4.2:0)-atvLift)*Math.min(1,dt*5);
+ atvG.position.set(a.x,walkY(a.x,a.z)+(S.driving?atvLift:0),a.z);atvG.rotation.y=a.r;
+ if(S.driving){hero.position.set(a.x-Math.sin(a.r)*.5,atvG.position.y+1.85,a.z-Math.cos(a.r)*.5);const u=hero.userData;u.legL.rotation.set(-1.5,0,-.15);u.legR.rotation.set(-1.5,0,.15);u.shinL.rotation.x=u.shinR.rotation.x=1.4;u.armL.rotation.x=u.armR.rotation.x=-1.1}}
+/* two quick taps on the fireplace inside the leader's house */
+function fireTap(){const n=performance.now();fireTaps=n-fireAt<900?fireTaps+1:1;fireAt=n;beep(320,.08);if(fireTaps>=2){fireTaps=0;summonAtv()}}
+
 /* ---------- damage pulse: the edge facing the attacker, or all four when the harm is internal ---------- */
 const DMG={t:0,b:0,l:0,r:0},dmgEl={};let hpWas=null,hitFrom=0;
 for(const k in DMG){const d=document.createElement('div');d.className='dmg';d.id='dmg_'+k;document.body.appendChild(d);dmgEl[k]=d}
