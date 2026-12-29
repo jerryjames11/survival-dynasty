@@ -218,6 +218,7 @@ const BUILD={
 };
 const CRAFT={
  axe:{n:'Stone axe',d:'Chop faster.',c:{wood:6,stone:8}},
+ sling:{n:'Sling',d:'Hold to swing, let go to fire. Uses stones.',c:{hide:2,thread:1}},
  pick:{n:'Stone pickaxe',d:'Mine faster. Copper ore.',c:{wood:6,stone:6}},
  spear:{n:'Stone spear',d:'Needed for hunting.',c:{wood:8,stone:3}},
  rod:{n:'Fishing rod',d:'Needed for fishing.',c:{wood:6}},
@@ -603,8 +604,12 @@ const armorText=w=>{const sl=Math.round(armorSum(w,1)*100);return`Blocks ${Math.
 const WEAPONS={spear:['Stone spear',2],cu_spear:['Copper spear',3],ir_spear:['Iron spear',4],cu_sword:['Copper sword',4],ir_sword:['Iron sword',6]};
 const CAPES={cape_s:['Short cape','short'],cape_l:['Long cape','long']};
 const capeKey=v=>v==='short'?'cape_s':v==='long'?'cape_l':null;
-const gearName=k=>k==='hammer'?'Hammer':CAPES[k]?CAPES[k][0]:ASTAT[k]?armorName(k):k==='bow'?'Hunting bow':WEAPONS[k][0];
+const gearName=k=>k==='sling'?'Sling':k==='hammer'?'Hammer':CAPES[k]?CAPES[k][0]:ASTAT[k]?armorName(k):k==='bow'?'Hunting bow':WEAPONS[k][0];
 const stock=k=>S.gear[k]||0;
+const MULTI=['hammer','spear','bow','sling'];
+const owned=k=>stock(k)+(S.tools[k]?1:0),spare=k=>stock(k)+(S.tools[k]&&!inUse(k)?1:0);
+/* a weapon or hammer in the bag is always ready to use */
+function gearUp(){if(!S||!S.gear)return;for(const k of[...MELEE,...MULTI])if(!S.tools[k]&&S.gear[k]>0){S.gear[k]--;if(!S.gear[k])delete S.gear[k];S.tools[k]=1;delete S.used[k]}}
 function returnGear(f){const g=f.gear;if(!g)return;Object.values(g).forEach(k=>{if(k)S.stash.x[k]=(S.stash.x[k]||0)+1});f.gear={}}
 const followers=()=>S.folk.filter(f=>f.follow);
 function wearArmor(g,w,hc){const u=g.userData;hc=hc||hcOf(w);const hk=w&&w.helm,cols=hk&&hc&&hc[hk],key=Object.values(w||{}).sort().join()+(cols?JSON.stringify(cols):'')+(u.hand?'h':'');if((u.ak||'')===key)return;u.shieldG=null;u.ak=key;
@@ -884,6 +889,7 @@ function ragged(rt,rb,h,n,drop){const g=new THREE.CylinderGeometry(rt,rb,h,n,1,t
 function arrowModel(iron){const g=new THREE.Group(),p=Part();p.add(cyl(.022,.022,.9),0x8a6a40,0,0,0,Math.PI/2).add(new THREE.ConeGeometry(.055,.16,4),iron?0xd0d8e4:0x8a8a84,0,0,.52,Math.PI/2).add(box(.14,.008,.18),0xe8e0d0,0,0,-.38).add(box(.008,.14,.18),0xc04030,0,0,-.38);p.mesh(g);return g}
 function held(kind,m){const g=new THREE.Group(),p=Part(),wood=0x6b4a2b,iron=m===2?0xd8864a:m===3?0xd0d8e4:0x9a9a94;
  if(kind==='bow'){p.add(new THREE.TorusGeometry(.62,.035,5,14,Math.PI*.8),wood,0,.2,-.42,0,-Math.PI/2,-Math.PI*.4).add(box(.008,1.18,.008),0xe8e0c8,0,.2,-.23).add(cyl(.055,.055,.18),0x3a2414,0,.2,.2)}
+ else if(kind==='sling'){p.add(cyl(.012,.012,.6),0xc8b088,-.05,-.3,0,0,0,-.09).add(cyl(.012,.012,.6),0xc8b088,.05,-.3,0,0,0,.09).add(box(.2,.09,.11),0x6a4428,0,-.62,0).add(ico(.065),0x9a9a94,0,-.57,0)}
  else if(kind==='sword'){p.add(cyl(.04,.04,.25),0x3a2414,0,-.08,0).add(box(.32,.06,.09),iron,0,.08,0).add(box(.05,.85,.11),iron,0,.52,0).add(new THREE.ConeGeometry(.06,.18,4),iron,0,1.03,0)}else
  if(kind==='spear'){p.add(cyl(.035,.035,2.1),wood,0,.35,0).add(new THREE.ConeGeometry(.09,.32,4),iron,0,1.55,0)}
  else if(kind==='rod'){p.add(cyl(.015,.035,1.9),wood,0,.55,0).add(box(.008,.9,.008),0xdddddd,0,1.05,.0).add(ico(.05),0xc0473a,0,.6,0)}
@@ -1741,7 +1747,7 @@ const QUESTS=[
 
 function dayBar(){const p=(S.t-.2+1)%1,c=p<.15?'#fbeea0':p<.33?'#f5d030':p<.55?'#f09a30':p<.68?'#4a86d0':'#2c3f8a',n=p<.15?'Dawn':p<.33?'Midday':p<.55?'Afternoon':p<.68?'Dusk':'Night';
  return`<i class="day" role="img" aria-label="${n}"><u style="width:${Math.max(4,p*100)}%;background:${c}"></u></i>`}
-function hud(){const mine=hide();try{hud_()}finally{if(mine)unhide()}}
+function hud(){gearUp();const mine=hide();try{hud_()}finally{if(mine)unhide()}}
 function hud_(){
  $('res').innerHTML=[['Wood',bagOf('wood')],['Stone',bagOf('stone')],['Food',foodTotal(bagOf)],['Hide',bagOf('hide')],['Bag',Math.round(load_())+'/'+bagCap()],['Coin',S.coin]].map(([n,v])=>`<span>${n} <b>${v}</b></span>`).join('');
  const bar=(n,v,c)=>`<div class="bar">${n}<i><u style="width:${clamp(v,0,100)}%;background:${c}"></u></i></div>`;
@@ -2115,7 +2121,7 @@ const LOOSE={seeds:2,arrows:1,iarrows:3};
 const BAGP=[0,40,90,150],BAGS=[[1],[1,3],[1],[1,2],[1,3]];
 const tItem=(t,k)=>t==='b'?PACKS[k][0]:itemName(t,k);
 function basePrice(t,k){if(t==='g')return SELL[k]||LOOSE[k]||1;if(t==='p')return 2;if(t==='m')return MEALS[k][3];if(t==='b')return BAGP[k];
- if(SMITH[k])return SMITH[k][3];if(k==='bow')return 25;if(k==='coat')return 35;if(ASTAT[k])return k[0]==='i'?35:k[0]==='c'?22:14;return CAPES[k]?14:10}
+ if(SMITH[k])return SMITH[k][3];if(k==='bow')return 25;if(k==='sling')return 12;if(k==='coat')return 35;if(ASTAT[k])return k[0]==='i'?35:k[0]==='c'?22:14;return CAPES[k]?14:10}
 const wanted=(i,t,k)=>WANTS[i].includes(k)||t==='g'&&EDIBLE[k]&&realm().t[i].food<realm().t[i].pop*3;
 const madeBy=(i,t,k)=>MAKES[i].includes(t==='g'?k:t+':'+k);
 const inTown=i=>dist(S.x,S.z,TOWNS[i].x,TOWNS[i].z)<18;
@@ -2439,9 +2445,9 @@ function gearView(f){
  if(n==='Shield'&&!f)o+=row('Carry',S.shieldBack?'On your back.':'In your hand.',btn('shcarry',S.shieldBack?'Hold it':'Put on back'));
  if(AK[n]){const a=AK[n];for(const k of Object.keys(ASTAT).filter(k=>k.slice(3)===a)){const on=g[a]===k;if(on||stock(k))o+=opt(armorName(k),`Blocks ${Math.round(ASTAT[k][0]*100)}%, slows ${Math.round(ASTAT[k][1]*100)}%.${stock(k)?' In bag: '+stock(k):''}${on&&!f?' '+armorLeft(a)+'% left.':''}`,on?'':(f?`give:${a}:${k}`:`wear:${a}:${k}`),'Wear',k)}
   if(g[a])o+=row('None','Take it off.',btn(f?'take:'+a:'unwear:'+a,'Remove'))}
- else if(n==='Weapon'){if(f){for(const k in WEAPONS){const on=g.w===k;if(on||stock(k))o+=opt(WEAPONS[k][0],`Damage ${WEAPONS[k][1]}.${stock(k)?' In bag: '+stock(k):''}`,on?'':'give:w:'+k,'Equip',k)}if(g.w)o+=row('None','Take it back.',btn('take:w','Remove'))}
+ else if(n==='Weapon'){if(f){for(const k in WEAPONS){const on=g.w===k;if(on||spare(k))o+=opt(WEAPONS[k][0],`Damage ${WEAPONS[k][1]}.${spare(k)?' In bag: '+spare(k):''}`,on?'':'give:w:'+k,'Equip',k)}if(g.w)o+=row('None','Take it back.',btn('take:w','Remove'))}
   else for(const k of ownedW())o+=opt(WEAPONS[k][0],`Damage ${WEAPONS[k][1]}. ${durLeft(k)}% left.`,weaponK()===k?'':'wield:'+k,'Equip',k)}
- else if(n==='Bow'){if(f){if(g.bow)o+=row('Hunting bow','Uses your arrows.',btn('take:bow','Remove'),thumb('bow'));else if(stock('bow'))o+=row('Hunting bow',`In bag: ${stock('bow')}.`,btn('give:bow:bow','Equip'),thumb('bow'))}
+ else if(n==='Bow'){if(f){if(g.bow)o+=row('Hunting bow','Uses your arrows.',btn('take:bow','Remove'),thumb('bow'));else if(spare('bow'))o+=row('Hunting bow',`In bag: ${spare('bow')}.`,btn('give:bow:bow','Equip'),thumb('bow'))}
   else if(S.tools.bow)o+=row('Hunting bow',`${S.arrows} stone, ${S.iarrows} iron arrows. ${durLeft('bow')}% left.`,btn('bowt',S.bowOff?'Equip':'Remove'),thumb('bow'))}
  else if(n==='Cape'){const cur=f?g.cape:capeKey(S.look.cape);for(const k in CAPES){const on=cur===k;if(on||stock(k))o+=opt(CAPES[k][0],`Warmth in winter.${stock(k)?' In bag: '+stock(k):''}`,on?'':(f?'give:cape:'+k:'cwear:'+k),'Wear',k)}
   if(cur)o+=row('None','Take it off.',btn(f?'take:cape':'coff','Remove'))}
@@ -2481,7 +2487,7 @@ function icon(k){const P=(d,f,st)=>`<path d="${d}" fill="${f||'none'}"${st?` str
  return`<svg viewBox="0 0 32 32" aria-hidden="true">${I[k]||C(16,16,10,'#999')}</svg>`}
 /* ---------- dropping and sacks ---------- */
 let dropSel=null,dropN=1,sackG=null;
-const itemName=(t,k)=>t==='g'?(k==='arrows'?'Stone arrows':k==='iarrows'?'Iron arrows':k==='seeds'?'Seeds':cap(LABEL[k]||k)):t==='p'?cap(k):t==='m'?MEALS[k][0]:WEAPONS[k]||ASTAT[k]||CAPES[k]||k==='hammer'||k==='bow'?gearName(k):toolName(k);
+const itemName=(t,k)=>t==='g'?(k==='arrows'?'Stone arrows':k==='iarrows'?'Iron arrows':k==='seeds'?'Seeds':cap(LABEL[k]||k)):t==='p'?cap(k):t==='m'?MEALS[k][0]:WEAPONS[k]||ASTAT[k]||CAPES[k]||k==='hammer'||k==='bow'||k==='sling'?gearName(k):toolName(k);
 const itemW=(t,k)=>t==='g'?W[k]:t==='p'?.2:t==='m'?1:t==='x'?gearW(k):WEAPONS[k]||k==='bow'?4:3;
 const inBag=(t,k)=>Math.floor(t==='g'?Math.max(0,bagOf(k)):t==='p'?S.plants[k]||0:t==='m'?S.meals[k]||0:t==='x'?S.gear[k]||0:S.tools[k]?1:0);
 const inUse=k=>k===inHand()||k==='bow'&&!S.bowOff;
@@ -2520,7 +2526,7 @@ const packRow=i=>{const[n,cap_,c]=PACKS[i],have=(S.pack||0)>=i;return row(n,`Car
 const KEEPS=[0,1,5,10,20,50,100,999],keepName=v=>v>=999?'Max':v?String(v):'Off';
 const payIn=(c,n)=>{for(const k in c)S[k]-=c[k]*n},most=c=>Math.min(...Object.entries(c).map(([k,v])=>Math.floor((S[k]||0)/v)));
 const goods=(k,cost,rate,n)=>({n:n||cap(LABEL[k]),rate,cost,have:()=>Math.floor(S[k]||0),max:()=>cost?most(cost):1e9,make:q=>{if(cost)payIn(cost,q);S[k]+=q}});
-const gearHave=k=>(S.gear[k]||0)+(S.stash.x[k]||0);
+const gearHave=k=>owned(k)+(S.stash.x[k]||0);
 const gearItem=(k,cost,n)=>({n:n||gearName(k),rate:1,cost,have:()=>gearHave(k),max:()=>most(cost),make:q=>{payIn(cost,q);S.stash.x[k]=(S.stash.x[k]||0)+q}});
 function orderItems(k){const o={};
  if(k==='smelter')for(const i in SMELT)o[i]=goods(i,SMELT[i],4);
@@ -2599,7 +2605,7 @@ function wsRows(k){const R=[],add=(cat,key,n,fx,cost,have,val,me,extra)=>R.push(
  if(k==='wheel'||k==='loom')for(const i in MAKE){const[at,n,c]=MAKE[i],p=i==='yarn'?'thread':i;if(at===k)add('',i,n,'',c,Math.floor(S[p]),goodSell(p),b('mk:'+i,'Make',!can(c)))}
  if(k==='smithy'){for(const i in SMITH){if(WEAPONS[i])continue;const[n,d,c]=SMITH[i];add('Tools',i,n,d,c,S.tools[i]||i in S.stash.t?1:0,gearSell('t',i),b('forge:'+i,S.tools[i]?'Own':'Make',S.tools[i]||!can(c)))}
   add('Tools','hammer',CRAFT.hammer.n,CRAFT.hammer.d,CRAFT.hammer.c,gearHave('hammer'),gearSell('t','hammer'),b('c:hammer',S.tools.hammer?'Own':'Make',S.tools.hammer||!can(CRAFT.hammer.c)));
-  for(const i of['spear','bow'])add('Weapons',i,CRAFT[i].n,CRAFT[i].d,CRAFT[i].c,gearHave(i),gearSell('t',i),b('c:'+i,S.tools[i]?'Own':'Make',S.tools[i]||!can(CRAFT[i].c)));
+  for(const i of['spear','bow','sling'])add('Weapons',i,CRAFT[i].n,CRAFT[i].d,CRAFT[i].c,gearHave(i),gearSell('t',i),b('c:'+i,'Make',!can(CRAFT[i].c)));
   for(const i of['cu_spear','cu_sword','ir_spear','ir_sword']){const c=SMITH[i][2];add('Weapons',i,WEAPONS[i][0],'Damage '+WEAPONS[i][1],c,gearHave(i),gearSell('x',i),b('spare:'+i,'Make',!can(c)))}
   for(const i in ASTAT){const c=armorCost(i);add('Armor',i,(i.slice(3)==='helm'?`<img class="hprev" alt="" src="${thumb(i)}">`:'')+armorName(i),fxArmor(i),c,gearHave(i),gearSell('x',i),b('arm:'+i,'Make',!can(c)))}
   add('Ammo','arrows','Stone arrows (5)','For the bow.',{wood:2,stone:1},S.arrows,coin(SELL.arrows?+(SELL.arrows*.6*5).toFixed(1):0),b('meart:arrows','Make',!can({wood:2,stone:1})));
@@ -2724,7 +2730,7 @@ $('sheet').addEventListener('change',e=>{if(e.target.id==='hn'&&insideAt&&inside
 let stX=0;$('sheet').addEventListener('scroll',e=>{if(e.target.className==='stw')stX=e.target.scrollLeft},true);
 function open(m){const r=carried(()=>open_(m)),w=$('sheet').querySelector('.stw');if(w)w.scrollLeft=stX;return r}
 function open_(m){
- drawEnd(false);
+ drawEnd(false);gearUp();
  sheetOpen=m;let h='',title='';
  if(m==='build'){title='Build';if(!S.home)h+=row('No land yet.','Open Map. Settle first.');if(placing)h+=row('Placing '+BUILD[placing].n,'Changed your mind?',btn('cancel','Cancel'));
   const groups=[['Lights',['torch','walltorch','lantern','hanglamp','brazier']],['Village',['house','hall','store','bhut','lumber','quarry','lodge','dock','gather']],['Farm and orchard',['farm','barn','apple','pear','plum','garden']],['Animals',['coop','pigpen','fold','stable']],['Workshops',['smelter','smithy','kitchen','dyer','wheel','loom','tailorshop']]];
@@ -2732,9 +2738,8 @@ function open_(m){
   h+='<div class="head">Walls</div>';for(const t in WALL){const W=WALL[t];h+=row(W.n,`${W.d} ${costText(W.c)} a piece.`,btn('wall:'+t,'Plan',!S.home))}h+=row('Remove wall','Walk over pieces.',btn('wall:-1','Remove'))+row('Watchtower',`Snaps to wall. Needs ${costText(bcost('tower'))}.`,btn('b:tower','Build',!can(bcost('tower'))||!Object.keys(S.walls).length),pic('b:tower'));
   h+='<div class="head">Roads</div>';for(const t in ROADS){const Rd=ROADS[t];h+=row(Rd.n,`${Rd.stone?Rd.stone+' stone a piece.':'Free.'} Plan, then confirm.`,btn('road:'+t,'Lay'))}h+=row('Remove road','Walk over pieces.',btn('road:-1','Remove'));
   for(const[name,list] of groups){h+=`<div class="head">${name}</div>`;for(const k of list){const B=BUILD[k];h+=row(`${B.n} (${count(k)})`,`${B.d} Needs ${costText(bcost(k))}.`,btn('b:'+k,'Build',!S.home||!can(bcost(k))),pic('b:'+k))}}}
- if(m==='craft'){title='Craft';{const c=armorCost('wd_shield');h+=row(`Wooden shield (${stock('wd_shield')} in bag)`,`Blocks 8%. No block with bow. Needs ${costText(c)}.${worth('x','wd_shield')}`,btn('arm:wd_shield','Craft',!can(c)),thumb('wd_shield'))}for(const k in CRAFT){const C=CRAFT[k];h+=row(C.n,`${C.d} Needs ${costText(C.c)}.${k==='cloak'?'':worth('t',k)}`,btn('c:'+k,S.tools[k]?'Owned':'Craft',S.tools[k]||!can(C.c)),pic('t:'+k))}
+ if(m==='craft'){title='Craft';{const c=armorCost('wd_shield');h+=row(`Wooden shield (${stock('wd_shield')} in bag)`,`Blocks 8%. No block with bow. Needs ${costText(c)}.${worth('x','wd_shield')}`,btn('arm:wd_shield','Craft',!can(c)),thumb('wd_shield'))}for(const k in CRAFT){const C=CRAFT[k];const m=MULTI.includes(k),done=!m&&S.tools[k];h+=row(C.n+(m&&owned(k)?` (${owned(k)} in bag)`:''),`${C.d} Needs ${costText(C.c)}.${k==='cloak'?'':worth('t',k)}`,btn('c:'+k,done?'Owned':'Craft',done||!can(C.c)),pic('t:'+k))}
   h+=packRow(1);h+=row(`Arrows (${S.arrows})`,'5 arrows. Needs 2 wood, 1 stone.',btn('arrows','Craft',S.wood<2||S.stone<1),pic('t:arrows'));
-  h+='<div class="head">Extra gear</div>';for(const k of['hammer','spear','bow'])h+=row(`${gearName(k)} (${stock(k)} in bag)`,'Needs '+costText(CRAFT[k].c)+'.'+worth('x',k),btn('spare:'+k,'Craft',!can(CRAFT[k].c)));
   h+='<div class="head">Smithy items</div>';for(const k in SMITH){const[n,d,c]=SMITH[k];h+=row(n,`${d} Needs ${costText(c)}.${worth('t',k)}`,S.tools[k]?btn('x','Owned',1):btn('x','At smithy',1),pic('t:'+k))}}
  if(m==='people'){title=`People (${S.folk.length}/${beds()} beds)`;
   if(S.folk.length)h+=row(`Companions ${followers().length}/4`,'Jobs pause while following.');
@@ -2796,7 +2801,7 @@ function open_(m){
   h=`<small>Carrying ${Math.round(load_())} / ${bagCap()}${atCamp()?'. Camp chest in reach.':'.'}</small><br>`+h+'<div class="head">Meals</div>';let any=0;for(const k in MEALS)if(S.meals[k]>0){any=1;h+=row(`${MEALS[k][0]} (${S.meals[k]})`,MEALS[k][1],btn('meal:'+k,'Eat')+btn('drop:m:'+k,'Drop'),pic('m:'+k))}if(!any)h+=row('No meals.','Cook at campfire or kitchen.');h+=row('Quick eat','Best food in bag first.',btn('eat','Eat',!foodTotal()));if(horseNear())h=row('Saddlebags',`${Math.round(saddleLoad())} / ${SADDLE_CAP}`,btn('goto:horse','Open'))+h;h+=dropPanel()}
  if(m==='smelt'){title='Smelter';for(const k in SMELT)h+=row(`${cap(LABEL[k])} (${S[k]})`,'Needs '+costText(SMELT[k])+'.'+worth('g',k),btn('sm:'+k,'Smelt',!can(SMELT[k])),pic('g:'+k));h+=row('Ore',`Copper ${S.copper}, iron ${S.iron}. Mine in caves.`)}
  if(m==='smith'){title='Smithy';let ah='<div class="head">Armor</div>';for(const k in ASTAT){const c=armorCost(k),[b,sl]=ASTAT[k];ah+=row(`${k.slice(3)==='helm'?`<img class="hprev" alt="" src="${thumb(k)}">`:''}${armorName(k)} (${stock(k)} in bag)`,`Blocks ${Math.round(b*100)}%, slows ${Math.round(sl*100)}%. Needs ${costText(c)}.${worth('x',k)}`,btn('arm:'+k,'Forge',!can(c)))}
-  ah+='<div class="head">Weapons</div>';for(const k of['cu_spear','cu_sword','ir_spear','ir_sword']){const c=SMITH[k][2];ah+=row(`${WEAPONS[k][0]} (${stock(k)} in bag)`,'Needs '+costText(c)+'.'+worth('x',k),btn('spare:'+k,'Forge',!can(c)))}
+  ah+='<div class="head">Weapons</div>';for(const k of['cu_spear','cu_sword','ir_spear','ir_sword']){const c=SMITH[k][2];ah+=row(`${WEAPONS[k][0]} (${owned(k)} in bag)`,'Needs '+costText(c)+'.'+worth('x',k),btn('spare:'+k,'Forge',!can(c)))}
   h='<div class="head">Repair</div>'+(repairList().map(r=>row(`${r.n} (${r.left}%)`,'Needs '+costText(r.c)+'.',btn('fix:'+r.id,'Repair',!can(r.c)))).join('')||row('Nothing worn.','Gear is fine.'))+ah+row('Bars',`Copper ${S.cubar}, iron ${S.irbar}.`)+row(`Iron arrows (${S.iarrows})`,'10 arrows. Needs 1 iron bar, 2 wood.',btn('iarrows','Forge',S.irbar<1||S.wood<2),pic('t:iarrows'));for(const k in SMITH){const[n,d,c]=SMITH[k];h+=row(n,`${d} Needs ${costText(c)}.${worth('t',k)}`,btn('forge:'+k,S.tools[k]?'Owned':'Forge',S.tools[k]||!can(c)),pic('t:'+k))}}
  if(m==='cook'){title=cookKitchen?'Kitchen':'Campfire cooking';const raw=Math.floor(S.meat)+Math.floor(S.fish);
   h=row('Cook all raw',`Meat ${S.meat}, fish ${S.fish}. 1 wood cooks 5.`,btn('cookall','Cook all',!raw||S.wood<1));
@@ -2834,7 +2839,7 @@ function open_(m){
   if(!any)h+=row('No helmet worn.','Equip one first.')}
  if(m==='wallok'){const{c,n}=wallCost();title='Build this wall?';h=row(`${n} pieces`,`Costs ${costText(c)}. You have ${S.wood} wood, ${S.stone} stone.`)+row('Confirm','Pay, mark sites.',btn('wyes','Confirm',!can(c)))+row('Continue','Keep planning.',btn('x','Continue'))+row('Cancel','Spend nothing.',btn('wno','Cancel'))}
  if(m==='hut'){const b=S.builds.find(b=>b.k==='bhut');if(!b)return close();const lv=b.lvl||1,up=HUT_UP[lv+1],have=S.folk.filter(f=>f.job==='bhut');title=`Builders' hut, level ${lv}`;
-  h=row(`Builders ${have.length}/${lv+1}`,have.map(f=>f.name+(f.tool&&f.tool.uses>0?` (hammer ${f.tool.uses})`:' (no hammer)')).join(', ')||'None assigned. Use People.')+row('Auto-fill',S.autoBuild?'On. Takes idle adults.':'Off.',btn('auto',S.autoBuild?'Turn off':'Turn on'))+row('Allow self-crafting',S.selfCraft?'Uses your materials.':'Off. Spares only.',btn('selfc',S.selfCraft?'Turn off':'Turn on'))+row('Hammers they make',`${TIER[S.selfTier].n}: ${costText(TIER[S.selfTier].c)}.`,Object.keys(TIER).map(k=>btn('tier:'+k,TIER[k].n,S.selfTier===k)).join(''))+row('Chest hammers',`${S.stash.x.hammer||0} in chest.`)+row(up?'Upgrade':'Top level',up?`${lv+2} builders. Needs ${costText(up)}.`:'Five builders.',up?btn('hutup','Upgrade',!can(up)):'');
+  h=row(`Builders ${have.length}/${lv+1}`,have.map(f=>f.name+(f.tool&&f.tool.uses>0?` (hammer ${f.tool.uses})`:' (no hammer)')).join(', ')||'None assigned. Use People.')+row('Auto-fill',S.autoBuild?'On. Takes idle adults.':'Off.',btn('auto',S.autoBuild?'Turn off':'Turn on'))+row('Allow self-crafting',S.selfCraft?'Uses your materials.':'Off. Stored hammers only.',btn('selfc',S.selfCraft?'Turn off':'Turn on'))+row('Hammers they make',`${TIER[S.selfTier].n}: ${costText(TIER[S.selfTier].c)}.`,Object.keys(TIER).map(k=>btn('tier:'+k,TIER[k].n,S.selfTier===k)).join(''))+row('Chest hammers',`${S.stash.x.hammer||0} in chest.`)+row(up?'Upgrade':'Top level',up?`${lv+2} builders. Needs ${costText(up)}.`:'Five builders.',up?btn('hutup','Upgrade',!can(up)):'');
   h+='<div class="head">Sites</div>'+(S.sites.map((t,i)=>row(siteName(t),i?'Waiting.':'Building now.',i?btn('sfirst:'+i,'First'):'')).join('')||row('Nothing to build.','Use Build menu.'))}
  if(m==='realm'){title='Realm';h=realmPanel()}
  if(m==='help'){title='Help';h=row('Backup','Keep a copy of your game.',btn('export','Export save'))+row('Joystick size',JOYS[joySize][0]+'.',JOYS.map((j,i)=>btn('joy:'+i,['S','M','L','XL'][i],i===joySize)).join(''))+row('House names',S.labels===false?'Hidden.':'Shown over houses.',btn('labels',S.labels===false?'Show':'Hide'))+row('Season length',`${sdays()} days per season.`,[3,4,5,6,7].map(n=>btn('sdays:'+n,n,n===sdays())).join(''))+row('Season wait',`Countdown before season changes.`,[60,120,300].map(n=>btn('swait:'+n,n/60+' min',(S.wait||120)===n)).join(''))+row('Move','Left stick or WASD keys.')+row('Camera','Drag screen. Or Q, E.')+row('Act','Round button or Space.')+row('Survive','Eat often. Stock winter wood.')+row('Danger','Wolves hunt after dark.')+row('Explore','Map clears as you walk.')+row('River','Cross at wooden bridges.')+row('Set points','Tap map to add.')+row('Roads','Walk to plan. Tap tile to remove.')+row('Bow','Hold Shoot, release. F key.')+row('Armor','Forge at smithy. Equip in Bag.')+row('Block','Wear shield. Hold Block or B.')+row('Horse','Own one. Tap Whistle.')+row('Building','Craft hammer. Tap Work.')+row('Walls','Build menu. Walk, confirm.')+row('Zoom','Pinch, or mouse wheel.')+row('Realm','Town numbers, relations, bans.')+row('Companions','Talk or People. Four max.')+row('Animals','Build pen, buy at towns.')+row('Cloth','Spin, weave, then sew.')+row('Caves','Copper and iron ore.')+row('Metal','Smelter, then smithy.')+row('Inside','Tap any building.')+row('Colors','Pick dye plants. Build dye house.')+row('Barn','Thresh, compost, mix feed.')+row('Births','Spring, one per fed pair.')+row('Trade','Realm screen, Trade tab.')+row('Couriers','Need an idle settler.')+row('Village','Production and storage totals.')+row('Manage','Move or demolish buildings.')+row('Mines','Year 4, at caves.')+row('Food','Raw meat may sicken.')+row('Saving','Autosaves on this device.')+row('Save slots',`Playing slot ${SLOT} of ${NSLOTS}.`,btn('slots','Open'))+row('Start over','Erases this save.',btn('reset','New game'))}
@@ -2926,6 +2931,7 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='unwear'&&S.wear[x]){S.gear[S.wear[x]]=stock(S.wear[x])+1;delete S.wear[x]}
  if(c==='gr'){mateId=+x;return open('mate')}
  if(c==='fol'||c==='home'){const f=S.folk.find(f=>f.id==x);if(f){if(c==='home'){f.follow=false;toast(f.name+' heads home.')}else if(followers().length<4&&!f.hurt&&!f.off&&!f.trip&&f.age>=16){f.follow=true;toast(f.name+' follows you.')}syncFolk()}}
+ if(c==='give'&&!stock(y)&&S.tools[y]&&!inUse(y)){delete S.tools[y];delete S.used[y];S.gear[y]=1}
  if((c==='give'&&stock(y))||c==='take'){const f=S.folk.find(f=>f.id===mateId);if(f){f.gear=f.gear||{};const old=f.gear[x];if(old)S.gear[old]=stock(old)+1;if(c==='give'){S.gear[y]--;f.gear[x]=y;if(f.fed!==S.day){loyal(f,5);f.fed=S.day}checkWant(f)}else delete f.gear[x];const m=folkMesh[f.id];if(m){m.userData.key=null;syncFolk()}}}
  if(c==='cancel'){cancelPlace();return close()}
  if(c==='barn'){const n=barnMake(x,1e6);if(n){gain(meSt(),x==='feed'?'animal':'farm',Math.min(3,.5+n/10));toast('Done.');beep(520,.2)}}
@@ -2935,7 +2941,7 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='more'&&mineB)mineB.ore=x;
  if(c==='mbuild'){mineB=mineAt(+x)||mineB;if(mineB&&mineB.cave===+x){save();hud();return open('mine')}}
  if(c==='b')return startPlace(x);
- if(c==='c'&&!S.tools[x]&&can(CRAFT[x].c)){pay(CRAFT[x].c);S.tools[x]=1;delete S.used[x];toast(CRAFT[x].n+' crafted.');beep(660,.3)}
+ if(c==='c'&&(MULTI.includes(x)||!S.tools[x])&&can(CRAFT[x].c)){pay(CRAFT[x].c);if(S.tools[x])S.gear[x]=stock(x)+1;else{S.tools[x]=1;delete S.used[x]}toast(CRAFT[x].n+' crafted.');beep(660,.3)}
  if(c==='j'){S.folk.find(f=>f.id==x).job=y||null;syncFolk()}
  if(c==='m'&&S.coin>=20&&foodTotal()>=15&&S.age>=18&&S.folk.some(f=>f.id==x&&f.age>=18&&f.mate===undefined&&!related(meP(),f))){const f=S.folk.find(f=>f.id==x);S.coin-=20;takeFood(15);f.spouse=true;f.mate=0;S.spouse=f.name;toast('Married '+f.name+'!');beep(880,.6);syncFolk()}
  if(c==='h'){const k=heirs().find(k=>k.id==x);if(k){if(stepArm!==k.id){stepArm=k.id}else{stepArm=0;toast(succeed(k,true));save();return close()}}}
@@ -3260,11 +3266,11 @@ $('atk').addEventListener('pointerdown',e=>{e.preventDefault();attack()});
 addEventListener('keydown',e=>{if(e.code==='KeyR'&&!e.repeat&&e.target.tagName!=='INPUT')attack()});
 /* ---------- quick eat and wield ---------- */
 let wlistOpen=false;
-const inHand=()=>S.wield==='none'?'none':S.wield==='bow'&&S.tools.bow?'bow':weaponK()||'none';
+const inHand=()=>S.wield==='none'?'none':(S.wield==='bow'||S.wield==='sling')&&S.tools[S.wield]?S.wield:weaponK()||'none';
 function holdWield(){const k=inHand();if(k==='none'){hold(hero,'');return}hold(hero,k.replace(/^(cu|ir)_/,''),k==='bow'?1:metalOf(k))}
-function drawWList(){const el=$('wlist');el.style.display=wlistOpen?'flex':'none';if(!wlistOpen){el.innerHTML='';return}
- const cur=inHand(),list=['none',...ownedW(),...(S.tools.bow?['bow']:[])];
- el.innerHTML=list.map(k=>`<button role="option" aria-selected="${k===cur}" class="${k===cur?'on':''}" data-w="${k}">${k==='none'?'':`<img alt="" src="${thumb(k)}">`}<span>${k==='none'?'None':k==='bow'?'Bow':WEAPONS[k][0]}</span></button>`).join('')}
+function drawWList(){gearUp();const el=$('wlist');el.style.display=wlistOpen?'flex':'none';if(!wlistOpen){el.innerHTML='';return}
+ const cur=inHand(),list=['none',...ownedW(),...['bow','sling'].filter(k=>S.tools[k])];
+ el.innerHTML=list.map(k=>`<button role="option" aria-selected="${k===cur}" class="${k===cur?'on':''}" data-w="${k}">${k==='none'?'':`<img alt="" src="${thumb(k)}">`}<span>${k==='none'?'None':k==='bow'?'Bow':k==='sling'?'Sling':WEAPONS[k][0]}</span></button>`).join('')}
 $('eatb').addEventListener('click',()=>{if(!running||sheetOpen)return;eat();hud();save()});
 $('snapb').addEventListener('click',()=>{S.snap=!S.snap;save()});
 $('mng').addEventListener('click',()=>{if(!running||sheetOpen)return;const b=nearBuild();if(b){if(b.k==='mine'){mineB=b;return open('mine')}manageB=b;return open('manage')}caveNo=caveNear();if(caveNo>=0)open('cave')});
@@ -3289,34 +3295,42 @@ addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id)drag=null});addE
 let draw_=null;const flying=[],GRAV=9;
 const aimRing=new THREE.Mesh(new THREE.TorusGeometry(.8,.07,4,18),new THREE.MeshBasicMaterial({color:0xff5030}));aimRing.rotation.x=Math.PI/2;aimRing.visible=false;scene.add(aimRing);
 const shootB=$('shoot');
+const whirl=(()=>{const g=new THREE.Group(),p=Part(),cord=0xc8b088;p.add(box(.85,.025,.025),cord,.43,0,0).add(box(.2,.13,.15),0x6a4428,.92,0,0).add(ico(.085),0x9a9a94,.92,.07,0);p.mesh(g);return g})();
+const slingStones=()=>Math.floor(atCamp()?S.stone:bagOf('stone'));
+function stoneModel(){const g=new THREE.Group(),p=Part();p.add(ico(.11),0x8c8c88,0,0,0);p.mesh(g);return g}
 function removeArrow(i){const f=flying[i];f.g.parent&&f.g.parent.remove(f.g);f.g.children[0].geometry.dispose();flying.splice(i,1)}
-function clearArrows(){while(flying.length)removeArrow(0);draw_=null;aimRing.visible=false}
+function clearArrows(){while(flying.length)removeArrow(0);draw_=null;whirl.removeFromParent();aimRing.visible=false}
 function aimTarget(){const h=draw_.face;let best=null,bs=1e9;for(const a of animals){if(a.dead)continue;const d=dist(S.x,S.z,a.x,a.z);if(d>24)continue;const off=Math.abs(Math.atan2(Math.sin(Math.atan2(a.x-S.x,a.z-S.z)-h),Math.cos(Math.atan2(a.x-S.x,a.z-S.z)-h)));if(off>1.1)continue;const sc=d+off*10;if(sc<bs){bs=sc;best=a}}return best}
 function drawStart(){return carried(()=>drawStart_())}
-function drawStart_(){if(!running||sheetOpen||draw_||!S.tools.bow||S.bowOff||cool>0)return;if(S.arrows+S.iarrows<1)return toast('No arrows. Craft some.');if(S.stam<3)return toast('Too tired. Rest.');draw_={p:0,face:hero.rotation.y,target:null};hold(hero,'bow',1);beep(220,.15)}
+function drawStart_(){if(!running||sheetOpen||draw_||cool>0)return;
+ if(inHand()==='sling'){if(S.stone<1)return toast('No stones. Mine some.');if(S.stam<3)return toast('Too tired. Rest.');draw_={sling:1,p:0,spin:0,hum:0,face:hero.rotation.y,target:null};hold(hero,'');hero.add(whirl);whirl.position.set(.1,2.15,0);beep(220,.15);return}
+ if(!S.tools.bow||S.bowOff)return;if(S.arrows+S.iarrows<1)return toast('No arrows. Craft some.');if(S.stam<3)return toast('Too tired. Rest.');draw_={p:0,face:hero.rotation.y,target:null};hold(hero,'bow',1);beep(220,.15)}
 function drawEnd(fire){return carried(()=>drawEnd_(fire))}
-function drawEnd_(fire){const d=draw_;if(!d)return;draw_=null;aimRing.visible=false;shootB.style.background='';if(!fire||d.p<.25||sheetOpen)return;
+function drawEnd_(fire){const d=draw_;if(!d)return;draw_=null;aimRing.visible=false;shootB.style.background='';if(d.sling){whirl.removeFromParent();holdWield()}if(!fire||d.p<.25||sheetOpen)return;
+ if(d.sling){if(S.stone<1)return;S.stone--;S.stam-=3;cool=.45;wearTool('sling');return loose(d,stoneModel(),14+22*d.p,{stone:true,life:8})}
  const iron=S.iarrows>0;iron?S.iarrows--:S.arrows--;S.stam-=3;cool=.35;wearTool('bow');
- const speed=18+16*d.p,y0=walkY(S.x,S.z)+(S.riding?2.4:1.4),a=d.target;let h=hero.rotation.y,vy=1.5;
+ loose(d,arrowModel(iron),18+16*d.p,{iron,life:120})}
+function loose(d,g,speed,extra){const y0=walkY(S.x,S.z)+(S.riding?2.4:d.sling?1.9:1.4),a=d.target;let h=hero.rotation.y,vy=1.5;
  if(a&&!a.dead){const dx=a.x-S.x,dz=a.z-S.z,dd=Math.hypot(dx,dz),t=Math.max(.05,dd/speed),ty=height(a.x,a.z)+(a.k==='rabbit'?.3:.95);h=Math.atan2(dx,dz);vy=(ty-y0+.5*GRAV*t*t)/t}
- const g=arrowModel(iron);scene.add(g);g.position.set(S.x,y0,S.z);flying.push({g,iron,p:d.p,vx:Math.sin(h)*speed,vy,vz:Math.cos(h)*speed,life:120,in:null});
+ scene.add(g);g.position.set(S.x,y0,S.z);flying.push(Object.assign({g,p:d.p,vx:Math.sin(h)*speed,vy,vz:Math.cos(h)*speed,in:null},extra));
  if(flying.length>40)removeArrow(0);beep(520,.08);hud()}
 function fly(f,dt){const p=f.g.position;for(let n=0;n<4;n++){const q=dt/4;f.vy-=GRAV*q;p.x+=f.vx*q;p.y+=f.vy*q;p.z+=f.vz*q;f.g.lookAt(p.x+f.vx,p.y+f.vy,p.z+f.vz);
   for(const a of animals){if(a.dead)continue;const r=a.k==='rabbit'?.65:.95,mid=a.g.position.y+(a.k==='rabbit'?.3:.9);
-   if(dist(p.x,p.z,a.x,a.z)<r&&Math.abs(p.y-mid)<(a.k==='rabbit'?.6:.85)){const dmg=Math.round((f.iron?4:2)*(.5+f.p))+(S.buff.grill>0?2:0);a.hp-=dmg;gain(meSt(),'hunt',.5);gain(meSt(),'fight',.3);beep(140,.2);f.in=a;a.g.updateMatrixWorld();a.g.attach(f.g);f.life=60;
+   if(dist(p.x,p.z,a.x,a.z)<r&&Math.abs(p.y-mid)<(a.k==='rabbit'?.6:.85)){const dmg=Math.round(f.stone?1+5*f.p*f.p:(f.iron?4:2)*(.5+f.p))+(S.buff.grill>0?2:0);a.hp-=dmg;gain(meSt(),'hunt',.5);gain(meSt(),'fight',.3);beep(140,.2);f.in=a;a.g.updateMatrixWorld();a.g.attach(f.g);f.life=f.stone?.6:60;
     if(a.hp<=0)killAnimal(a);else{toast(`Hit! ${a.k}`);hurt(a)}return}}
   const tree=nodes.some(n=>n.k==='tree'&&S.gone[n.id]===undefined&&Math.abs(n.x-p.x)<.35&&Math.abs(n.z-p.z)<.35&&p.y<height(n.x,n.z)+3);
   const wall=S.builds.some(b=>!isPen(b.k)&&b.k!=='farm'&&b.k!=='garden'&&!isTree(b.k)&&dist(p.x,p.z,b.x,b.z)<1.7&&p.y<height(b.x,b.z)+2.6)||solids.some(b=>dist(p.x,p.z,b.x,b.z)<(b.r||1.5)&&p.y<height(b.x,b.z)+2.6);
-  const gy=height(p.x,p.z);if(tree||wall||p.y<=gy+.1||Math.abs(p.x)>HALF||Math.abs(p.z)>HALF){f.done=true;if(p.y<gy+.1)p.y=gy+.2;return}}}
+  const gy=height(p.x,p.z);if(tree||wall||p.y<=gy+.1||Math.abs(p.x)>HALF||Math.abs(p.z)>HALF){f.done=true;if(f.stone)f.life=Math.min(f.life,1.5);if(p.y<gy+.1)p.y=gy+.2;return}}}
 function archery(dt,len){
- shootB.style.display=S.tools.bow&&!S.bowOff?'block':'none';const count=S.arrows+S.iarrows;shootB.innerHTML=`Shoot<br>${count}`;
- if(draw_){if(len>.1)draw_.face=hero.rotation.y;draw_.p=Math.min(1,draw_.p+dt);const a=draw_.target=aimTarget();
+ const sl=inHand()==='sling';shootB.style.display=sl||S.tools.bow&&!S.bowOff?'block':'none';shootB.innerHTML=sl?`Sling<br>${slingStones()}`:`Shoot<br>${S.arrows+S.iarrows}`;
+ if(draw_){if(len>.1)draw_.face=hero.rotation.y;draw_.p=Math.min(1,draw_.p+dt/(draw_.sling?1.5:1));const a=draw_.target=aimTarget();
   if(a){hero.rotation.y=Math.atan2(a.x-S.x,a.z-S.z);aimRing.position.set(a.x,height(a.x,a.z)+.2,a.z);aimRing.scale.setScalar(a.k==='rabbit'?.6:1)}aimRing.visible=!!a;
-  const u=hero.userData;u.armR.rotation.x=-1.5;u.armL.rotation.x=-1.25;u.foreR.rotation.x=0;u.foreL.rotation.x=-.35;if(S.riding)mount.rotation.y=hero.rotation.y;
+  const u=hero.userData;if(draw_.sling){draw_.spin+=dt*(7+15*draw_.p);whirl.rotation.y=-draw_.spin;u.armR.rotation.x=-2.85+Math.sin(draw_.spin)*.2;u.foreR.rotation.x=-.3+Math.cos(draw_.spin)*.2;
+   if(draw_.spin>draw_.hum){draw_.hum=draw_.spin+6.28;beep(150+170*draw_.p,.06)}}else{u.armR.rotation.x=-1.5;u.armL.rotation.x=-1.25;u.foreR.rotation.x=0;u.foreL.rotation.x=-.35}if(S.riding)mount.rotation.y=hero.rotation.y;
   shootB.style.background=`conic-gradient(#e0b04a ${draw_.p*360}deg,#5a4426 0)`}
  for(let i=flying.length-1;i>=0;i--){const f=flying[i];if(!f)continue;f.life-=dt;if(f.life<=0){removeArrow(i);continue}
   if(f.in){if(f.in.dead)removeArrow(i);continue}
-  if(!f.done)fly(f,dt);else if(dist(S.x,S.z,f.g.position.x,f.g.position.z)<1.6){f.iron?S.iarrows++:S.arrows++;removeArrow(i);toast('Arrow recovered.');beep(600,.1)}}}
+  if(!f.done)fly(f,dt);else if(!f.stone&&dist(S.x,S.z,f.g.position.x,f.g.position.z)<1.6){f.iron?S.iarrows++:S.arrows++;removeArrow(i);toast('Arrow recovered.');beep(600,.1)}}}
 shootB.addEventListener('pointerdown',e=>{e.preventDefault();shootB.setPointerCapture(e.pointerId);drawStart()});
 shootB.addEventListener('pointerup',()=>drawEnd(true));shootB.addEventListener('pointercancel',()=>drawEnd(false));
 addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&e.target.tagName!=='INPUT')drawStart()});addEventListener('keyup',e=>{if(e.code==='KeyF')drawEnd(true)});addEventListener('blur',()=>drawEnd(false));
