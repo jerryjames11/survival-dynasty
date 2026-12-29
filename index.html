@@ -51,7 +51,7 @@ body.making .mini-act,body.making #wlist,body.making #mng,body.making #snapb{dis
 #whistle{position:fixed;left:40px;bottom:calc(198px + env(safe-area-inset-bottom));z-index:5;display:none}body.making #whistle,body.making #blockb{display:none!important}
 #blockb{position:fixed;right:110px;bottom:calc(176px + env(safe-area-inset-bottom));width:66px;height:66px;border-radius:50%;border:2px solid var(--gold);background:#3a4456ee;z-index:5;touch-action:none;display:none;font-weight:bold;padding:0}
 body.driving #atk,body.driving #blockb,body.driving #wieldb,body.driving #wlist,body.driving #shoot{display:none!important}
-body.under #shoot,body.under #whistle,body.under #dis,body.under #topo,body.under #reachb,body.under #mini{display:none!important}
+body.under #shoot,body.under #whistle,body.under #dis,body.under #otherb,body.under #topo,body.under #reachb,body.under #mini{display:none!important}
 #dis{position:fixed;left:40px;bottom:calc(198px + env(safe-area-inset-bottom));z-index:5;display:none}
 body.making #dis{display:none!important}
 #act{position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;background:#8a5a26ee;border:2px solid var(--gold);font-weight:bold;z-index:5;touch-action:none}
@@ -96,6 +96,14 @@ body.making #top,body.making #quest,body.making #menu,body.making #joy,body.maki
 #begin{width:100%;padding:13px;margin-top:8px;font-size:17px;background:#8a5a26}
 #mini{position:fixed;right:8px;top:calc(122px + env(safe-area-inset-top));width:116px;height:116px;border-radius:50%;border:2px solid var(--gold);background:#2a2015;z-index:4;touch-action:none;display:none}
 #turnb{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(252px + env(safe-area-inset-bottom));z-index:6;background:#2a2015ee;border:2px solid var(--gold);border-radius:14px;padding:10px 24px;color:#fff;font-size:16px}
+#otherb{display:none;position:fixed;right:30px;width:72px;padding:6px 0;border-radius:16px;z-index:4;background:#3a2466dd;border:2px solid var(--line);top:calc(370px + env(safe-area-inset-top))}
+#cargob,#unloadb{display:none;position:fixed;left:14px;z-index:5;border-radius:14px;padding:10px 16px;background:#2a2015ee;border:2px solid var(--gold);color:#fff}#cargob{bottom:calc(230px + env(safe-area-inset-bottom))}#unloadb{bottom:calc(282px + env(safe-area-inset-bottom))}
+#binb{display:none;position:fixed;left:14px;top:calc(116px + env(safe-area-inset-top));z-index:5;background:#2a1e14dd;border:1px solid var(--gold);border-radius:10px;padding:4px 10px;font-size:13px;color:#fff}
+#owui{display:none}body.other>*:not(#owui):not(.rend):not(#joy):not(#toast):not(script){display:none!important}body.other #owui{display:block}
+#owtop{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;z-index:6;color:#e0d0ff;font-size:18px;text-shadow:0 1px 3px #000}
+#owchips{position:fixed;left:0;right:0;top:calc(54px + env(safe-area-inset-top));display:flex;gap:6px;overflow-x:auto;padding:4px 8px;z-index:6;touch-action:pan-x}#owchips button{flex:none;font-size:13px}
+#owacts{position:fixed;left:8px;right:8px;top:calc(104px + env(safe-area-inset-top));display:flex;gap:6px;justify-content:center;z-index:6}#owui button{background:#2c1c50ee;border:2px solid #9a7ae0;color:#fff;border-radius:12px;padding:8px 14px}#owui button.on{background:#7a5cc8}
+#owturn,#owplace{display:none}#owdrive{display:none;position:fixed;right:18px;bottom:calc(60px + env(safe-area-inset-bottom));width:104px;height:104px;border-radius:50%!important;z-index:6;font-size:15px}
 #arenab{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(250px + env(safe-area-inset-bottom));z-index:6;background:#a02818;border:3px solid var(--gold);border-radius:14px;padding:12px 22px;font-size:17px;color:#fff}
 #arenaui{display:none}body.arena>*:not(#arenaui):not(.rend):not(script){display:none!important}body.arena #arenaui{display:block}
 #artop{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;z-index:7;color:#fff;text-shadow:0 1px 3px #000}#arscore{font-size:19px;font-weight:700;white-space:pre}#armsg{font-size:17px;color:#ffd84a;min-height:22px}
@@ -153,11 +161,13 @@ body.tall #atk{right:14px;bottom:calc(176px + env(safe-area-inset-bottom))}body.
 <body>
 <div id="top"><div id="res"></div><div id="vit"></div></div>
 <div id="quest"></div><div id="season"><span id="stext"></span><button id="sgo">Start now</button></div>
-<div id="toast"></div><button id="turnb">Turn</button><button id="arenab">Enter arena</button>
+<div id="toast"></div><button id="cargob">Cargo</button><button id="unloadb">Unload</button><div id="binb"></div>
+<div id="owui"><div id="owtop"><b>Other world</b><button id="owexit">Exit</button></div><div id="owchips"></div>
+<div id="owacts"><button id="owturn">Turn</button><button id="owplace">Place</button><button id="owroad">Road</button><button id="owremove">Remove</button></div><button id="owdrive">Drive</button></div><button id="turnb">Turn</button><button id="arenab">Enter arena</button>
 <div id="arenaui"><div id="artop"><div><div id="arscore"></div><div id="armsg" role="status"></div></div><button id="arexit">Exit</button></div>
 <div id="arjoy" role="application" aria-label="Driving joystick"><div id="arknob"></div></div><button id="arreset">Reset</button><div id="arhelp">Up gas, down brake. In air: flip and spin</div></div>
 <canvas id="mini" role="button" aria-label="Open world map"></canvas>
-<button id="topo" aria-pressed="false">Topo</button><button id="reachb" aria-pressed="false">Reach</button><button id="viewb" aria-pressed="false">View</button><div id="reachinfo"></div>
+<button id="topo" aria-pressed="false">Topo</button><button id="reachb" aria-pressed="false">Reach</button><button id="viewb" aria-pressed="false">View</button><button id="otherb">Other</button><div id="reachinfo"></div>
 <button id="mng"></button><button id="snapb"></button><div id="joy"><div id="knob"></div></div>
 <button id="act">Act</button><button id="atk">Attack</button><button id="eatb" class="mini-act">Eat</button><button id="wieldb" class="mini-act">Wield</button><div id="wlist" role="listbox" aria-label="Weapons"></div><button id="dis">Dismount</button><button id="whistle">Whistle</button><button id="blockb">Block</button><button id="shoot">Shoot</button>
 <div id="menu"><button data-m="map">Map</button><button data-m="build">Build</button><button data-m="craft">Craft</button><button data-m="bag">Bag</button><button data-m="village">Village</button><button data-m="people">People</button><button data-m="family">Family</button><button data-m="realm">Realm</button><button data-m="help">Help</button></div>
@@ -643,7 +653,7 @@ function wearArmor(g,w,hc){const u=g.userData;hc=hc||hcOf(w);const hk=w&&w.helm,
   if(slot==='boots')for(const l of[u.shinL,u.shinR])put(l,p=>p.add(tube(.12,.108,.22),c,0,-.245,0).add(ball(.114),d,0,-.352,.052,0,0,0,1,.66,1.58))}}
 
 /* ---------- state ---------- */
-function fresh(){return{atv:null,driving:false,v:2,world:WORLD,map:3,chest:{},sacks:[],sdays:3,realm:null,used:{},awear:{},sites:[],walls:{},snap:true,claim:{},autoBuild:false,selfCraft:true,selfTier:'st',wield:'',bowOff:false,ward:{},hasHood:0,gear:{},wear:{},arrows:0,iarrows:0,roads:{},egg:0,milk:0,wool:0,flax:0,carrot:0,cabbage:0,onion:0,apple:0,pear:0,plum:0,thread:0,lincloth:0,woolcloth:0,riding:false,copper:0,iron:0,cubar:0,irbar:0,meat:0,fish:0,cmeat:0,cfish:0,gstalk:0,fstalk:0,gseed:0,fseed:0,cseed:0,bseed:0,oseed:0,mushroom:0,herb:0,manure:0,fert:0,feed:0,berry:0,grain:0,pack:0,full:200,stash:{t:{},x:{},m:{},p:{}},cook:{r:'roast',n:10},meals:{},buff:{},cavesFound:{},look:null,points:[],guide:null,plants:{madder:0,woad:0,weld:0},pots:{red:0,blue:0,yellow:0,green:0},home:null,seen:{},found:{},towns:[0,1,2,3,4].map(()=>({trust:0,got:[]})),wood:0,stone:0,food:0,hide:0,coin:0,seeds:0,x:0,z:6,hp:100,hunger:100,stam:100,t:.3,day:0,
+function fresh(){return{mow:null,truck:null,veh:'atv',other:{b:[],roads:[]},atv:null,driving:false,v:2,world:WORLD,map:3,chest:{},sacks:[],sdays:3,realm:null,used:{},awear:{},sites:[],walls:{},snap:true,claim:{},autoBuild:false,selfCraft:true,selfTier:'st',wield:'',bowOff:false,ward:{},hasHood:0,gear:{},wear:{},arrows:0,iarrows:0,roads:{},egg:0,milk:0,wool:0,flax:0,carrot:0,cabbage:0,onion:0,apple:0,pear:0,plum:0,thread:0,lincloth:0,woolcloth:0,riding:false,copper:0,iron:0,cubar:0,irbar:0,meat:0,fish:0,cmeat:0,cfish:0,gstalk:0,fstalk:0,gseed:0,fseed:0,cseed:0,bseed:0,oseed:0,mushroom:0,herb:0,manure:0,fert:0,feed:0,berry:0,grain:0,pack:0,full:200,stash:{t:{},x:{},m:{},p:{}},cook:{r:'roast',n:10},meals:{},buff:{},cavesFound:{},look:null,points:[],guide:null,plants:{madder:0,woad:0,weld:0},pots:{red:0,blue:0,yellow:0,green:0},home:null,seen:{},found:{},towns:[0,1,2,3,4].map(()=>({trust:0,got:[]})),wood:0,stone:0,food:0,hide:0,coin:0,seeds:0,x:0,z:6,hp:100,hunger:100,stam:100,t:.3,day:0,
  tools:{},builds:[],folk:[],gone:{},q:0,stats:{wood:0},name:pick(NAMES_M),sex:'m',age:18,gen:1,spouse:null,kids:[],rep:0,nextId:1}}
 let S=fresh(),running=false,placing=null;
 
@@ -880,7 +890,7 @@ for(const k in KIND){const K=KIND[k];K.meshes=K.parts.map(([g,c])=>{if(typeof g=
  K.meshes.forEach((m,j)=>m.count=k==='tree'?treeCount(i,j>>1):i);}
 function treeCount(n,sp){let c=0;for(let i=0;i<n;i++)if(treeSp(i)===sp)c++;return c}
 let cullDirty=true,cullAt=null;
-function drawNode(n){const K=KIND[n.k],g=!!K.cave||S.gone[n.id]!==undefined;
+function drawNode(n){const K=KIND[n.k],g=!!K.cave||S.gone[n.id]!==undefined||!!n.ow;
  n.m=K.parts.map(([,,y],j)=>{let s=g?0:n.s;if(season()===3&&((n.k==='bush'&&j===1)||DYE[n.k]))s=0;
   if(n.k==='tree'){const sp=treeSp(n.i);if((j>>1)!==sp)return null;if(season()===3&&sp&&j%2)s=0}
   if(!s)return null;dummy.position.set(n.x,height(n.x,n.z)+y*n.s,n.z);dummy.scale.setScalar(s);dummy.rotation.set(0,n.i,0);dummy.updateMatrix();return dummy.matrix.clone()});
@@ -1834,8 +1844,8 @@ let target=null,cool=0;
 function findTarget(){
  if(S.under!==undefined)return caveTarget();
  const x=S.x,z=S.z;
- if(S.driving)return{t:'atvoff',label:'Exit ATV'};
- if(S.atv&&dist(x,z,S.atv.x,S.atv.z)<5)return{t:'atvon',label:'Drive ATV'};
+ if(S.driving)return{t:'atvoff',label:'Exit '+VEH[vk()].n};
+ {const k=nearVeh();if(k)return{t:'atvon',k,label:'Drive '+VEH[k].n}}
  if(mySeat)return{t:'stand',label:'Stand'};
  {const q=!placing&&!paving&&!walling&&nearSeat();if(q)return{t:'sit',seat:q,label:'Sit'}}
  if(paving)return{t:'stoproad',label:'Stop road'};
@@ -1875,7 +1885,7 @@ function findTarget(){
  return{t:'idle',label:'Act'};
 }
 function attackTarget(){let best=null,bd=1e9;for(const a of animals){if(a.dead)continue;const d=dist(S.x,S.z,a.x,a.z);if(d<(a.k==='wolf'?3:4)&&d<bd){bd=d;best=a}}return best}
-function attack(){if(S.driving)return;if(S.under!==undefined)return carried(caveAttack);return carried(()=>attack_())}
+function attack(){if(OW)return;if(S.driving)return;if(S.under!==undefined)return carried(caveAttack);return carried(()=>attack_())}
 function attack_(){
  if(!running||cool>0||sheetOpen||placing||paving||walling)return;
  const a=attackTarget(),wk=weaponK();cool=.45;swingT=.4;
@@ -1888,7 +1898,7 @@ function attack_(){
  a.hp-=dmg;gain(meSt(),'hunt',.5);gain(meSt(),'fight',.3);beep(140,.2);wearTool(wk);
  if(a.hp<=0)killAnimal(a);else{toast('Hit!');hurt(a)}
  hud();save()}
-function act(){return carried(()=>act_())}
+function act(){if(OW)return;return carried(()=>act_())}
 function act_(){
  if(!running||cool>0||sheetOpen)return;
  const g=findTarget();cool=.45;swingT=.4;
@@ -1901,7 +1911,7 @@ function act_(){
  if(g.t==='cin')return enterCave(g.ci);
  if(g.t==='cout')return leaveCave();
  if(g.t==='vein')return mineVein(g.v);
- if(g.t==='atvon')return driveAtv();
+ if(g.t==='atvon')return driveAtv(g.k);
  if(g.t==='atvoff')return leaveAtv();if(g.t==='sit'){mySeat=g.seat;S.x=g.seat.x;S.z=g.seat.z;hero.rotation.y=g.seat.a;target={t:'stand',label:'Stand'};$('act').textContent='Stand';return}if(g.t==='stand'){mySeat=null;standUp(hero);return}
  if(g.t==='place')return place();
  if(g.t==='work'){if(needsBuilder(g.st))return toast('Needs builders.');if(!S.tools.hammer)return toast('Craft a hammer first.');if(!tire(3))return;hold(hero,'hammer',1);heroT=1.6;gain(meSt(),'build',.4);addWork(g.st,1);wearTool('hammer');beep(260,.1);return}
@@ -2880,6 +2890,7 @@ function open_(m){
   h+='<div class="head">For settlers</div>';if(!S.folk.length)h+=row('No settlers yet.','Recruit from towns.');S.folk.forEach(f=>h+=row(f.name,f.clothed?'Well dressed. Works harder.':'Needs 2 linen cloth.',btn('cloth:'+f.id,f.clothed?'Done':'Sew',f.clothed||S.lincloth<2)))}
  if(m==='barn'){title='Barn';const act_=(k,n,sub)=>row(n,sub+(SELL[k]?worth('g',k):''),btn('barn:'+k,'Make '+barnMax(k),!barnMax(k)));
   h='<div class="head">Threshing floor</div>'+act_('gstalk',`Grain stalks (${S.gstalk})`,'Gives grain, grain seed.')+act_('fstalk',`Flax stalks (${S.fstalk})`,'Gives flax, flax seed.')+'<div class="head">Compost table</div>'+act_('fert',`Fertilizer (${S.fert})`,`4 manure each. Manure ${S.manure}.`)+'<div class="head">Feed table</div>'+act_('feed',`Animal feed (${S.feed})`,`6 per mix: 2 grain, 1 cabbage, 1 carrot.`)+row('Farmhand',S.folk.some(f=>f.job==='barn')?'Works here daily.':'Assign in People.')}
+ if(m==='cargo'){title='Truck cargo';h=cargoPanel()}
  if(m==='manage'){title='Manage';h=managePanel()}
  if(m==='cave'){title='Cave';h=minePanel(caveNo)}
  if(m==='mine'){title='Mine';h=mineB?minePanel(mineB.cave)+row('Demolish','Back: '+costText(refund('mine'))+'.',btn('mdemo','Demolish')):''}
@@ -2912,7 +2923,7 @@ function open_(m){
  if(m==='vendor'&&!hostile(townI)&&vend==='dealer'){title=TOWNS[townI].n+' Animals';meet(`v${townI}-dealer`);h=row(`<button class="nm" data-a="card:o:v${townI}-dealer">${outsider(`v${townI}-dealer`).name}</button>`,'Animal dealer. Tap name.')+row('Your coin',String(S.coin));for(const k of DEALER[townI]){const A=STOCKS[k],pens=S.builds.filter(b=>b.k===A.pen),room=pens.some(b=>(b.n||0)<PENS[A.pen].cap);
    h+=row(A.n,`${A.price} coin. ${room?'Goes to your '+BUILD[A.pen].n.toLowerCase()+'.':pens.length?'Pen is full.':'Build '+BUILD[A.pen].n.toLowerCase()+' first.'}`,btn('animal:'+k,'Buy',!room||S.coin<A.price),pic('a:'+k))}
    h+=row(`Animal feed (${Math.floor(S.feed)})`,`${SELL.feed*2} coin each.`,btn('feedbuy:5','Buy 5',S.coin<SELL.feed*10)+btn('feedbuy:20','Buy 20',S.coin<SELL.feed*40))}
- if(m==='inside'){const r=insideInfo();title=r.title;h=`<img class="inside" alt="Inside view" src="${r.img}">`+r.rows;if(r.hot)h=h.replace(/(<img class="inside"[^>]*>)/,`<div class="hearth">$1<button data-a="fire" aria-label="Fireplace" style="left:${r.hot[0]}%;top:${r.hot[1]}%"></button></div>`)}
+ if(m==='inside'){const r=insideInfo();title=r.title;h=`<img class="inside" alt="Inside view" src="${r.img}">`+r.rows;if(r.hot)h=h.replace(/(<img class="inside"[^>]*>)/,`<div class="hearth">$1<button data-a="${r.hotA}" aria-label="${r.hotA==='win'?'Window':'Fireplace'}" style="left:${r.hot[0]}%;top:${r.hot[1]}%"></button></div>`)}
  if(m==='dye'){title='Dye house';h=row('Plants',Object.keys(DYE).map(k=>DYE[k]+' '+S.plants[k]).join(', '));
   for(const k in POT)h+=row(`${CLOTH[k][0]} dye (${S.pots[k]})`,'Needs '+costText(POT[k])+'.',btn('pot:'+k,'Make',!canPot(k)));
   const have=Object.keys(S.pots).filter(k=>S.pots[k]>0),opts=(who,cur)=>have.map(k=>btn(`use:${who}:${k}`,CLOTH[k][0],cur===k)).join('');
@@ -2949,7 +2960,7 @@ $('sheet').addEventListener('input',e=>{if(e.target.id==='xn'&&xfer){xfer.n=Math
  if(e.target.id!=='kn'||!cookSel)return;carried(()=>{cookN=clamp(+e.target.value.replace(/\D/g,'')||1,1,Math.max(1,cookMax(cookSel)));$('kneed').textContent='Needs '+costText(cookCost(cookSel,cookN))})});
 function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest('#pick .row')?.querySelector('[data-a]:not(:disabled)')||e.target,a=hit.dataset.a;if(!a)return;const[c,x,y]=a.split(':');const m=sheetOpen,sc=$('sheet').scrollTop;
  if(c==='btab'){bTab=x;bSel='';open('build');$('sheet').scrollTop=sc;return}if(c==='bsel'){bSel=x;open('build');$('sheet').scrollTop=sc;return}
- if(c==='fire')return fireTap();
+ if(c==='fire')return fireTap();if(c==='win')return winTap();
  if(c==='x')return close();
  if(c==='wcat'){const[k,cat]=x.split('.');wsCat[k]=cat}
  if(c==='meart'&&can({wood:2,stone:1})){pay({wood:2,stone:1});S.arrows+=5;toast('+5 arrows');beep(600,.2)}
@@ -2972,6 +2983,7 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='xclose')xfer=null;
  if(c==='xq'&&xfer)xfer.n=x==='all'?1e9:xfer.n+ +x;
  if(c==='xgo')xferGo();
+ if(c==='tload'||c==='tdrop'){const[,y,k,n]=a.split(':');(c==='tload'?cargoLoad:cargoDrop)(y,k,+n)}
  if(c==='gm'){const f=S.folk.find(f=>f.id===+x);if(f){giveMeal(f,y);save()}}
  if(c==='labels'){S.labels=S.labels===false;signKey='';marks();save()}
  if(c==='slyes'){close();S.t>.6||S.t<.2?sleep():toast('Too early. Come at dusk.');save();return}
@@ -3323,18 +3335,18 @@ function insideInfo(){const x=insideAt;let kind,title,people=[],extra='';
  const home=x.town||x.b.k==='house'||x.b.k==='hall';
  let rows=!x.town&&home?houseRows(x.b):`<div class="head">${home?'Lives here':'Works here'}</div>`+(people.length?people.map(r=>row(r.name+(r.tag?' ('+r.tag+')':''),who(r.sex,r.age))).join(''):row('Nobody.',home?'Empty beds.':'Assign in People.'));
  const img=shot(room(kind,people),640,400,V(.22,.5,1),.66,V(0,.9,-.6));
- let hot=null;if(!x.town&&x.b.k==='hall'){const q=V(2.7,.75,-2.1).project(pcam);hot=[(q.x+1)*50,(1-q.y)*50]}
- return{title,img,hot,rows:rows+extra}}
+ let hot=null,hotA='fire';if(!x.town&&['hall','lumber','store'].includes(x.b.k)){const q=(x.b.k==='hall'?V(2.7,.75,-2.1):V(1.2,1.7,-2.66)).project(pcam);hot=[(q.x+1)*50,(1-q.y)*50];if(x.b.k!=='hall')hotA='win'}
+ return{title,img,hot,hotA,rows:rows+extra}}
 function openInside(x){insideAt=x;xfer=null;assigning=false;open('inside')}
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
-function tapWorld(px,py){if(!running||placing||sheetOpen)return;ndc.set(px/innerWidth*2-1,1-py/innerHeight*2);ray.setFromCamera(ndc,cam);
+function tapWorld(px,py){if(!running||placing||sheetOpen||OW)return;ndc.set(px/innerWidth*2-1,1-py/innerHeight*2);ray.setFromCamera(ndc,cam);
  if(paving>0)return tapGround();
  const hit=ray.intersectObjects([...S.builds.filter(b=>b.mesh&&!BUILD[b.k].furn&&b.k!=='farm'&&b.k!=='garden'&&!isPen(b.k)&&!isTree(b.k)&&b.k!=='mine'&&b.k!=='barn').map(b=>b.mesh),...townHouses],true)[0];if(!hit)return;
  let o=hit.object;while(o){const b=S.builds.find(b=>b.mesh===o);if(b)return openInside({b});if(o.userData.town)return openInside({town:o.userData.town});o=o.parent}}
 
 /* ---------- input ---------- */
 const keys={};let jx=0,jy=0,yaw=0,swingT=0;
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=1;if(e.code==='Space'){e.preventDefault();if(!e.repeat)act()}if(e.code==='Escape')closeMap();if(e.code==='KeyM'&&running){sheetOpen==='map'?closeMap():(close(),openMap())}});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=1;if(e.code==='Space'){e.preventDefault();if(!e.repeat)act()}if(e.code==='Escape')closeMap();if(e.code==='KeyM'&&running&&!OW){sheetOpen==='map'?closeMap():(close(),openMap())}});
 addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 const joy=$('joy'),knob=$('knob');let jid=null;
 const JOYS=[['Small',.8],['Medium',1],['Large',1.25],['Extra large',1.5]];
@@ -3390,7 +3402,7 @@ function removeArrow(i){const f=flying[i];f.g.parent&&f.g.parent.remove(f.g);f.g
 function clearArrows(){while(flying.length)removeArrow(0);draw_=null;whirl.removeFromParent();aimRing.visible=false}
 function aimTarget(){const h=draw_.face;let best=null,bs=1e9;for(const a of animals){if(a.dead)continue;const d=dist(S.x,S.z,a.x,a.z);if(d>24)continue;const off=Math.abs(Math.atan2(Math.sin(Math.atan2(a.x-S.x,a.z-S.z)-h),Math.cos(Math.atan2(a.x-S.x,a.z-S.z)-h)));if(off>1.1)continue;const sc=d+off*10;if(sc<bs){bs=sc;best=a}}return best}
 function drawStart(){return carried(()=>drawStart_())}
-function drawStart_(){if(!running||sheetOpen||draw_||cool>0)return;
+function drawStart_(){if(OW||!running||sheetOpen||draw_||cool>0)return;
  if(inHand()==='sling'){if(S.stone<1)return toast('No stones. Mine some.');if(S.stam<3)return toast('Too tired. Rest.');draw_={sling:1,p:0,spin:0,hum:0,face:hero.rotation.y,target:null};hold(hero,'');hero.add(whirl);whirl.position.set(.1,2.15,0);beep(220,.15);return}
  if(!S.tools.bow||S.bowOff)return;if(S.arrows+S.iarrows<1)return toast('No arrows. Craft some.');if(S.stam<3)return toast('Too tired. Rest.');draw_={p:0,face:hero.rotation.y,target:null};hold(hero,'bow',1);beep(220,.15)}
 function drawEnd(fire){return carried(()=>drawEnd_(fire))}
@@ -3522,7 +3534,7 @@ function step(dt){
  if(keys.KeyQ)yaw+=dt*2;if(keys.KeyE)yaw-=dt*2;
  const len=Math.hypot(mx,mz);
  if(len>.1){if(len>1){mx/=len;mz/=len}
-  const dx=mx*Math.cos(yaw)+mz*Math.sin(yaw),dz=-mx*Math.sin(yaw)+mz*Math.cos(yaw),road=roadAt(rkey(S.x,S.z)),sp=(S.driving?19:S.riding?11.5:(S.hunger>0?7:4)*(1-armorSum(S.wear,1)))*(blocking?.5:1)*(S.buff.tart>0||S.buff.salad>0?1.3:1)*(draw_?.4:1)*(road?ROADS[road].speed:1)*dt;
+  const dx=mx*Math.cos(yaw)+mz*Math.sin(yaw),dz=-mx*Math.sin(yaw)+mz*Math.cos(yaw),road=roadAt(rkey(S.x,S.z)),sp=(S.driving?VEH[vk()].sp:S.riding?11.5:(S.hunger>0?7:4)*(1-armorSum(S.wear,1)))*(blocking?.5:1)*(S.buff.tart>0||S.buff.salad>0?1.3:1)*(draw_?.4:1)*(road?ROADS[road].speed:1)*dt;
   const stuck=S.driving||solid(S.x,S.z);
   if(paving>0){const ax=S.x+dx*1.1,az=S.z+dz*1.1;if(Math.abs(ax-riverAt(ax,az))<4.8&&!onBridge(az))paveAt(ax,az)}
   if(stuck||!solid(S.x+dx*sp,S.z))S.x=clamp(S.x+dx*sp,-HALF,HALF);
@@ -3604,6 +3616,7 @@ function draw(){
  for(const r of caveRoofs)r.g.visible=!running||dist(S.x,S.z,r.c.x,r.c.z)>13;
  if(S){cullNodes();for(const t of TOWNS)t.g.visible=dist(S.x,S.z,t.x,t.z)<175}
  if(S){lightStep(day);if(!running&&atvG)atvG.visible=false}
+ if(OW){scene.background.setHex(0x3a2466);scene.fog.color.setHex(0x3a2466)}
  ren.render(scene,cam)}
 const py0=()=>height(0,6);
 /* ---------- lights: every fixture glows after dusk, the nearest few cast real light ---------- */
@@ -3717,18 +3730,11 @@ function makeAtv(){const g=new THREE.Group(),M=(geo,c,x,y,z,o)=>{const m=new THR
   for(let i=0;i<10;i++){const a=i*Math.PI/5,t=new THREE.Mesh(new THREE.BoxGeometry(.9,.18,.34),new THREE.MeshLambertMaterial({color:0x2a2a2c}));t.position.set(0,Math.sin(a)*1.15,Math.cos(a)*1.15);t.rotation.x=-a+Math.PI/2;w.add(t)}}
  return g}
 const overBuild=(x,z)=>S.builds.some(b=>b.k!=='farm'&&b.k!=='garden'&&!BUILD[b.k].light&&!BUILD[b.k].furn&&!isPen(b.k)&&!isTree(b.k)&&dist(x,z,b.x,b.z)<BUILD[b.k].r+.8);
-function summonAtv(){const b=S.builds.find(o=>o.k==='hall');if(!b||S.driving)return;const a=b.r||0;S.atv={x:clamp(b.x-Math.sin(a)*8,-HALF+4,HALF-4),z:clamp(b.z-Math.cos(a)*8,-HALF+4,HALF-4),r:a};close();toast('Something rumbles behind the house.');beep(90,.6);save()}
-function driveAtv(){S.riding=false;S.driving=true;S.x=S.atv.x;S.z=S.atv.z;hero.rotation.y=S.atv.r;toast('Engine on.');beep(110,.5);save()}
-function leaveAtv(){const a=S.atv;a.x=S.x;a.z=S.z;a.r=hero.rotation.y;S.driving=false;atvLift=0;S.x=clamp(S.x+Math.cos(a.r)*3.6,-HALF,HALF);S.z=clamp(S.z-Math.sin(a.r)*3.6,-HALF,HALF);toast('Parked.');save()}
-function atvStep(dt,moving){document.body.classList.toggle('driving',!!S.driving);
- if(!S.atv){if(atvG)atvG.visible=false;return}if(!atvG){atvG=makeAtv();scene.add(atvG)}atvG.visible=true;
- if(S.driving){S.atv.x=S.x;S.atv.z=S.z;S.atv.r=hero.rotation.y;
-  if(moving){atvWheels.forEach(w=>w.rotation.x+=dt*14);for(const a of animals)if(!a.dead&&dist(S.x,S.z,a.x,a.z)<3.4){killAnimal(a);beep(140,.2)}}}
- const a=S.atv;atvLift+=((S.driving&&overBuild(a.x,a.z)?4.2:0)-atvLift)*Math.min(1,dt*5);
- atvG.position.set(a.x,walkY(a.x,a.z)+(S.driving?atvLift:0),a.z);atvG.rotation.y=a.r;
- if(S.driving){hero.position.set(a.x-Math.sin(a.r)*.5,atvG.position.y+1.85,a.z-Math.cos(a.r)*.5);const u=hero.userData;u.legL.rotation.set(-1.5,0,-.15);u.legR.rotation.set(-1.5,0,.15);u.shinL.rotation.x=u.shinR.rotation.x=1.4;u.armL.rotation.x=u.armR.rotation.x=-1.1}}
 /* two quick taps on the fireplace inside the leader's house */
-function fireTap(){const n=performance.now();fireTaps=n-fireAt<900?fireTaps+1:1;fireAt=n;beep(320,.08);if(fireTaps>=2){fireTaps=0;summonAtv()}}
+function fireTap(){const n=performance.now();fireTaps=n-fireAt<900?fireTaps+1:1;fireAt=n;beep(320,.08);if(fireTaps>=2){fireTaps=0;summonVeh('atv',S.builds.find(o=>o.k==='hall'))}}
+/* two quick taps on a workshop window */
+let winTaps=0,winAt=0;
+function winTap(){const n=performance.now();winTaps=n-winAt<900?winTaps+1:1;winAt=n;beep(360,.08);const b=insideAt&&insideAt.b;if(winTaps>=2&&b){winTaps=0;summonVeh(b.k==='store'?'truck':'mow',b)}}
 
 /* ---------- damage pulse: the edge facing the attacker, or all four when the harm is internal ---------- */
 const DMG={t:0,b:0,l:0,r:0},dmgEl={};let hpWas=null,hitFrom=0;
@@ -3778,7 +3784,7 @@ function arBuild(){const sc=new THREE.Scene();sc.background=new THREE.Color(0x14
   g.position.set(x,0,z);g.rotation.y=r;sc.add(g);arCars.push({g,x,z,flat:false})});
  return sc}
 function arTruck(){const keep=atvWheels,body=makeAtv(),wheels=atvWheels;atvWheels=keep;const outer=new THREE.Group(),inner=new THREE.Group();outer.rotation.order='YXZ';inner.position.y=-2;inner.add(body);outer.add(inner);return{outer,inner,wheels}}
-function enterArena(){if(AR||!S.driving)return;if(!arScene)arScene=arBuild();const t=arTruck();arScene.add(t.outer);
+function enterArena(){if(AR||OW||!S.driving||vk()!=='atv')return;if(!arScene)arScene=arBuild();const t=arTruck();arScene.add(t.outer);
  t.inner.add(hero);hero.position.set(0,1.85,-.5);hero.rotation.set(0,0,0);const u=hero.userData;u.legL.rotation.set(-1.5,0,-.15);u.legR.rotation.set(-1.5,0,.15);u.shinL.rotation.x=u.shinR.rotation.x=1.4;u.armL.rotation.x=u.armR.rotation.x=-1.1;
  arCars.forEach(c=>{c.flat=false;c.g.scale.y=1});
  AR={t,x:-50,z:0,y:0,a:Math.PI/2,v:0,vx:0,vy:0,vz:0,air:false,air_t:0,pitch:0,roll:0,jx:0,jy:0,crash:null,latch:false,flip:0,spin:0,auto:0,score:0,msg:'Hit the ramps!',msgT:3,keys:{},cam:null,reset:0};
@@ -3850,7 +3856,118 @@ $('arreset').addEventListener('click',arReset);
 const arKey={ArrowUp:'gas',ArrowDown:'brake',ArrowLeft:'left',ArrowRight:'right',KeyW:'gas',KeyS:'brake',KeyA:'left',KeyD:'right'};
 for(const[ev,v]of[['keydown',true],['keyup',false]])addEventListener(ev,e=>{if(AR&&arKey[e.code]){e.preventDefault();AR.keys[arKey[e.code]]=v}});
 addEventListener('blur',()=>{if(AR){AR.keys={};arStick(0,0)}});
-function loop(now){const dt=Math.min((now-last)/1000||0,.05);last=now;if(AR){if(!document.hidden)arenaStep(dt)}else{if(running&&!sheetOpen&&!document.hidden)step(dt);miniStep(dt);dmgStep(dt,now);$('arenab').style.display=running&&!sheetOpen&&S.driving&&S.under===undefined&&nearCave(S.x,S.z,11)?'block':'none'}draw();requestAnimationFrame(loop)}
+/* ---------- extraordinary vehicles: ATV, tree mower, box truck ---------- */
+const VEH={atv:{n:'ATV',sp:19,side:3.6,near:5},mow:{n:'Tree mower',sp:11,side:3.6,near:5.5},truck:{n:'Box truck',sp:14,side:4,near:6.5}};
+const vk=()=>S.veh||'atv',vehG={},BIN=1000;
+const mowMax=()=>Math.floor(BIN/(W.wood||1));
+function partsOf(g){const M=(geo,c,x,y,z,o)=>{const m=new THREE.Mesh(geo,o||new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
+ return{M,B:(w,h,d,c,x,y,z)=>M(new THREE.BoxGeometry(w,h,d),c,x,y,z),wheel:(x,y,z,r,w)=>{const q=new THREE.Group();q.position.set(x,y,z);g.add(q);
+  const add=(geo,c)=>{const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:c}));m.rotation.z=Math.PI/2;q.add(m)};add(new THREE.CylinderGeometry(r,r,w,20),0x1c1c1e);add(new THREE.CylinderGeometry(r*.5,r*.5,w+.05,12),0x9aa0aa);add(new THREE.CylinderGeometry(r*.14,r*.14,w+.12,8),0x333338);
+  for(let i=0;i<10;i++){const a=i*Math.PI/5,t=new THREE.Mesh(new THREE.BoxGeometry(w+.04,.14,r*.3),new THREE.MeshLambertMaterial({color:0x2a2a2c}));t.position.set(0,Math.sin(a)*r,Math.cos(a)*r);t.rotation.x=-a+Math.PI/2;q.add(t)}return q}}}
+function makeMower(){const g=new THREE.Group(),{M,B,wheel}=partsOf(g),yellow=0xe0a818,dark=0x222226,steel=0x8a9098;
+ B(2.6,.9,4.4,yellow,0,1.5,-.4);B(2.2,.8,1.6,yellow,0,2.3,-1.8);B(1.2,.3,1,0x2a1a10,0,2.1,-.2);B(1.2,.9,.25,0x2a1a10,0,2.6,-.75);
+ for(const x of[-1,1])for(const z of[-.9,.8])B(.12,1.9,.12,dark,x,2.9,z);B(2.3,.18,2,yellow,0,3.9,-.05);M(new THREE.SphereGeometry(.18,10,8),0,0,4.12,-.05,new THREE.MeshBasicMaterial({color:0xff8a10}));
+ for(const x of[-.5,.5])M(new THREE.CylinderGeometry(.13,.13,1.4,10),dark,x,3.2,-2.3);
+ for(let i=-4;i<=4;i++)B(.16,.5,.06,i%2?dark:yellow,i*.3,1.5,1.83);
+ for(const x of[-1.1,1.1]){const a=B(.24,.24,2,steel,x,1.35,2.6);a.rotation.x=.18}
+ /* cutting drum with teeth, and two saw discs */
+ const drum=new THREE.Group();drum.position.set(0,1,3.7);g.add(drum);const d=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,4,16),new THREE.MeshLambertMaterial({color:0x55585e}));d.rotation.z=Math.PI/2;drum.add(d);
+ for(let i=0;i<48;i++){const a=i*2.4,t=new THREE.Mesh(new THREE.ConeGeometry(.13,.42,4),new THREE.MeshLambertMaterial({color:0xc8ccd2})),x=-1.9+(i/47)*3.8;t.position.set(x,Math.sin(a)*.66,Math.cos(a)*.66);t.rotation.x=Math.PI/2-a;drum.add(t)}
+ B(4.3,.16,1.1,yellow,0,1.78,3.6);for(const x of[-2.15,2.15])B(.16,1.3,1.2,yellow,x,1.2,3.65);
+ const saws=[];for(const x of[-2.35,2.35]){const s=new THREE.Group();s.position.set(x,.55,3.9);g.add(s);s.add(new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.07,24),new THREE.MeshLambertMaterial({color:0xb8bcc4})));
+  for(let i=0;i<14;i++){const a=i*Math.PI/7,t=new THREE.Mesh(new THREE.ConeGeometry(.1,.3,3),new THREE.MeshLambertMaterial({color:0xd8dce2}));t.position.set(Math.cos(a)*.8,0,Math.sin(a)*.8);t.rotation.set(0,-a,-Math.PI/2);s.add(t)}saws.push(s)}
+ g.userData={wheels:[wheel(-1.75,1,-1.6,1,.8),wheel(1.75,1,-1.6,1,.8),wheel(-1.75,.85,1.2,.85,.7),wheel(1.75,.85,1.2,.85,.7)],drum,saws,seat:{y:1.75,z:-.25}};return g}
+function makeTruck(){const g=new THREE.Group(),{M,B,wheel}=partsOf(g),red=0xa82820,white=0xe8e6de,dark=0x202024,steel=0x8a9098,glass=0x8cc8e8;
+ B(2.9,.4,9.6,dark,0,1.25,-.4);
+ /* open-window cab */
+ B(3.2,1.2,2.6,red,0,1.95,3.1);B(3,.5,.7,red,0,1.7,4.6);for(const x of[-1.52,1.52])for(const z of[1.9,4.2])B(.16,1.5,.16,red,x,3.3,z);B(3.2,.22,2.6,red,0,4.1,3.05);B(3.2,1.5,.12,red,0,3.3,1.85);
+ for(const x of[-1.55,1.55]){B(.06,.06,2.2,steel,x,3,3.05);B(.1,.45,.3,dark,x*1.18,3,4.25)}
+ B(3.1,.3,.25,steel,0,1.3,4.98);for(let i=0;i<5;i++)B(1.8,.07,.06,steel,0,1.5+i*.14,4.97);for(const x of[-1.15,1.15]){M(new THREE.SphereGeometry(.2,10,8),0,x,1.85,4.92,new THREE.MeshBasicMaterial({color:0xfff0b0}));B(.3,.22,.08,0xc01808,x,1.5,-5.22)}
+ /* cargo box with ribbed sides and barn doors */
+ B(3.5,3.3,6.4,white,0,3.15,-1.9);for(const x of[-1.77,1.77]){for(let z=-4.8;z<=1;z+=.72)B(.05,3.2,.07,0xc4c2ba,x,3.15,z);B(.06,.45,6.4,red,x,2.4,-1.9)}B(3.6,.14,6.5,steel,0,4.85,-1.9);B(3.6,.16,6.5,steel,0,1.5,-1.9);
+ B(.07,3.1,.05,dark,0,3.15,-5.12);for(const x of[-.3,.3]){B(.08,2.6,.06,steel,x,3.1,-5.13);B(.4,.08,.07,steel,x,2.6,-5.15)}
+ g.userData={wheels:[wheel(-1.7,.85,3.6,.85,.55),wheel(1.7,.85,3.6,.85,.55),wheel(-1.7,.85,-1.9,.85,.75),wheel(1.7,.85,-1.9,.85,.75),wheel(-1.7,.85,-3.7,.85,.75),wheel(1.7,.85,-3.7,.85,.75)],seat:{y:1.55,z:3}};return g}
+function makeVeh(k){if(k==='atv'){const g=makeAtv();g.userData={wheels:atvWheels,seat:{y:1.85,z:-.5}};return g}return k==='mow'?makeMower():makeTruck()}
+function summonVeh(k,b){if(!b||S.driving)return;const a=b.r||0,old=S[k]||{},d=k==='truck'?10:8;S[k]=Object.assign({},old,{x:clamp(b.x-Math.sin(a)*d,-HALF+4,HALF-4),z:clamp(b.z-Math.cos(a)*d,-HALF+4,HALF-4),r:a,hid:false});close();toast(k==='atv'?'Something rumbles behind the house.':VEH[k].n+' waits out back.');beep(90,.6);save()}
+function driveAtv(k){k=k||'atv';S.veh=k;S.riding=false;S.driving=true;const v=S[k];v.hid=false;S.x=v.x;S.z=v.z;hero.rotation.y=v.r;toast('Engine on.');beep(110,.5);save()}
+function leaveAtv(){const k=vk(),a=S[k],side=VEH[k].side;a.x=S.x;a.z=S.z;a.r=hero.rotation.y;S.driving=false;atvLift=0;if(OW)a.hid=inGarage(a);S.x=clamp(S.x+Math.cos(a.r)*side,-HALF,HALF);S.z=clamp(S.z-Math.sin(a.r)*side,-HALF,HALF);
+ const u=hero.userData;for(const p of[u.legL,u.legR,u.shinL,u.shinR,u.armL,u.armR])p.rotation.set(0,0,0);toast('Parked.');save()}
+const nearVeh=()=>{let best=null,bd=1e9;for(const k in VEH){const v=S[k];if(!v||v.hid&&!OW)continue;const d=dist(S.x,S.z,v.x,v.z);if(d<VEH[k].near&&d<bd){bd=d;best=k}}return best};
+/* the mower fells every tree its drum touches */
+function mowTrees(){const v=S.mow,x=S.x+Math.sin(hero.rotation.y)*3.4,z=S.z+Math.cos(hero.rotation.y)*3.4;v.load=v.load||0;
+ for(const n of nodes){if(n.k!=='tree'||S.gone[n.id]!==undefined||Math.abs(n.x-x)>3.2||Math.abs(n.z-z)>3.2||dist(n.x,n.z,x,z)>3)continue;
+  if(v.load>=mowMax()){if(!v.full){v.full=true;toast('Wood bin full. Unload at camp.')}return}
+  const q=Math.min(8,mowMax()-v.load);v.load+=q;v.full=false;S.stats.wood+=q;S.gone[n.id]=S.day+KIND.tree.back;n.left=KIND.tree.hits;drawNode(n);beep(150,.12)}}
+function unloadMower(){const v=S.mow;if(!v||!v.load||!atCamp())return;const fit=Math.max(0,Math.floor((chestCap()-chestLoad())/(W.wood||1)+1e-6)),n=Math.min(v.load,fit);
+ if(!n)return toast('Camp chest is full.');S.wood+=n;toChest('wood',n);v.load-=n;v.full=false;toast(`Unloaded ${n} wood.${v.load?' Chest full, '+v.load+' left.':''}`);beep(420,.3);save()}
+function atvStep(dt,moving){document.body.classList.toggle('driving',!!S.driving);
+ for(const k in VEH){const v=S[k];let g=vehG[k];if(!v){if(g)g.visible=false;continue}if(!g){g=vehG[k]=makeVeh(k);if(k==='atv')atvG=g;scene.add(g)}
+  const mine=S.driving&&vk()===k;g.visible=mine||!!OW||!v.hid;const u=g.userData;
+  if(mine){v.x=S.x;v.z=S.z;v.r=hero.rotation.y;if(moving){u.wheels.forEach(w=>w.rotation.x+=dt*14);if(!OW){for(const a of animals)if(!a.dead&&dist(S.x,S.z,a.x,a.z)<3.4){killAnimal(a);beep(140,.2)}if(k==='mow')mowTrees()}}
+   if(u.drum){u.drum.rotation.x+=dt*18;u.saws.forEach((s,i)=>s.rotation.y+=dt*(i?-22:22))}}
+  u.lift=(u.lift||0)+((mine&&!OW&&overBuild(v.x,v.z)?4.2:0)-(u.lift||0))*Math.min(1,dt*5);
+  g.position.set(v.x,walkY(v.x,v.z)+u.lift,v.z);g.rotation.y=v.r;
+  if(mine){const s=u.seat;hero.position.set(v.x+Math.sin(v.r)*s.z,g.position.y+s.y,v.z+Math.cos(v.r)*s.z);const h=hero.userData;h.legL.rotation.set(-1.5,0,-.15);h.legR.rotation.set(-1.5,0,.15);h.shinL.rotation.x=h.shinR.rotation.x=1.4;h.armL.rotation.x=h.armR.rotation.x=-1.1}}}
+/* ---------- box truck cargo ---------- */
+const cargoW=()=>{const c=S.truck&&S.truck.cargo||{};return Object.entries(c).reduce((t,[y,o])=>t+Object.entries(o).reduce((u,[k,n])=>u+itemW(y,k)*n,0),0)};
+const cargoName=(y,k)=>y==='g'?cap(LABEL[k]||k):y==='x'?gearName(k):y==='m'?MEALS[k][0]:cap(k);
+const haveOf=(y,k)=>Math.floor((y==='g'?S[k]:bagSet(y)[k])||0);
+function cargoLoad(y,k,n){const c=S.truck.cargo||(S.truck.cargo={}),o=c[y]||(c[y]={}),w=itemW(y,k)||0,fit=w?Math.floor((BIN-cargoW())/w+1e-6):1e9;n=Math.min(n,haveOf(y,k),Math.max(0,fit));
+ if(n<=0)return toast('Truck is full.');if(y==='g')S[k]-=n;else bagSet(y)[k]-=n;o[k]=(o[k]||0)+n}
+function cargoDrop(y,k,n){const o=S.truck.cargo&&S.truck.cargo[y];if(!o||!o[k])return;const w=itemW(y,k)||0,camp=atCamp();
+ const room=w?Math.floor(((camp?chestCap()-chestLoad():bagCap()-load_()))/w+1e-6):1e9;n=Math.min(n,o[k],Math.max(0,room));if(n<=0)return toast(camp?'Camp chest is full.':'Bag full.');
+ if(y==='g'){S[k]+=n;if(camp)toChest(k,n)}else if(camp){S.stash[y][k]=(S.stash[y][k]||0)+n}else bagSet(y)[k]=(bagSet(y)[k]||0)+n;o[k]-=n;if(!o[k])delete o[k]}
+function cargoPanel(){if(!S.truck)return'';const camp=atCamp(),c=S.truck.cargo||{};let h=row(`Truck ${Math.round(cargoW())} / ${BIN}`,camp?'Unload goes to camp chest.':`Unload goes to bag (${Math.round(load_())}/${bagCap()}).`);
+ h+='<div class="head">In truck</div>';let any=0;for(const y in c)for(const k in c[y]){any=1;h+=row(`${cargoName(y,k)} (${c[y][k]})`,'',btn(`tdrop:${y}:${k}:10`,'10')+btn(`tdrop:${y}:${k}:1000000`,'All'))}if(!any)h+=row('Empty.','');
+ h+=`<div class="head">${camp?'Load from camp and bag':'Load from bag'}</div>`;any=0;
+ const list=ITEM.filter(k=>k!=='coin').map(k=>['g',k]).concat(Object.keys(S.gear).map(k=>['x',k]),Object.keys(S.meals).map(k=>['m',k]),Object.keys(S.plants).map(k=>['p',k]));
+ for(const[y,k]of list){const n=haveOf(y,k);if(n<=0)continue;any=1;h+=row(`${cargoName(y,k)} (${n})`,'',btn(`tload:${y}:${k}:10`,'10')+btn(`tload:${y}:${k}:1000000`,'All'))}
+ return h+(any?'':row('Nothing to load.',''))}
+/* ---------- the other world: a free-build layer only seen with this view on ---------- */
+let OW=null;
+const OWKINDS=['garage','house','hall','store','barn','kitchen','tower','torch','lantern','brazier','chair','bench','table','picnic','sbench'];
+const owName=k=>k==='garage'?'Garage':BUILD[k].n,owRad=k=>k==='garage'?10:BUILD[k].r;
+function inGarage(v){return((S.other&&S.other.b)||[]).some(g=>{if(g.k!=='garage')return false;const dx=v.x-g.x,dz=v.z-g.z,c=Math.cos(g.r),s=Math.sin(g.r);return Math.abs(dx*c-dz*s)<8.2&&Math.abs(dx*s+dz*c)<7.4})}
+function makeGarage(){const g=new THREE.Group(),{M,B}=partsOf(g),wall=0x5a5478,trim=0x2e2a44,roof=new THREE.MeshLambertMaterial({color:0x7a5cc8,transparent:true,opacity:.42,depthWrite:false});
+ B(16.4,.12,14.4,0x3a3850,0,.06,0);B(16.4,6,.4,wall,0,3,-7);for(const x of[-8,8]){B(.4,6,14,wall,x,3,0);for(let z=-6;z<=6;z+=3)B(.55,6,.3,trim,x,3,z)}
+ for(const x of[-8,0,8])B(.55,6,.55,trim,x,3,7);B(16.8,.6,.6,trim,0,6.2,7);B(16.8,.3,.4,trim,0,6.1,-7);for(const x of[-8,8])B(.4,.3,14,trim,x,6.1,0);
+ M(new THREE.BoxGeometry(17,.2,15),0,0,6.55,0,roof).castShadow=false;
+ for(const x of[-4,4]){B(3.6,.04,.25,0xffd040,x,.14,6.2);M(new THREE.SphereGeometry(.22,10,8),0,x,5.7,6.9,new THREE.MeshBasicMaterial({color:0xfff0b0}))}
+ const sign=textSprite('GARAGE',5);sign.position.set(0,7.4,7);g.add(sign);return g}
+function owMesh(it){const g=it.k==='garage'?makeGarage():makeBuilding(it.k,0);g.position.set(it.x,height(it.x,it.z),it.z);g.rotation.y=it.r;return g}
+function owTile(key){const[x,z]=tileXZ(key),m=new THREE.Mesh(new THREE.BoxGeometry(2.05,.12,2.05),new THREE.MeshLambertMaterial({color:0x4a4668}));m.position.set(x,height(x,z)+.08,z);return m}
+function owTrees(on){for(const n of nodes){if(KIND[n.k].cave)continue;const h=on&&S.other.b.some(it=>dist(n.x,n.z,it.x,it.z)<owRad(it.k)+1.5);if(!!n.ow!==h){n.ow=h;drawNode(n)}}}
+function owDraw(){const g=OW.group;g.clear();owTrees(true);S.other.b.forEach(it=>g.add(owMesh(it)));S.other.roads.forEach(k=>g.add(owTile(k)))}
+function enterOther(){if(OW||AR||!running||S.under!==undefined)return;cancelPlace();cancelWalls();walling=0;paving=0;drawEnd(false);mySeat=null;standUp(hero);S.riding=false;
+ if(!S.other)S.other={b:[],roads:[]};OW={group:new THREE.Group(),sel:null,ghost:null,turn:0,road:false};scene.add(OW.group);owDraw();document.body.classList.add('other');setTopo(false);reachOn=false;
+ for(const id in folkMesh)folkMesh[id].visible=false;for(const a of animals)a.g.visible=false;owSelect(null);toast('Another world. Time stands still.');beep(520,.4)}
+function exitOther(){if(!OW)return;if(S.driving&&inGarage({x:S.x,z:S.z}))leaveAtv();for(const k in VEH)if(S[k]&&!(S.driving&&vk()===k))S[k].hid=inGarage(S[k]);
+ owSelect(null);scene.remove(OW.group);owTrees(false);OW=null;document.body.classList.remove('other');for(const id in folkMesh)folkMesh[id].visible=true;for(const a of animals)a.g.visible=!a.dead;toast('Back home.');beep(300,.4);save()}
+function owSelect(k){if(OW.ghost)scene.remove(OW.ghost);OW.ghost=null;OW.sel=k;if(k){const g=k==='garage'?makeGarage():makeBuilding(k,0);g.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=Math.min(o.material.opacity,.55)}});OW.ghost=g;scene.add(g)}
+ for(const b of document.querySelectorAll('[data-ow]'))b.classList.toggle('on',b.dataset.ow===k);$('owturn').style.display=$('owplace').style.display=k?'inline-block':'none'}
+function owSpot(){const h=hero.rotation.y,d=owRad(OW.sel)+(S.driving?7:3);return{x:S.x+Math.sin(h)*d,z:S.z+Math.cos(h)*d,r:Math.round((h+Math.PI)/(Math.PI/4))*(Math.PI/4)+OW.turn}}
+function owPlace(){if(!OW||!OW.sel)return;if(S.other.b.length>=200)return toast('Other world is full.');S.other.b.push(Object.assign({k:OW.sel},owSpot()));owDraw();beep(300,.3);owSelect(null);save()}
+function owRemove(){let best=-1,bd=1e9;S.other.b.forEach((it,i)=>{const d=dist(S.x,S.z,it.x,it.z)-owRad(it.k);if(d<3&&d<bd){bd=d;best=i}});
+ if(best>=0){S.other.b.splice(best,1);owDraw();beep(160,.3);save();return}const k=rkey(S.x,S.z),i=S.other.roads.indexOf(k);if(i>=0){S.other.roads.splice(i,1);owDraw();save()}else toast('Nothing close to remove.')}
+function owStep(dt){let mx=jx+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),mz=jy+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
+ if(keys.KeyQ)yaw+=dt*2;if(keys.KeyE)yaw-=dt*2;const len=Math.hypot(mx,mz),moving=len>.1;
+ if(moving){if(len>1){mx/=len;mz/=len}const dx=mx*Math.cos(yaw)+mz*Math.sin(yaw),dz=-mx*Math.sin(yaw)+mz*Math.cos(yaw),sp=(S.driving?VEH[vk()].sp:8)*dt;S.x=clamp(S.x+dx*sp,-HALF,HALF);S.z=clamp(S.z+dz*sp,-HALF,HALF);hero.rotation.y=Math.atan2(dx,dz);walk+=dt*10;swing(hero,walk,.6)}else swing(hero,0,0);
+ hero.position.set(S.x,walkY(S.x,S.z),S.z);atvStep(dt,moving);
+ if(OW.road){const k=rkey(S.x,S.z);if(!S.other.roads.includes(k)&&S.other.roads.length<1500){S.other.roads.push(k);OW.group.add(owTile(k))}}
+ if(OW.ghost){const p=owSpot();OW.ghost.position.set(p.x,height(p.x,p.z)+.05,p.z);OW.ghost.rotation.y=p.r}
+ const near=nearVeh(),b=$('owdrive');b.style.display=S.driving||near?'block':'none';b.textContent=S.driving?'Exit':near?'Drive '+VEH[near].n:''}
+function vehButtons(){const ok=running&&S&&!sheetOpen&&!OW&&S.under===undefined,t=ok&&S.truck&&!S.truck.hid&&(S.driving?vk()==='truck':dist(S.x,S.z,S.truck.x,S.truck.z)<8),
+  m=ok&&S.mow&&!S.mow.hid&&S.mow.load>0&&atCamp()&&(S.driving?vk()==='mow':dist(S.x,S.z,S.mow.x,S.mow.z)<8);
+ $('cargob').style.display=t?'block':'none';$('unloadb').style.display=m?'block':'none';if(m)$('unloadb').textContent=`Unload ${S.mow.load} wood`;
+ $('otherb').style.display=running&&S&&S.under===undefined?'block':'none';
+ const w=ok&&S.driving&&vk()==='mow';$('binb').style.display=w?'block':'none';if(w)$('binb').textContent=`Wood ${S.mow.load||0}/${mowMax()}`}
+$('cargob').addEventListener('click',()=>open('cargo'));$('unloadb').addEventListener('click',unloadMower);$('otherb').addEventListener('click',enterOther);$('owexit').addEventListener('click',exitOther);
+$('owchips').innerHTML=OWKINDS.map(k=>`<button data-ow="${k}">${owName(k)}</button>`).join('');
+$('owchips').addEventListener('click',e=>{const k=e.target.dataset.ow;if(k&&OW)owSelect(OW.sel===k?null:k)});
+$('owturn').addEventListener('click',()=>{if(OW)OW.turn+=Math.PI/4});$('owplace').addEventListener('click',owPlace);$('owremove').addEventListener('click',owRemove);
+$('owroad').addEventListener('click',()=>{if(!OW)return;OW.road=!OW.road;$('owroad').classList.toggle('on',OW.road)});
+$('owdrive').addEventListener('click',()=>{if(!OW)return;if(S.driving)leaveAtv();else{const k=nearVeh();if(k)driveAtv(k)}});
+function loop(now){const dt=Math.min((now-last)/1000||0,.05);last=now;if(AR){if(!document.hidden)arenaStep(dt)}else{if(running&&!sheetOpen&&!document.hidden){if(OW)owStep(dt);else step(dt)}miniStep(dt);vehButtons();dmgStep(dt,now);$('arenab').style.display=running&&!sheetOpen&&!OW&&S.driving&&vk()==='atv'&&S.under===undefined&&nearCave(S.x,S.z,11)?'block':'none'}draw();requestAnimationFrame(loop)}
 
 /* ---------- save ---------- */
 const data=()=>Object.assign({},S,{builds:S.builds.map(({mesh,...b})=>b)},planStart&&plan[rkey(S.x,S.z)]&&wet(S.x,S.z)&&!S.roads[rkey(S.x,S.z)]?{x:planStart.x,z:planStart.z}:{});
@@ -3859,7 +3976,7 @@ function load(n){try{const d=JSON.parse(localStorage.getItem(n?slotKey(n):KEY));
 function upgrade(d){if(d.v===1){d.v=2;d.home={x:0,z:0};d.seen={};d.found={};d.towns=fresh().towns;d.q=(d.q||0)+1;for(const id in d.gone)delete d.gone[id]}
  if(d.map===2){d.map=3;d.seen={};d.gone={}}
  if(d.map!==3){d.map=3;d.seen={};d.gone={};d.towns=d.towns||[];while(d.towns.length<5)d.towns.push({trust:0,got:[]});d.chest={};if(d.home)for(const k of ITEM)if(W[k]&&d[k]>0)d.chest[k]=d[k]}return d}
-function start(d){if(AR)leaveArena();mySeat=null;hid=null;setTopo(false);traderN=-1;cancelPlace();clearArrows();paving=0;plan={};planStart=null;planSkip={};drawPlan();closeMap();landT=0;S=Object.assign(fresh(),d);S.folk.forEach(f=>{if(f.age===undefined)f.age=20+f.id*7%20});if(!S.look)S.look=randLook(S.sex);makeHero(S.look,S.sex,S.age);nodes.forEach(n=>n.left=KIND[n.k].hits);syncWorld();syncFolk();dropSel=null;syncSacks();drawClaims();running=true;$('title').style.display='none';hud();save()}
+function start(d){if(AR)leaveArena();if(OW)exitOther();mySeat=null;hid=null;setTopo(false);traderN=-1;cancelPlace();clearArrows();paving=0;plan={};planStart=null;planSkip={};drawPlan();closeMap();landT=0;S=Object.assign(fresh(),d);S.folk.forEach(f=>{if(f.age===undefined)f.age=20+f.id*7%20});if(!S.look)S.look=randLook(S.sex);makeHero(S.look,S.sex,S.age);nodes.forEach(n=>n.left=KIND[n.k].hits);syncWorld();syncFolk();dropSel=null;syncSacks();drawClaims();running=true;$('title').style.display='none';hud();save()}
 let draft=null;
 function openMake(world){running=false;close();$('title').style.display='none';$('make').style.display='block';document.body.classList.add('making');
  draft=draft||{name:pick(NAMES_M),sex:'m',look:randLook('m'),typed:false};draft.world=world;drawMake();makeHero(draft.look,draft.sex);hero.position.set(0,height(0,6),6);hero.rotation.y=0}
