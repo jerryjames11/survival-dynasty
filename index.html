@@ -157,6 +157,13 @@ body.tall #atk{right:14px;bottom:calc(176px + env(safe-area-inset-bottom))}body.
 #dmg_l{left:0;background:linear-gradient(to right,rgba(225,20,10,.85),rgba(225,20,10,0))}#dmg_r{right:0;background:linear-gradient(to left,rgba(225,20,10,.85),rgba(225,20,10,0))}
 .hearth{position:relative}.hearth img{display:block;width:100%}.hearth button{position:absolute;width:22%;height:36%;transform:translate(-50%,-50%);background:transparent!important;border:0!important;padding:0;min-height:0;touch-action:manipulation}
 .stk{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0;padding:6px 8px;border:1px solid #ffffff22;border-radius:8px;font-size:12px}.stk b{color:var(--gold)}.stk .x,.stk .x b{color:#f08a70}
+#wplanner{position:fixed;inset:0;z-index:60;background:#1c150d;display:none;flex-direction:column;color:#f4ead2}
+#wpi{padding:max(10px,env(safe-area-inset-top)) 12px 8px}#wpi b{display:block}#wpi small{font-size:13px;color:#d8c8a0}
+#wpc{flex:1;min-height:0;width:100%;touch-action:none}
+#wpb{display:flex;flex-wrap:wrap;gap:6px;padding:8px 8px max(10px,env(safe-area-inset-bottom))}#wpb button{flex:1 1 17%;min-height:42px;background:#3a2c1a;color:#f4ead2;border:1px solid #8a6a38;border-radius:10px;font:inherit}#wpb button.on{background:#c9962e;color:#1c150d}#wpb button:disabled{opacity:.4}
+.hpv{position:sticky;top:44px;z-index:2;background:#1c150d;border-radius:12px}.hpv canvas{display:block;width:100%;max-height:30vh;object-fit:contain}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button.on,.hopt button.on{background:#c9962e;color:#1c150d}
+.hopt{display:flex;gap:8px;align-items:center;margin:6px 0}.hopt>span{width:84px;flex:none;font-size:13px}.hopt>div{display:flex;flex-wrap:wrap;gap:4px;flex:1}
 </style>
 </head>
 <body>
@@ -241,6 +248,7 @@ const BUILD={
  tailorshop:{n:'Tailor shop',d:'Sew clothes from cloth.',c:{wood:28,stone:10},r:3,job:'Tailor'},
  bhut:{n:"Builders' hut",d:'Builders work by day.',c:{wood:20,stone:10},r:3,job:'Builder'},
  hall:{n:"Leader's house",d:'One only. Your family home.',c:{wood:60,stone:40},r:4.5},
+ castle:{n:'Castle',d:'Walk-in. Needs leader house level 3.',c:{stone:300,wood:150,irbar:20},r:19},
  mine:{n:'Mine',d:'At a cave. Job: ore.',c:{wood:40,stone:30},r:1.8,job:'Ore miner'},
  barn:{n:'Barn',d:'Thresh, compost, mix feed.',c:{wood:30,stone:8},r:3.5,job:'Farmhand'},
  tower:{n:'Watchtower',d:'Guard with bow. Alone or on wall.',c:{wood:20,stone:15},r:1.2,job:'Guard'},
@@ -661,7 +669,7 @@ function gearUp(){if(!S||!S.gear)return;for(const k of[...MELEE,...MULTI])if(!S.
 function returnGear(f){const g=f.gear;if(!g)return;Object.values(g).forEach(k=>{if(k)S.stash.x[k]=(S.stash.x[k]||0)+1});f.gear={}}
 const followers=()=>S.folk.filter(f=>f.follow);
 /* ---------- state ---------- */
-function fresh(){return{locker:{},torchT:0,mow:null,truck:null,veh:'atv',other:{b:[],roads:[]},atv:null,driving:false,v:2,world:WORLD,map:3,chest:{},sacks:[],water:0,barley:0,hops:0,rseed:0,pseed:0,ale:0,beer:0,whiskey:0,casks:[],sdays:3,realm:null,used:{},awear:{},sites:[],walls:{},snap:true,claim:{},autoBuild:false,selfCraft:true,selfTier:'st',wield:'',bowOff:false,ward:{},hasHood:0,gear:{},wear:{},arrows:0,iarrows:0,roads:{},egg:0,milk:0,wool:0,flax:0,carrot:0,cabbage:0,onion:0,apple:0,pear:0,plum:0,thread:0,lincloth:0,woolcloth:0,riding:false,copper:0,iron:0,cubar:0,irbar:0,meat:0,fish:0,cmeat:0,cfish:0,gstalk:0,fstalk:0,gseed:0,fseed:0,cseed:0,bseed:0,oseed:0,mushroom:0,herb:0,manure:0,fert:0,feed:0,berry:0,grain:0,pack:0,full:200,stash:{t:{},x:{},m:{},p:{}},cook:{r:'roast',n:10},meals:{},buff:{},cavesFound:{},look:null,points:[],guide:null,plants:{madder:0,woad:0,weld:0},pots:{red:0,blue:0,yellow:0,green:0},home:null,seen:{},found:{},towns:[0,1,2,3,4].map(()=>({trust:0,got:[]})),wood:0,stone:0,food:0,hide:0,coin:0,seeds:0,x:0,z:6,hp:100,hunger:100,stam:100,t:.3,day:0,
+function fresh(){return{locker:{},torchT:0,mow:null,truck:null,veh:'atv',other:{b:[],roads:[]},atv:null,driving:false,v:2,world:WORLD,map:3,chest:{},sacks:[],water:0,barley:0,hops:0,rseed:0,pseed:0,ale:0,beer:0,whiskey:0,casks:[],sdays:3,realm:null,used:{},awear:{},sites:[],walls:{},segs:[],lk:{},cy:0,snap:true,claim:{},autoBuild:false,selfCraft:true,selfTier:'st',wield:'',bowOff:false,ward:{},hasHood:0,gear:{},wear:{},arrows:0,iarrows:0,roads:{},egg:0,milk:0,wool:0,flax:0,carrot:0,cabbage:0,onion:0,apple:0,pear:0,plum:0,thread:0,lincloth:0,woolcloth:0,riding:false,copper:0,iron:0,cubar:0,irbar:0,meat:0,fish:0,cmeat:0,cfish:0,gstalk:0,fstalk:0,gseed:0,fseed:0,cseed:0,bseed:0,oseed:0,mushroom:0,herb:0,manure:0,fert:0,feed:0,berry:0,grain:0,pack:0,full:200,stash:{t:{},x:{},m:{},p:{}},cook:{r:'roast',n:10},meals:{},buff:{},cavesFound:{},look:null,points:[],guide:null,plants:{madder:0,woad:0,weld:0},pots:{red:0,blue:0,yellow:0,green:0},home:null,seen:{},found:{},towns:[0,1,2,3,4].map(()=>({trust:0,got:[]})),wood:0,stone:0,food:0,hide:0,coin:0,seeds:0,x:0,z:6,hp:100,hunger:100,stam:100,t:.3,day:0,
  tools:{},builds:[],folk:[],gone:{},q:0,stats:{wood:0},name:pick(NAMES_M),sex:'m',age:18,gen:1,spouse:null,kids:[],rep:0,nextId:1}}
 let S=fresh(),running=false,placing=null;
 
@@ -1470,7 +1478,7 @@ function seatList(){const out=[],tables=S.builds.filter(b=>b.k==='table');for(co
   const social=b.k==='picnic'||tables.some(t=>dist(t.x,t.z,b.x,b.z)<2.2);
   for(const[x,z,f]of L)out.push({x:b.x+x*c+z*s,z:b.z-x*s+z*c,a:a+f,b,social})}
  return out.sort((p,q)=>q.social-p.social)}
-function sitPose(m,seat){const u=m.userData;m.position.set(seat.x,height(seat.x,seat.z)+.6-u.hip*m.scale.y,seat.z);m.rotation.y=seat.a;
+function sitPose(m,seat){const u=m.userData;m.position.set(seat.x,floorY(seat.x,seat.z)+(seat.h||.6)-u.hip*m.scale.y,seat.z);m.rotation.y=seat.a;
  u.legL.rotation.set(-1.5,0,-.08);u.legR.rotation.set(-1.5,0,.08);u.shinL.rotation.x=u.shinR.rotation.x=1.45;u.armL.rotation.x=u.armR.rotation.x=-.45;u.foreL.rotation.x=u.foreR.rotation.x=-.75;u.body.position.y=0;u.sat=true}
 function standUp(m){const u=m.userData;if(!u.sat)return;u.sat=false;u.legL.rotation.set(0,0,0);u.legR.rotation.set(0,0,0);u.armL.rotation.x=u.armR.rotation.x=0}
 let mySeat=null,turnR=0;
@@ -1481,7 +1489,8 @@ function furnSpot(p){p.r+=turnR;if(!S.snap||(placing!=='chair'&&placing!=='bench
   for(const[x,z]of spots){const q={x:t.x+x*c+z*s,z:t.z-x*s+z*c,snapped:true};q.r=Math.abs(x)>1?Math.atan2(t.x-q.x,t.z-q.z):a+(z>0?Math.PI:0);const d=dist(q.x,q.z,p.x,p.z);if(d<bd&&valid(q)){bd=d;best=q}}}
  return best||p}
 function furnClear(p){const r=BUILD[placing].r,riv=Math.abs(p.x-riverAt(p.x,p.z));if(!atHome(p.x,p.z,reach())||riv<3||S.walls[rkey(p.x,p.z)])return false;
- return!others().concat(S.sites.filter(t=>t.k!=='wall')).some(b=>{const B=BUILD[b.k],d=dist(p.x,p.z,b.x,b.z);if(B.light)return d<.6;if(!B.furn)return d<B.r*.8+r*.5;
+ const cb=castleAt(p.x,p.z,0);if(cb){const[a,c]=castleLocal(cb,p.x,p.z);if(cGroundSolid(a,c)||Math.abs(a)>9.8&&c>-3.6&&c<9.2)return false}
+ return!others().concat(S.sites.filter(t=>t.k!=='wall')).some(b=>{if(b.k==='castle')return false;const B=BUILD[b.k],d=dist(p.x,p.z,b.x,b.z);if(B.light)return d<.6;if(!B.furn)return d<B.r*.8+r*.5;
   return d<((b.k==='table'&&SEATS[placing])||(placing==='table'&&SEATS[b.k])?.85:(r+B.r)*.72)})}
 function barrel(g,x,z,y){mesh(cyl(.3,.26,.75,10),0x8a5a2c,x,(y||0)+.38,z,g);for(const h of[.14,.62])mesh(cyl(.31,.31,.05,10),0x3a3a3e,x,(y||0)+h,z,g)}
 function makeWell(g,lv){const n=12;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;for(let j=0;j<3;j++){const b=a+j*.26;tbox(.46,.24,.26,'stone',[0xa8a298,0x98928a,0xb4aea2][(i+j)%3],Math.sin(b)*.82,.12+j*.24,Math.cos(b)*.82,g,1).rotation.y=b}}
@@ -1499,7 +1508,133 @@ function makePub(g){const front=new THREE.Group();front.position.z=2.1;g.add(fro
  barrel(g,-3.5,.2);barrel(g,-2.85,.25);barrel(g,3.5,.2);
  /* horseshoe game */
  tbox(.9,.08,.9,'plank',0xc8a860,2.8,.05,-4,g,1);mesh(cyl(.04,.04,.5,6),0x3a3a3e,2.8,.3,-4,g)}
-function makeBuilding(k,lv){const g=new THREE.Group();lv=lv||0;
+/* ---------- leader house styles ---------- */
+const HSTYLES={classic:{n:'Classic'},
+ cottage:{n:'Cottage',w:5.4,d:4,fl:1,wall:'plaster',col:0xe6d9b8,roof:'thatch',rcol:0xc9a352,pitch:1.6,chim:1,door:1,win:1,porch:0,balc:0,tower:0},
+ longhouse:{n:'Longhouse',w:7.6,d:4,fl:1,wall:'log',col:0x8a6038,roof:'thatch',rcol:0xa08048,pitch:2.2,chim:2,door:2,win:1,porch:0,balc:0,tower:0},
+ manor:{n:'Manor',w:6.8,d:4.6,fl:2,wall:'stone',col:0xb8b0a2,roof:'shingle',rcol:0x4a5c74,pitch:1.6,chim:2,door:2,win:2,porch:1,balc:1,tower:0},
+ keep:{n:'Keep',w:5.6,d:4.6,fl:2,wall:'stone',col:0x9a958c,roof:'flat',rcol:0x6a3a2c,pitch:0,chim:0,door:2,win:1,porch:0,balc:0,tower:2}};
+const HOPT=[['size','Size',[['Small',0],['Medium',1],['Large',2]]],['fl','Floors',[['One',1],['Two',2]]],['wall','Walls',[['Wood','plank'],['Log','log'],['Stone','stone'],['Plaster','plaster']]],['col','Wall shade',[['Light',0],['Warm',1],['Dark',2]]],
+ ['roof','Roof',[['Thatch','thatch'],['Shingle','shingle'],['Battlements','flat']]],['rcol','Roof color',[['Red',0x8a3a2c],['Brown',0x6a4a30],['Blue',0x4a5c74],['Green',0x4a6a48],['Straw',0xc9a352]]],['pitch','Roof shape',[['Low',1],['Medium',1.6],['Steep',2.4]]],
+ ['door','Door',[['Single',1],['Double',2]]],['win','Windows',[['Few',1],['Many',2]]],['chim','Chimneys',[['None',0],['One',1],['Two',2]]],['porch','Porch',[['No',0],['Yes',1]]],['balc','Balcony',[['No',0],['Yes',1]]],['tower','Towers',[['None',0],['One',1],['Two',2]]]];
+const HSIZE=[[5.4,4],[6.2,4.4],[7.4,4.8]],HSHADE={plank:[0xc4a878,0xa07a50,0x6a4a30],log:[0xb89058,0x9a6c40,0x684426],stone:[0xc4beb0,0xa89c8c,0x7c7870],plaster:[0xece4cc,0xd8c098,0xa89878]};
+const hsW=st=>st.w||HSIZE[st.size===undefined?1:st.size][0],hsD=st=>st.d||HSIZE[st.size===undefined?1:st.size][1];
+function customStyle(from){const b=from&&from.n!=='Classic'&&from.wall?from:{fl:1,wall:'log',col:0x9a6c40,roof:'shingle',rcol:0x8a3a2c,pitch:1.6,chim:1,door:1,win:1,porch:1,balc:0,tower:0};
+ const size=b.size!==undefined?b.size:b.w>6.6?2:b.w<5.8?0:1,o=Object.assign({},b,{n:'My own',custom:1,size,shade:b.shade===undefined?1:b.shade});delete o.w;delete o.d;o.col=HSHADE[o.wall][o.shade];return o}
+function houseCost(st){if(!st||st.n==='Classic')return{wood:60,stone:40};const area=hsW(st)*hsD(st)/(6.2*4.4)*(st.fl===2?1.5:1);let wood=60*area,stone=30*area;
+ if(st.wall==='stone'){stone+=50;wood-=20}if(st.wall==='plaster')stone+=10;if(st.roof==='flat')stone+=20;if(st.porch)wood+=15;if(st.balc)wood+=10;stone+=(st.tower||0)*30+Math.max(0,(st.chim||0)-1)*6;if(st.win===2)wood+=8;
+ return{wood:Math.max(20,Math.round(wood)),stone:Math.max(10,Math.round(stone))}}
+const houseTop=st=>{if(!st||st.n==='Classic')return 7.6;return .3+(st.fl===2?4.7:2.9)+(st.tower?3:st.roof==='flat'?1:st.pitch||1.6)+1.2};
+function battlements(g,w,d,y,col){for(const[len,x,z,ry]of[[w,0,d/2,0],[w,0,-d/2,0],[d,w/2,0,Math.PI/2],[d,-w/2,0,Math.PI/2]]){const q=new THREE.Group();q.position.set(x,y,z);q.rotation.y=ry;g.add(q);tbox(len+.3,.35,.32,'stone',col,0,.17,0,q,1);const n=Math.max(2,Math.round(len/.8));for(let i=0;i<=n;i++)tbox(.38,.4,.34,'stone',col,-len/2+i*len/n,.55,0,q,1)}}
+function styledHouse(g,st){const w=hsW(st),d=hsD(st),h=st.fl===2?4.7:2.9,y0=.3,top=y0+h,wk=st.wall,wc=st.col,beam=0x55381f,sk=wk==='stone'?'stone':'plank',sc=wk==='stone'?0xb8b2a6:beam;
+ tbox(w+.16,y0,d+.16,'stone',0x9c978c,0,y0/2,0,g,1.2);tbox(w,h,d,wk,wc,0,y0+h/2,0,g,wk==='stone'?1.4:1.6);
+ for(const x of[-w/2,w/2])for(const z of[-d/2,d/2])tbox(.2,h+.02,.2,sk,sc,x,y0+h/2,z,g,1);
+ tbox(w+.2,.15,d+.2,'plank',beam,0,top-.04,0,g,1);if(st.fl===2)tbox(w+.24,.2,d+.24,sk,sc,0,y0+2.5,0,g,1);
+ if(wk==='plaster')for(const s of[-1,1]){const m=tbox(.1,h*.8,.05,'plank',beam,s*(w/2-.42),y0+h/2,-d/2-.02,g,1);m.rotation.z=s*(st.fl===2?.3:.55)}
+ if(st.door===2){doorAt(g,-.5,d/2);doorAt(g,.5,d/2)}else doorAt(g,0,d/2);
+ const wx=w/2-.72,front=st.win===2&&w>5.6?[-wx,-wx+1,wx-1,wx]:[-wx,wx];
+ for(const x of front)if(Math.abs(x)>(st.door===2?1.3:.85))windowAt(g,x,1.72,d/2);
+ for(const s of[-1,1])for(const z of st.win===2?[-d/4,d/4]:[0])windowAt(g,s*w/2,1.5,z,s*Math.PI/2);
+ if(st.fl===2){for(const x of st.win===2?[-wx,0,wx]:[-wx,wx])windowAt(g,x,3.9,d/2);for(const s of[-1,1])windowAt(g,s*w/2,3.9,0,s*Math.PI/2);for(const x of[-wx,wx])windowAt(g,x,3.9,-d/2,Math.PI)}
+ if(st.porch){const pw=Math.min(w-.6,3.6);for(const x of[-pw/2+.15,pw/2-.15])tbox(.18,2.3,.18,'plank',beam,x,1.35,d/2+.95,g,1);tbox(pw,.14,1.25,st.roof==='flat'?'plank':st.roof,st.rcol,0,2.55,d/2+.6,g,1.2).rotation.x=.18;tbox(pw,.14,1.15,'stone',0x9a968e,0,.06,d/2+.6,g,1.2)}
+ if(st.balc){const by=st.fl===2?3.05:top+.05,bw=Math.min(w-.8,3.2);tbox(bw,.12,.9,'plank',0x8a6238,0,by,d/2+.42,g,.8);tbox(bw,.08,.08,'plank',beam,0,by+.72,d/2+.84,g,1);for(let i=0;i<=8;i++)tbox(.07,.68,.07,'plank',beam,-bw/2+i*bw/8,by+.38,d/2+.84,g,1);for(const x of[-bw/2,bw/2])tbox(.08,.08,.9,'plank',beam,x,by+.72,d/2+.42,g,1);if(!st.porch)for(const x of[-bw/2+.2,bw/2-.2])tbox(.14,by,.14,'plank',beam,x,by/2,d/2+.8,g,1);
+  if(st.fl===2)windowAt(g,0,3.9,d/2)}
+ if(st.roof==='flat'){tbox(w,.12,d,'plank',0x6a4a2c,0,top+.06,0,g,1.2);battlements(g,w,d,top,wk==='stone'?wc:0x9a958c)}else gable(g,w,d,top,st.pitch||1.6,st.roof,st.rcol,wk,wc);
+ for(let i=0;i<(st.chim||0);i++){const x=(i?-1:1)*(w/2-.55),z=-d*.2,hh=(st.roof==='flat'?.7:(st.pitch||1.6)*.8)+.9;tbox(.46,hh,.46,'stone',0x9a9289,x,top+hh/2,z,g,1);tbox(.6,.14,.6,'stone',0x77716a,x,top+hh+.05,z,g,1);mesh(box(.28,.04,.28),0x1a1612,x,top+hh+.13,z,g)}
+ for(let i=0;i<(st.tower||0);i++){const s=i?-1:1,x=s*(w/2+.35),th=h+2.2,z=-d/2+.55;tbox(1.7,th,1.7,'stone',0xa29c90,x,th/2,z,g,1.4);battlements(g,1.7,1.7,th,0xa29c90);for(const y of[1.8,th-1])mesh(box(.2,.6,.04),0x1a1612,x,y,z+.87,g);
+   mesh(box(.06,1.6,.06),0x3a2a18,x,th+1.2,z,g);mesh(box(.7,.42,.03),st.rcol,x+.38,th+1.75,z,g)}
+ for(const x of[-w/2+.28,w/2-.28]){mesh(box(.42,1.15,.05),st.rcol,x,h>3?3.3:1.6,d/2+.06,g);mesh(ico(.09),0xd8b050,x,h>3?3.45:1.75,d/2+.11,g)}}
+/* designer: a spinning model and a list of choices */
+let hDes=null,hDesB=null,hSpin=0,hModel=null;
+function openDesign(b){hDesB=b||null;const cur=(b?b.style:S.hpick)||HSTYLES.classic;hDes=Object.assign({},cur);open('design');hPreview();if(!hRun){hRun=true;hLoop()}}
+function hPreview(){if(hModel){freeObj(hModel)}hModel=new THREE.Group();const m=makeBuilding('hall',0,hDes);hModel.add(m)}
+function hLoop(){const c=document.getElementById('hprev');if(sheetOpen!=='design'||!c){if(hModel){freeObj(hModel);hModel=null}hRun=false;return}
+ hSpin+=.012;hModel.rotation.y=hSpin;pscene.add(hModel);prn.setSize(c.width,c.height,false);pcam.aspect=c.width/c.height;pcam.updateProjectionMatrix();const top=houseTop(hDes);pcam.position.set(0,top*.9,19+top*.6);pcam.lookAt(0,top*.34,0);prn.render(pscene,pcam);
+ const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(prn.domElement,0,0);pscene.remove(hModel);requestAnimationFrame(hLoop)}
+function designPanel(){const st=hDes,c=houseCost(st),half={wood:Math.ceil(c.wood/2),stone:Math.ceil(c.stone/2)},cost=hDesB?half:(S.folk.some(f=>f.skill==='builder')?{wood:Math.ceil(c.wood*.8),stone:Math.ceil(c.stone*.8)}:c);
+ let h='<div class="hpv"><canvas id="hprev" width="600" height="380" role="img" aria-label="House preview"></canvas></div>';
+ h+='<div class="chips">'+Object.entries(HSTYLES).map(([k,o])=>btn('hst:'+k,o.n,!1).replace('<button',`<button class="${!st.custom&&st.n===o.n?'on':''}"`)).join('')+btn('hst:own','Build my own').replace('<button',`<button class="${st.custom?'on':''}"`)+'</div>';
+ h+=row(st.n,`${hDesB?'Restyle':'Build'} cost: ${costText(cost)}.`,btn('hgo',hDesB?'Restyle':'Place',hDesB?!can(cost):!S.home||!can(cost)));
+ if(st.custom)for(const[key,label,opts]of HOPT){if(key==='pitch'&&st.roof==='flat')continue;const cur=key==='col'?st.shade:st[key];
+  h+=`<div class="hopt"><span>${label}</span><div>`+opts.map(([n,v],i)=>`<button data-a="hop:${key}:${i}" class="${cur===v?'on':''}" aria-pressed="${cur===v}">${n}</button>`).join('')+'</div></div>'}
+ return h}
+function designClick(c,x,y){if(c==='hst'){hDes=x==='own'?customStyle(hDes):Object.assign({},HSTYLES[x])}
+ else if(c==='hop'){const[key,,opts]=HOPT.find(o=>o[0]===x),v=opts[+y][1];if(key==='col')hDes.shade=v;else hDes[key]=v;hDes.col=HSHADE[hDes.wall][hDes.shade]}
+ else if(c==='hgo'){const st=hDes.n==='Classic'?undefined:hDes;if(hDesB){const full=houseCost(hDes),cost={wood:Math.ceil(full.wood/2),stone:Math.ceil(full.stone/2)};if(!can(cost))return;pay(cost);const b=hDesB;if(st)b.style=st;else delete b.style;bGroup.remove(b.mesh);addBuildingMesh(b);close();save();hud();toast('House restyled.');beep(300,.4);return}
+  if(st)S.hpick=st;else delete S.hpick;return startPlace('hall')}
+ const sc=$('sheet').scrollTop;open('design');$('sheet').scrollTop=sc;hPreview()}
+let hRun=false;
+
+/* ---------- the castle ---------- */
+const KEEPH=4,CSTAIR={x0:10.2,x1:11.8,bot:9,top:-1,end:-3.4};
+/* solid things on the courtyard floor: [x0,x1,z0,z1] in castle space */
+const CWALLS=[[-14,-2.1,11.8,14],[2.1,14,11.8,14],[-14,14,-14,-11.8],[-14,-11.8,-14,14],[11.8,14,-14,14],
+ [-7.2,-1.5,-2.2,-1.8],[1.5,7.2,-2.2,-1.8],[-7.2,-6.8,-11.2,-1.8],[6.8,7.2,-11.2,-1.8],[-7.2,7.2,-11.2,-10.8],
+ [-3.2,-2.8,-11,-9],[-3.2,-2.8,-7,-5.6],[-7,-3,-5.8,-5.4],[2.8,3.2,-11,-9],[2.8,3.2,-7,-5.6],[3,7,-5.8,-5.4],
+ [-.7,.7,-10.6,-9.5],[-4.05,-2.35,14,15.4],[2.35,4.05,14,15.4],[-1.9,-1,-6.6,-4.4],[1,1.9,-6.6,-4.4],[4,6.4,-10.6,-8.4],[-6.7,-5.9,-10.4,-6.4],[6.4,9.6,4.6,7.8]];
+const CTOWERS=[[-14.3,-14.3],[14.3,-14.3],[-14.3,14.3],[14.3,14.3]];
+const castleLocal=(b,x,z)=>{const a=b.r||0,c=Math.cos(a),s=Math.sin(a),dx=x-b.x,dz=z-b.z;return[dx*c-dz*s,dx*s+dz*c]};
+const castleWorld=(b,x,z)=>{const a=b.r||0,c=Math.cos(a),s=Math.sin(a);return{x:b.x+x*c+z*s,z:b.z-x*s+z*c}};
+const castleAt=(x,z,pad)=>S&&S.builds.find(b=>{if(b.k!=='castle'||b===moving)return false;const[a,c]=castleLocal(b,x,z),m=14+(pad===undefined?2.2:pad);return Math.abs(a)<m&&Math.abs(c)<m});
+const cRect=(r,x,z,m)=>x>r[0]-m&&x<r[1]+m&&z>r[2]-m&&z<r[3]+m;
+const cGroundSolid=(x,z)=>CWALLS.some(r=>cRect(r,x,z,.25))||CTOWERS.some(([a,b])=>Math.hypot(x-a,z-b)<1.8);
+/* floor height to stand on, nearest the one you are on; null if you cannot step there */
+function castleSurf(b,x,z,cur){const[lx,lz]=castleLocal(b,x,z),ax=Math.abs(lx),c=[];
+ const ring=Math.max(ax,Math.abs(lz)),inStair=ax>CSTAIR.x0-.05&&ax<=11.85&&lz>CSTAIR.end&&lz<CSTAIR.bot;
+ if(ring>11.75&&ring<13.45)c.push(KEEPH);
+ if(inStair)c.push(clamp((CSTAIR.bot-lz)/(CSTAIR.bot-CSTAIR.top),0,1)*KEEPH);
+ else if(!cGroundSolid(lx,lz))c.push(0);
+ let best=null;for(const v of c)if(Math.abs(v-cur)<=.75&&(best===null||Math.abs(v-cur)<Math.abs(best-cur)))best=v;return best}
+const floorY=(x,z)=>{const b=castleAt(x,z,0);return b?b.y+.12:height(x,z)};
+function castleGround(p){let lo=1e9,hi=-1e9;for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const h=height(p.x+i*3.8,p.z+j*3.8);lo=Math.min(lo,h);hi=Math.max(hi,h)}return{lo,hi}}
+function makeCastle(){const g=new THREE.Group(),S1=0xa8a298,S2=0x948e82,S3=0xb6b0a4,W=0x6a4a2c;
+ const st=(w,h,d,x,y,z,col,p)=>tbox(w,h,d,'stone',col||S1,x,y,z,p||g,1.4),wd=(w,h,d,x,y,z,col,p)=>tbox(w,h,d,'plank',col||W,x,y,z,p||g,1);
+ st(28.2,3,28.2,0,-1.44,0,0x8a857a);st(23.4,.1,23.4,0,.07,0,0x9c968a);
+ const wall=(len,x,z,ry)=>{const q=new THREE.Group();q.position.set(x,0,z);q.rotation.y=ry;g.add(q);st(len,KEEPH,2.1,0,KEEPH/2,0,S1,q);st(len,.2,2.3,0,KEEPH-.1,0,S2,q);const n=Math.round(len/1.3);for(let i=0;i<=n;i++)st(.65,.75,.45,-len/2+i*len/n,KEEPH+.37,.85,S3,q)};
+ wall(28,0,-12.9,Math.PI);wall(23.8,-12.9,0,-Math.PI/2);wall(23.8,12.9,0,Math.PI/2);
+ for(const s of[-1,1])wall(12,s*8,12.9,0);
+ st(4,.7,2.1,0,KEEPH-.35,12.9,S2);for(let i=0;i<=3;i++)st(.65,.75,.45,-1.95+i*1.3,KEEPH+.37,13.75,S3);
+ for(let i=-1.6;i<=1.6;i+=.4)mesh(box(.09,.7,.09),0x3a3a3e,i,KEEPH-1.05,13.6,g);
+ for(const s of[-1,1]){wd(.16,3.2,1.9,s*2.05,1.6,14.6,0x5a3a20);st(1.7,6,1.3,s*3.2,3,14.7,S3);battlements(g_(s*3.2,0,14.7),1.7,1.3,6,S3);mesh(box(.8,1.6,.05),0x8a2a24,s*3.2,4,15.4,g);mesh(ico(.14),0xd8b050,s*3.2,4.3,15.45,g)}
+ function g_(x,y,z){const q=new THREE.Group();q.position.set(x,y,z);g.add(q);return q}
+ for(const[x,z]of CTOWERS){const t=new THREE.Mesh(new THREE.CylinderGeometry(1.75,1.95,7.4,12),tmat('stone',S1));t.position.set(x,3.7,z);g.add(t);const r=new THREE.Mesh(new THREE.ConeGeometry(2.25,2.6,12),tmat('shingle',0x4a5c74));r.position.set(x,8.7,z);g.add(r);
+  mesh(box(.07,1.4,.07),0x3a2a18,x,10.6,z,g);mesh(box(.9,.5,.04),0xa82a24,x+.48,11.05,z,g);for(const y of[2.4,5.2])mesh(box(.22,.7,.1),0x14100c,x-Math.sign(x)*1.25,y,z-Math.sign(z)*1.25,g).rotation.y=Math.atan2(-x,-z)}
+ /* stairs to the wall walk */
+ for(const s of[-1,1]){const n=16,run=(CSTAIR.bot-CSTAIR.top)/n;for(let i=0;i<n;i++){const h=(i+1)*KEEPH/n;st(1.6,h,run+.02,s*11,h/2,CSTAIR.bot-run*(i+.5),i%2?S2:S1)}
+  st(1.6,KEEPH,CSTAIR.top-CSTAIR.end,s*11,KEEPH/2,(CSTAIR.top+CSTAIR.end)/2,S2)}
+ /* great hall */
+ const HH=4.2;for(const[x0,x1,z0,z1]of CWALLS.slice(5,16))st(x1-x0,HH,z1-z0,(x0+x1)/2,HH/2,(z0+z1)/2,S3);
+ st(3,HH-2.9,.4,0,(HH+2.9)/2,-2,S3);for(const s of[-1,1]){wd(.18,2.9,.5,s*1.55,1.45,-2,0x4a3018);for(const x of[3,5.4])windowAt(g,s*x,2,-1.78);mesh(box(.7,1.7,.05),0x8a2a24,s*2.2,2.4,-1.76,g)}
+ wd(13.6,.06,8.6,0,.15,-6.5,0x9a7048);mesh(box(1.8,.03,6.6),0x8a2a24,0,.2,-5.6,g);
+ /* throne */
+ st(2.4,.3,1.8,0,.3,-9.9,S2);wd(1.1,.55,.9,0,.72,-10,0x5a3418);wd(1.1,1.9,.2,0,1.75,-10.4,0x5a3418);mesh(box(.8,1.3,.04),0x8a2a24,0,1.75,-10.28,g);for(const s of[-1,1]){wd(.18,.4,.9,s*.55,1.15,-10,0x4a2a14);mesh(ico(.13),0xd8b050,s*.5,2.75,-10.4,g)}
+ /* long tables and benches */
+ for(const s of[-1,1]){wd(.9,.1,2.2,s*1.45,.95,-5.5,0x8a5c34);for(const z of[-6.3,-4.7])wd(.6,.8,.14,s*1.45,.55,z,0x6a482a);wd(.34,.09,2.2,s*2.25,.6,-5.5,0x7a5030);for(let i=0;i<3;i++){mesh(cyl(.07,.06,.16,8),0xb8b4a8,s*1.45,1.08,-6.2+i*.7,g);mesh(box(.22,.04,.22),0xd8d0b8,s*1.3,1.02,-5.9+i*.7,g)}}
+ /* bedroom */
+ wd(2.4,.45,2.2,5.2,.45,-9.5,0x6a4426);mesh(box(2.2,.22,2),0xd8d0bc,5.2,.78,-9.5,g);mesh(box(1.4,.08,2.04),0x8a2a24,4.8,.93,-9.5,g);mesh(box(.5,.16,.8),0xf0ece0,6,.95,-9.5,g);wd(.16,1.5,2.2,6.45,.95,-9.5,0x4a2a14);wd(.9,.8,.6,3.8,.55,-6.3,0x6a4426);
+ /* armory */
+ for(const z of[-9.8,-7]){wd(.16,1.9,.16,-6.6,1.1,z-.6);wd(.16,1.9,.16,-6.6,1.1,z+.6);wd(.14,.12,1.4,-6.55,1.6,z);for(let i=-.45;i<=.45;i+=.3){mesh(box(.05,1.7,.05),0x8a6a44,-6.4,1.05,z+i,g);mesh(new THREE.ConeGeometry(.08,.28,6),0xb8bcc4,-6.4,2.04,z+i,g)}}
+ for(const z of[-10.2,-8.4,-6.6]){const sh=mesh(cyl(.42,.42,.08,14),0x8a2a24,-6.75,2.6,z,g);sh.rotation.z=Math.PI/2;mesh(ico(.11),0xd8b050,-6.68,2.6,z,g)}
+ /* stores */
+ for(const[x,y,z,s]of[[7,.55,5.3,.95],[8.1,.55,5.4,.95],[9,.45,5.2,.75],[7.1,.55,6.4,.95],[7.5,1.45,5.7,.8]]){wd(s,s,s,x,y,z,0x9a7648);wd(s+.04,.08,s+.04,x,y+s*.3,z,0x5a3c20);wd(s+.04,.08,s+.04,x,y-s*.3,z,0x5a3c20)}
+ for(const[x,z]of[[8.7,6.9],[7.7,7.4],[9.2,5.9]]){mesh(cyl(.42,.42,1.05,12),0x7a5230,x,.62,z,g);for(const y of[.3,.95])mesh(cyl(.44,.44,.07,12),0x3a3a3e,x,y,z,g)}
+ /* yard */
+ mesh(cyl(1,1.05,.8,14),0x8e8c86,-6,.5,6,g);mesh(cyl(.8,.8,.82,14),0x2a5a8a,-6,.52,6,g);
+ for(const[x,z]of[[-1.9,11.6],[1.9,11.6],[-1.9,-1.5],[1.9,-1.5]]){wd(.1,1.5,.1,x,.85,z);const f=mesh(new THREE.ConeGeometry(.14,.36,6),0xffa030,x,1.75,z,g);f.material.emissive.set(0xaa4400)}
+ /* hall roof lifts off while you are inside */
+ const roof=new THREE.Group();g.add(roof);wd(14.4,.16,9.4,0,HH+.08,-6.5,0x6a4a2c,roof);gable(roof,14.2,9.2,HH+.1,2.8,'shingle',0x7a3a2c,'stone',S3);
+ roof.userData.own=1;bake(roof);g.userData.roof=roof;return g}
+/* things to do inside */
+function castleSpot(){const b=castleAt(S.x,S.z);if(!b)return null;const[x,z]=castleLocal(b,S.x,S.z);if((S.cy||0)>.5)return null;const at=(a,c,r)=>Math.hypot(x-a,z-c)<r;
+ if(at(0,-9,1.6)){const w=castleWorld(b,0,-9.85);return{t:'sit',seat:{x:w.x,z:w.z,a:b.r||0,b,h:1},label:'Sit on throne'}}
+ if(at(4.6,-7.8,1.6))return{t:'sleep',label:'Sleep'};
+ if(at(8,6,3.2))return{t:'open',m:'chest',label:'Stores'};
+ if(at(-5.2,-8.4,1.8))return{t:'open',m:'chest',label:'Armory'};
+ if(at(0,-3.6,1.6))return{t:'open',m:'hall',label:'Realm affairs'};
+ if(at(0,14.6,2.4)){manageB=b;return{t:'open',m:'castle',label:'Castle'}}
+ return null}
+
+function makeBuilding(k,lv,style){if(k==='castle')return makeCastle();const g=new THREE.Group();lv=lv||0;
  if(k==='well'){makeWell(g,lv);return g}
  if(k==='pub'){makePub(g);return g}
  if(BUILD[k].furn){furniture(k,g);return g}
@@ -1514,6 +1649,7 @@ function makeBuilding(k,lv){const g=new THREE.Group();lv=lv||0;
   for(const x of[-1.1,1.1])part(.3,2.4,.3,0x6b4a2b,x,1.2,0);part(2.9,.32,.45,0x5a3a1c,0,2.5,0);part(1.9,2.2,.1,0x14100c,0,1.1,-.25);
   for(const x of[-.45,.45])part(.09,.06,2.4,0x6c7076,x,.06,1);for(let i=0;i<5;i++)part(1.3,.06,.18,0x6b4a2b,0,.03,.1+i*.45);
   part(.95,.5,.8,0x7a5530,0,.5,1.5);part(.7,.2,.55,0x8a8a86,0,.82,1.5,.3);for(const x of[-.4,.4])part(.1,.3,.3,0x2a2a2e,x,.2,1.5);return g}
+ if(k==='hall'&&style&&style.n!=='Classic'){styledHouse(g,style);return g}
  if(k==='hall'){house(g,{w:6.2,d:4.4,h:3.5,wall:'log',col:0xa87848,roof:'shingle',rcol:0x7a3a2c,rise:1.7,chimney:1});
   tbox(6.45,.2,4.65,'plank',0x55381f,0,2.82,0,g,1);
   for(const x of[-2,0,2])windowAt(g,x,3.35,2.2);for(const s of[-1,1])windowAt(g,s*3.1,3.35,0,s*Math.PI/2);
@@ -1575,7 +1711,7 @@ function bake(root){root.updateMatrixWorld(true);const inv=root.matrixWorld.clon
   geos.forEach(x=>x.dispose());root.add(new THREE.Mesh(geo,m))}
  gone.forEach(c=>c.parent.remove(c));return root}
 const BAKEABLE=b=>!['farm','garden'].includes(b.k)&&!isPen(b.k);
-function addBuildingMesh(b){const g=makeBuilding(b.k,b.lv);if(BAKEABLE(b))bake(g);g.position.set(b.x,height(b.x,b.z),b.z);g.rotation.y=b.r||0;bGroup.add(g);b.mesh=g}
+function addBuildingMesh(b){const g=makeBuilding(b.k,b.lv,b.style);if(BAKEABLE(b))bake(g);g.position.set(b.x,b.k==='castle'?b.y:BUILD[b.k].furn||BUILD[b.k].light?floorY(b.x,b.z):height(b.x,b.z),b.z);g.rotation.y=b.r||0;bGroup.add(g);b.mesh=g}
 const folkMesh={};
 function syncWorld(){
  bGroup.clear();S.builds.forEach(addBuildingMesh);cancelWalls();drawWalls();drawSites();
@@ -1809,10 +1945,11 @@ function makeReach(R){const g=new THREE.Group(),band=(r0,r1,color,opacity,rings)
 function reachCam(){const R=reach(),key=R*1000+S.builds.length;if(!reachG||reachFor!==key){if(reachG)scene.remove(reachG);reachG=makeReach(R);reachFor=key;scene.add(reachG)}
  const t=Math.tan(cam.fov*Math.PI/360),d=R*1.12/(t*Math.min(1,cam.aspect));cam.far=d*2.5;cam.updateProjectionMatrix();scene.fog.near=d*1.5;scene.fog.far=d*3;
  cam.position.set(S.home.x,d,S.home.z+d*.02);cam.lookAt(S.home.x,0,S.home.z)}
+const castleBlock=(x,z,y)=>{const b=castleAt(x,z,0);if(!b||y>b.y+KEEPH+.3)return false;const[a,c]=castleLocal(b,x,z);return cGroundSolid(a,c)};
 /* camera over the shoulder: pulled in when a wall or building is in the way */
 function behindCam(py){const lift=S.driving?4.8:S.riding?3:2.15,D=(S.driving?11:5.4)*camZ,cp=Math.cos(pitch),fx=Math.sin(yaw)*cp,fy=Math.sin(pitch),fz=Math.cos(yaw)*cp,
   sx=S.x+Math.cos(yaw)*.55,sz=S.z-Math.sin(yaw)*.55,ty=py+lift;let d=D;
- if(!S.driving)for(let q=.6;q<=D;q+=.3){const x=sx+fx*q,z=sz+fz*q;if(ty+fy*q<py+4&&(S.walls[rkey(x,z)]||S.builds.some(b=>!BUILD[b.k].light&&!BUILD[b.k].furn&&b.k!=='farm'&&b.k!=='garden'&&!isPen(b.k)&&!isTree(b.k)&&dist(x,z,b.x,b.z)<BUILD[b.k].r*.75&&dist(S.x,S.z,b.x,b.z)>BUILD[b.k].r*.75))){d=Math.max(.8,q-.4);break}}
+ if(!S.driving)for(let q=.6;q<=D;q+=.3){const x=sx+fx*q,z=sz+fz*q;if(ty+fy*q<py+4&&(castleBlock(x,z,ty+fy*q)||S.walls[rkey(x,z)]||S.builds.some(b=>!BUILD[b.k].light&&!BUILD[b.k].furn&&b.k!=='farm'&&b.k!=='garden'&&!isPen(b.k)&&!isTree(b.k)&&dist(x,z,b.x,b.z)<BUILD[b.k].r*.75&&dist(S.x,S.z,b.x,b.z)>BUILD[b.k].r*.75))){d=Math.max(.8,q-.4);break}}
  const x=sx+fx*d,z=sz+fz*d,y=Math.max(ty+fy*d,walkY(x,z)+.4);cam.position.set(x,y,z);cam.lookAt(x-fx,y-fy,z-fz)}
 /* ---------- carrying and camp chest ---------- */
 const PACKS=[['No bag',50],['Hide satchel',75,{hide:6}],['Linen pack',100,{lincloth:4,hide:4}],['Frame pack',140,{wood:12,hide:6,irbar:2}]];
@@ -1943,7 +2080,7 @@ let ac;function beep(f,d){try{ac=ac||new(window.AudioContext||window.webkitAudio
 const costText=c=>Object.entries(c).map(([k,v])=>v+' '+(LABEL[k]||k)).join(', ');
 const can=c=>Object.entries(c).every(([k,v])=>S[k]>=v);
 const pay=c=>{for(const k in c)S[k]-=c[k]};
-const bcost=k=>{const c=BUILD[k].c;if(!S.folk.some(f=>f.skill==='builder'))return c;const o={};for(const r in c)o[r]=Math.ceil(c[r]*.8);return o};
+const bcost=k=>{const c=k==='hall'&&S.hpick?houseCost(S.hpick):BUILD[k].c;if(!S.folk.some(f=>f.skill==='builder'))return c;const o={};for(const r in c)o[r]=Math.ceil(c[r]*.8);return o};
 const POT={red:{madder:3,wood:2},blue:{woad:3,wood:2},yellow:{weld:3,wood:2},green:{woad:2,weld:2,wood:2},
  orange:{red:1,yellow:1},purple:{red:1,blue:1},black:{red:1,blue:1,yellow:1},navy:{blue:1,black:1},remover:{wood:3,water:2}};
 const dyeName=k=>k==='remover'?'Color remover':CLOTH[k][0]+' dye';
@@ -2018,7 +2155,8 @@ function findTarget(){
  for(let i=0;i<TOWNS.length;i++){const t=TOWNS[i];for(const v of VENDORS)if(dist(x,z,t.x+v.x,t.z+v.z)<3)return{t:'vendor',i,v:v.k,label:v.n}}
  let best=null,bd=2.6;for(const n of nodes){if(KIND[n.k].cave||S.gone[n.id]!==undefined||((n.k==='bush'||DYE[n.k])&&season()===3))continue;const d=dist(x,z,n.x,n.z);if(d<bd){bd=d;best=n}}
  if(best)return{t:'node',n:best,label:{tree:'Chop',rock:'Mine',bush:'Forage',copper:'Mine copper',iron:'Mine iron'}[best.k]||'Pick '+best.k};
- for(const b of S.builds){if(dist(x,z,b.x,b.z)<BUILD[b.k].r+.8){
+ {const q=castleSpot();if(q)return q}
+ for(const b of S.builds){if(b.k!=='castle'&&dist(x,z,b.x,b.z)<BUILD[b.k].r+.8){
   if(b.k==='house')return{t:'sleep',label:'Sleep'};
   if(b.k==='bhut')return{t:'open',m:'hut',label:'Builders'};
   if(b.k==='barn')return{t:'open',m:'barn',label:'Barn'};
@@ -2147,7 +2285,7 @@ function eat_(k){k=k||EATORDER.find(k=>bagOf(k)>=1)||EATORDER.find(k=>S[k]>=1);i
 function sleep(){if(S.t>.5)dawn();S.t=.25;S.stam=100;S.hp=clamp(S.hp+35,0,100);toast('Rested until morning.');hud()}
 
 let ghost=null;
-function startPlace(k){if(k==='hall'&&(count('hall')||S.sites.some(t=>t.k==='hall')))return toast('Only one leader\'s house.');if(planCost().n)return open('roadok');if(wallCost().n)return open('wallok');walling=0;paving=0;cancelPlace();placing=k;ghost=makeBuilding(k);ghost.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.55}});scene.add(ghost);close();toast('Walk to spot. Tap Place.')}
+function startPlace(k){if(k==='hall'&&(count('hall')||S.sites.some(t=>t.k==='hall')))return toast('Only one leader\'s house.');if(k==='castle'&&castleLock())return toast(castleLock()==='one only'?'Only one castle.':'Needs leader house level 3.');if(planCost().n)return open('roadok');if(wallCost().n)return open('wallok');walling=0;paving=0;cancelPlace();placing=k;ghost=makeBuilding(k,0,k==='hall'?S.hpick:undefined);ghost.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.55}});scene.add(ghost);close();toast('Walk to spot. Tap Place.')}
 function cancelPlace(){if(ghost)scene.remove(ghost);ghost=null;placing=null;if(moving&&moving.mesh)moving.mesh.visible=true;moving=null}
 let moving=null,mineB=null,manageB=null,caveNo=-1,claimG=null;
 const others=()=>S.builds.filter(b=>b!==moving);
@@ -2158,18 +2296,20 @@ function roadSnap(p,r){const all=Object.assign({},WROADS,S.roads);let best=null,
 function spot(){const rr=BUILD[placing].r,d=rr+2,p={x:S.x+Math.sin(hero.rotation.y)*d,z:S.z+Math.cos(hero.rotation.y)*d,r:hero.rotation.y+Math.PI};
 
  /* wall torches sit on a wall piece facing you; door lanterns hang by the nearest house door */
- if(placing==='walltorch'){let best=null,bd=5;for(const k in S.walls){if(S.walls[k]===3)continue;const[x,z]=tileXZ(k),d_=dist(x,z,p.x,p.z);if(d_<bd){bd=d_;best={x,z}}}
+ if(placing==='walltorch'){const best=wallSpot(p);
   if(!best)return p;const a=Math.round(Math.atan2(S.x-best.x,S.z-best.z)/(Math.PI/2))*(Math.PI/2);return{x:best.x,z:best.z,r:a,snapped:true}}
- if(placing==='hanglamp'){let best=null,bd=8;for(const b of others()){if(b.k!=='house'&&b.k!=='hall')continue;const a=b.r||0,o=b.k==='hall'?2.65:2.35,q={x:b.x+Math.sin(a)*o,z:b.z+Math.cos(a)*o,r:a,snapped:true},d_=dist(q.x,q.z,p.x,p.z);if(d_<bd){bd=d_;best=q}}return best||p}
+ if(placing==='hanglamp'){let best=null,bd=8;for(const b of others()){if(b.k!=='house'&&b.k!=='hall')continue;const a=b.r||0,o=b.k==='hall'?(b.style?hsD(b.style)/2+.45:2.65):2.35,q={x:b.x+Math.sin(a)*o,z:b.z+Math.cos(a)*o,r:a,snapped:true},d_=dist(q.x,q.z,p.x,p.z);if(d_<bd){bd=d_;best=q}}return best||p}
+ if(placing==='castle'){p.r=Math.round(p.r/(Math.PI/2))*(Math.PI/2);return p}
  if(BUILD[placing].furn)return furnSpot(p);
  if(!S.snap||placing==='tower'||BUILD[placing].light)return p;let best=null,bd=3.5;
  for(const b of others().concat(S.sites.filter(t=>t.k!=='wall')).filter(b=>!BUILD[b.k].light&&!BUILD[b.k].furn)){const gap=rr+BUILD[b.k].r+.05;if(dist(p.x,p.z,b.x,b.z)>gap+3.5)continue;const a=b.r||0;
   for(const[ux,uz]of[[Math.cos(a),-Math.sin(a)],[-Math.cos(a),Math.sin(a)],[Math.sin(a),Math.cos(a)],[-Math.sin(a),-Math.cos(a)]]){const q={x:b.x+ux*gap,z:b.z+uz*gap,r:a},dd=dist(q.x,q.z,p.x,p.z);if(dd<bd&&valid(q)){bd=dd;best=q}}}
  return best||roadSnap(p,rr)||p}
-function startMove(b){cancelPlace();cancelWalls();walling=0;paving=0;moving=b;placing=b.k;ghost=makeBuilding(b.k);ghost.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.55}});scene.add(ghost);if(b.mesh)b.mesh.visible=false;close();toast('Walk to new spot. Tap Place.')}
+function startMove(b){cancelPlace();cancelWalls();walling=0;paving=0;moving=b;placing=b.k;ghost=makeBuilding(b.k,b.lv,b.style);ghost.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.55}});scene.add(ghost);if(b.mesh)b.mesh.visible=false;close();toast('Walk to new spot. Tap Place.')}
 const refund=k=>{const o={};for(const r in BUILD[k].c)o[r]=Math.floor(BUILD[k].c[r]/2);return o};
+const halfCost=c=>Object.fromEntries(Object.entries(c).map(([k,v])=>[k,v>>1]));
 function demolish(b){const i=S.builds.indexOf(b);if(i<0)return;S.builds.splice(i,1);if(b.mesh)bGroup.remove(b.mesh);
- unhide();const back=refund(b.k);for(let i=1;i<=(b.lv||0);i++)for(const k in UPC[i])back[k]=(back[k]||0)+Math.floor(UPC[i][k]/2);
+ unhide();const back=b.style?halfCost(houseCost(b.style)):refund(b.k);for(let i=1;i<=(b.lv||0);i++)for(const k in UPC[i])back[k]=(back[k]||0)+Math.floor(UPC[i][k]/2);
  const up_=S.sites.findIndex(t=>t.k==='up'&&t.hid===b.hid);if(b.hid&&up_>=0){const[t]=S.sites.splice(up_,1);for(const k in UPC[t.lv])back[k]=(back[k]||0)+UPC[t.lv][k];drawSites()}
  if(isPen(b.k)){if(b.n)back.coin=(back.coin||0)+b.n*(STOCKS[PENS[b.k].a].price>>1);for(const k in b.prod||{})back[k]=(back[k]||0)+b.prod[k]}
  for(const k in back){S[k]+=back[k];if(k!=='coin'&&S.home)toChest(k,back[k])}
@@ -2178,25 +2318,27 @@ function demolish(b){const i=S.builds.indexOf(b);if(i<0)return;S.builds.splice(i
 const jobSlots=k=>k==='bhut'?(count(k)?hutSlots():0):S.builds.reduce((t,b)=>t+(b.k===k&&LEVELED.includes(k)?b.lv||0:0),0)+count(k)*(k==='well'||k==='brewery'||k==='pub'?1:k==='farm'||isPen(k)||isTree(k)||k==='tower'||k==='smithy'||k==='kitchen'||k==='barn'||['smelter','wheel','loom','tailorshop','dyer'].includes(k)?1:2);
 /* ---------- mines ---------- */
 const mineAt=i=>S.builds.find(b=>b.k==='mine'&&b.cave===i);
-const nearBuild=()=>{let best=null,bd=1e9;for(const b of S.builds){const d=dist(S.x,S.z,b.x,b.z)-BUILD[b.k].r;if(d<1.8&&d<bd){bd=d;best=b}}return best};
+const nearBuild=()=>{let best=null,bd=1e9;for(const b of S.builds){if(b.k==='castle')continue;const d=dist(S.x,S.z,b.x,b.z)-BUILD[b.k].r;if(d<1.8&&d<bd){bd=d;best=b}}return best};
 const caveNear=()=>CAVES.findIndex(c=>dist(S.x,S.z,c.x,c.z)<10);
 const mouth=(c,d)=>({x:c.x+Math.sin(c.a+Math.PI)*d,z:c.z+Math.cos(c.a+Math.PI)*d,r:c.a+Math.PI});
 function buildMine(i){if(year()<4||mineAt(i)||S.claim[i]!==undefined||!S.home)return;unhide();const c=BUILD.mine.c;if(!can(c))return toast('Not enough materials.');
  for(const r in c){S.chest[r]=Math.max(0,(S.chest[r]||0)-c[r]);S[r]-=c[r]}
  const q=mouth(CAVES[i],2.6),b={k:'mine',x:q.x,z:q.z,r:q.r,cave:i,ore:'copper'};S.builds.push(b);addBuildingMesh(b);toast('Mine built. Assign miners.');beep(300,.4)}
 function drawClaims(){if(claimG)scene.remove(claimG);claimG=new THREE.Group();for(const i in S.claim){const q=mouth(CAVES[i],2.6),g=makeBuilding('mine'),f=new THREE.Mesh(box(.9,.55,.06),mat(TOWNS[S.claim[i]].roof));f.position.set(0,3,0);g.add(f);g.position.set(q.x,height(q.x,q.z),q.z);g.rotation.y=q.r;claimG.add(g)}scene.add(claimG)}
-function managePanel(){const b=manageB;if(!b||!S.builds.includes(b))return'';const back=refund(b.k);
- return row(BUILD[b.k].n,BUILD[b.k].d)+upRow(b)+(b.k==='mine'?'':row('Move','Free. Workers stay.',btn('bmove','Move')))+row('Demolish',`Back: ${costText(back)||'nothing'}.${isPen(b.k)&&b.n?' Animals sold.':''}`,btn('bdemo','Demolish'))}
+function managePanel(){const b=manageB;if(!b||!S.builds.includes(b))return'';const back=b.style?halfCost(houseCost(b.style)):refund(b.k);
+ return row(BUILD[b.k].n,BUILD[b.k].d)+upRow(b)+(b.k==='hall'?row('House style','Change the look.',btn('restyle','Restyle')):'')+(b.k==='mine'?'':row('Move','Free. Workers stay.',btn('bmove','Move')))+row('Demolish',`Back: ${costText(back)||'nothing'}.${isPen(b.k)&&b.n?' Animals sold.':''}`,btn('bdemo','Demolish'))}
 function minePanel(i){const c=CAVES[i],b=mineAt(i);if(S.claim[i]!==undefined)return row('Claimed cave',`${TOWNS[S.claim[i]].n} mines here. Hand mining still allowed.`);
  if(!b)return row('Build mine',year()<4?`Unlocks Year 4. Now Year ${year()}.`:`Needs ${costText(BUILD.mine.c)}. Uses chest too.`,btn('mbuild:'+i,'Build',year()<4||!S.home));
  const n=S.folk.filter(f=>f.job==='mine').length;return row('Ore to dig',`Default. Daily: 3 copper, 2 iron.`,btn('more:copper','Copper',(b.ore||'copper')==='copper')+btn('more:iron','Iron',b.ore==='iron'))+(n?'':row('Miners','None. Assign in People.'))}
-function wallSpot(p){let best=null,bd=5;for(const k in S.walls){if(S.walls[k]===3)continue;const[x,z]=tileXZ(k),d=dist(x,z,p.x,p.z);if(d<bd){bd=d;best={x,z}}}return best}
+function wallSpot(p){let best=null,bd=5;for(const q of S.segs){if(q[0]===3)continue;const n=nearOnSeg(p.x,p.z,q);if(n.d<bd){bd=n.d;best={x:n.x,z:n.z}}}for(const k in S.walls){if(S.walls[k]===3||S.lk[k])continue;const[x,z]=tileXZ(k),d=dist(x,z,p.x,p.z);if(d<bd){bd=d;best={x,z}}}return best}
 function valid(p){const r=BUILD[placing].r,riv=Math.abs(p.x-riverAt(p.x,p.z));
+ if(placing==='castle'){const{lo,hi}=castleGround(p);if(hi-lo>2.5||(!moving&&castleLock()))return false}
+ if(S.segs.some(q=>nearOnSeg(p.x,p.z,q).d<r*.8)&&!BUILD[placing].furn&&!BUILD[placing].light&&placing!=='tower')return false;
  if(BUILD[placing].furn)return furnClear(p);
  if(BUILD[placing].light){const on=others().concat(S.sites.filter(t=>t.k!=='wall'));
   if(!atHome(p.x,p.z,reach())||riv<3||on.some(b=>BUILD[b.k].light&&dist(p.x,p.z,b.x,b.z)<.9))return false;
   if(placing==='walltorch')return!!p.snapped;if(placing==='hanglamp')return!!p.snapped;
-  return!on.some(b=>!BUILD[b.k].light&&dist(p.x,p.z,b.x,b.z)<BUILD[b.k].r*.7)}
+  return!on.some(b=>!BUILD[b.k].light&&b.k!=='castle'&&dist(p.x,p.z,b.x,b.z)<BUILD[b.k].r*.7)}
  if(placing==='tower'){const w=wallSpot(p);if(w)return!others().concat(S.sites).some(b=>b.k==='tower'&&dist(w.x,w.z,b.x,b.z)<4)}
  if(placing==='bhut'&&!moving&&(count('bhut')||S.sites.some(t=>t.k==='bhut')))return false;
  if(Math.abs(p.x)>HALF-4||Math.abs(p.z)>HALF-4||riv<r+3)return false;
@@ -2205,10 +2347,10 @@ function valid(p){const r=BUILD[placing].r,riv=Math.abs(p.x-riverAt(p.x,p.z));
  return !Object.keys(WROADS).some(k=>{const[x,z]=tileXZ(k);return dist(x,z,p.x,p.z)<r+.6})&&!others().concat(S.sites.filter(t=>t.k!=='wall')).some(b=>dist(p.x,p.z,b.x,b.z)<r+BUILD[b.k].r)&&!Object.keys(S.walls).concat(siteCells()).some(k=>{const[x,z]=tileXZ(k);return dist(x,z,p.x,p.z)<r+.5})}
 function place(){let p=spot();const k=placing,B=BUILD[k];
  if(!valid(p))return toast(k==='bhut'&&(count('bhut')||S.sites.some(t=>t.k==='bhut'))?'One hut per town.':!atHome(p.x,p.z,reach())?'Build near your camp.':k==='dock'?'Place beside the river.':k==='walltorch'?'Stand beside a wall.':k==='hanglamp'?'Stand by a house door.':'Cannot build there.');
- if(moving){const b=moving,q=k==='tower'?wallSpot(p)||p:p;if(k==='tower')b.onWall=!!wallSpot(p);bGroup.remove(b.mesh);b.x=q.x;b.z=q.z;b.r=p.r;S.sites.forEach(t=>{if(t.k==='up'&&t.hid===b.hid){t.x=b.x;t.z=b.z;t.r=b.r}});drawSites();moving=null;addBuildingMesh(b);clearAround(b.x,b.z,B.r+1);cancelPlace();toast(B.n+' moved.');beep(300,.4);save();hud();return}
+ if(moving){const b=moving,q=k==='tower'?wallSpot(p)||p:p;if(k==='tower')b.onWall=!!wallSpot(p);bGroup.remove(b.mesh);b.x=q.x;b.z=q.z;b.r=p.r;if(k==='castle')b.y=castleGround(b).hi;S.sites.forEach(t=>{if(t.k==='up'&&t.hid===b.hid){t.x=b.x;t.z=b.z;t.r=b.r}});drawSites();moving=null;addBuildingMesh(b);clearAround(b.x,b.z,B.r+1);cancelPlace();toast(B.n+' moved.');beep(300,.4);save();hud();return}
  if(!can(bcost(k)))return toast('Not enough materials.');pay(bcost(k));if(k==='tower'){const w=wallSpot(p);p=Object.assign(w||p,{r:p.r,onWall:!!w})}
  nodes.forEach(n=>{if(!KIND[n.k].cave&&dist(n.x,n.z,p.x,p.z)<B.r+1){S.gone[n.id]=1e9;drawNode(n)}});
- const st={k,x:p.x,z:p.z,r:p.r,prog:0,need:workNeed(k)};
+ const st={k,x:p.x,z:p.z,r:p.r,prog:0,need:workNeed(k),paid:bcost(k)};if(k==='hall'&&S.hpick)st.style=S.hpick;if(k==='castle')st.y=castleGround(p).hi;
  if(instant(k)){const b={k,x:st.x,z:st.z,r:st.r};S.builds.push(b);addBuildingMesh(b);toast(B.n+(B.furn?' placed.':' planted.'))}
  else{S.sites.push(st);drawSites();toast(needsBuilder(st)?'Site ready. Needs builders.':'Site ready. Tap Work.')}
  beep(300,.4);cancelPlace();save();hud()}
@@ -2230,29 +2372,29 @@ function smithRepair(){const n=S.folk.filter(f=>f.job==='smithy'&&!f.follow&&!f.
 /* ---------- building sites ---------- */
 const WALL={1:{n:'Wood wall',c:{wood:2},work:1,d:'Stops wolves, boar.'},2:{n:'Stone wall',c:{stone:3},work:2,d:'Needs builders.'},3:{n:'Gate',c:{wood:6},work:2,d:'You pass. Animals cannot.'}};
 const HUT_UP={2:{wood:30,stone:20},3:{stone:40,cubar:4},4:{stone:60,irbar:4}};
-const needsBuilder=st=>st.k==='tower'||(st.k==='wall'&&st.cells[0][1]===2);
+const needsBuilder=st=>st.k==='tower'||st.k==='castle'||(st.k==='wall'&&st.cells[0][1]===2);
 const instant=k=>k==='farm'||k==='garden'||isTree(k)||!!BUILD[k].furn;
 const workNeed=k=>{const c=BUILD[k].c;return Math.max(4,Math.round(((c.wood||0)+(c.stone||0))/4))};
 function sitePos(st){if(st.k!=='wall')return{x:st.x,z:st.z,r:BUILD[st.k].r};const[x,z]=tileXZ(st.cells[0][0]);return{x,z,r:1}}
 function siteName(st){return st.k==='up'?`${(b=>b.k==='hall'?"Leader's house":b.k==='house'?TIERS[st.lv][0]:(BUILD[b.k]||{}).n)(S.builds.find(b=>b.hid===st.hid)||{})} upgrade ${Math.floor(st.prog/st.need*100)}%`:st.k==='wall'?`Walls (${st.cells.length} left)`:`${BUILD[st.k].n} ${Math.floor(st.prog/st.need*100)}%`}
-function finishBuilding(st){if(st.k==='up'){const b=S.builds.find(b=>b.hid===st.hid);if(b){b.lv=st.lv;if(b.mesh)bGroup.remove(b.mesh);addBuildingMesh(b);toast(b.k==='hall'?`Leader's house level ${st.lv+1}. Reach ${REACH[st.lv]}.`:b.k==='house'?TIERS[st.lv][0]+' finished.':`${BUILD[b.k].n} level ${st.lv+1}.`);beep(300,.4)}return}const b={k:st.k,x:st.x,z:st.z,r:st.r};if(st.onWall===false)b.onWall=false;if(st.k==='bhut')b.lvl=1;S.builds.push(b);addBuildingMesh(b);toast(BUILD[st.k].n+' built.');beep(300,.4)}
+function finishBuilding(st){if(st.k==='up'){const b=S.builds.find(b=>b.hid===st.hid);if(b){b.lv=st.lv;if(b.mesh)bGroup.remove(b.mesh);addBuildingMesh(b);toast(b.k==='hall'?`Leader's house level ${st.lv+1}. Reach ${REACH[st.lv]}.`:b.k==='house'?TIERS[st.lv][0]+' finished.':`${BUILD[b.k].n} level ${st.lv+1}.`);beep(300,.4)}return}const b={k:st.k,x:st.x,z:st.z,r:st.r};if(st.style)b.style=st.style;if(st.k==='castle')b.y=st.y;if(st.onWall===false)b.onWall=false;if(st.k==='bhut')b.lvl=1;S.builds.push(b);addBuildingMesh(b);toast(BUILD[st.k].n+' built.');beep(300,.4)}
 function addWork(st,n){const i=S.sites.indexOf(st);if(i<0)return;
- if(st.k==='wall'){st.prog+=n;while(st.cells.length&&st.prog>=WALL[st.cells[0][1]].work){const[key,t]=st.cells.shift();st.prog-=WALL[t].work;S.walls[key]=t}drawWalls();if(!st.cells.length){S.sites.splice(i,1);toast('Wall finished.')}}
+ if(st.k==='wall'){st.prog+=n;while(st.cells.length&&st.prog>=WALL[st.cells[0][1]].work){const[key,t,seg]=st.cells.shift();st.prog-=WALL[t].work;if(seg)S.segs.push([t,...seg]);else{S.walls[key]=t;delete S.lk[key]}}markTiles();drawWalls();if(!st.cells.length){S.sites.splice(i,1);toast('Wall finished.')}}
  else{st.prog+=n;if(st.prog>=st.need){S.sites.splice(i,1);finishBuilding(st)}}
  drawSites()}
 const siteGroup=new THREE.Group();scene.add(siteGroup);
 const siteMat=new THREE.MeshLambertMaterial({color:0xe8d8a8,transparent:true,opacity:.4});
 function drawSites(){siteGroup.children.slice().forEach(g=>{g.traverse(o=>o.geometry&&o.geometry.dispose());siteGroup.remove(g)});
- for(const st of S.sites){if(st.k==='wall'){const cells=Object.fromEntries(st.cells),m=wallMesh(cells,siteMat);if(m)siteGroup.add(m);continue}
-  const g=new THREE.Group(),ghost_=st.k==='up'?new THREE.Group():makeBuilding(st.k);ghost_.traverse(o=>{if(o.material)o.material=siteMat});ghost_.scale.y=.2+.8*st.prog/st.need;g.add(ghost_);
+ for(const st of S.sites){if(st.k==='wall'){const m=wallMesh(Object.fromEntries(st.cells.filter(c=>!c[2])),siteMat);if(m)siteGroup.add(m);const n=segMesh(st.cells.filter(c=>c[2]).map(c=>[c[1],...c[2]]),siteMat);if(n)siteGroup.add(n);continue}
+  const g=new THREE.Group(),ghost_=st.k==='up'?new THREE.Group():makeBuilding(st.k,0,st.style);ghost_.traverse(o=>{if(o.material)o.material=siteMat});ghost_.scale.y=.2+.8*st.prog/st.need;g.add(ghost_);
   const r=BUILD[st.k].r*.8;for(const x of[-r,r])for(const z of[-r,r])mesh(box(.15,1.6,.15),0x8a6238,x,.8,z,g);mesh(box(1.2,.18,.5),0xa87840,r+.3,.15,0,g);mesh(box(.9,.5,.7),0x8c8c88,-r-.3,.25,0,g);
-  g.position.set(st.x,height(st.x,st.z),st.z);g.rotation.y=st.r||0;siteGroup.add(g)}}
+  g.position.set(st.x,st.y!==undefined?st.y:height(st.x,st.z),st.z);g.rotation.y=st.r||0;siteGroup.add(g)}}
 
 /* ---------- walls ---------- */
 let walling=0,wplan={},wlast=null,wallObj=null,wplanObj=null;
 const wplanMat=new THREE.MeshLambertMaterial({color:0xffe090,transparent:true,opacity:.55});
-function wallMesh(cells,mat_){const keys=Object.keys(cells);if(!keys.length)return null;const p=Part(),all=k=>cells[k]||S.walls[k];
- for(const k of keys){const t=cells[k],[x,z]=tileXZ(k),y=height(x,z),[i,j]=k.split(',').map(Number);
+function wallMesh(cells,mat_){const keys=Object.keys(cells);if(!keys.length)return null;const p=Part(),all=k=>cells[k]||(!S.lk[k]&&S.walls[k]);
+ for(const k of keys){if(cells===S.walls&&S.lk[k])continue;const t=cells[k],[x,z]=tileXZ(k),y=height(x,z),[i,j]=k.split(',').map(Number);
   const E=all((i+1)+','+j),W=all((i-1)+','+j),N=all(i+','+(j-1)),So=all(i+','+(j+1)),alongX=(E||W)&&!(N||So);
   if(t===3){for(const d of[-.95,.95])p.add(box(.3,2.4,.3),0x5a3c20,x+(alongX?d:0),y+1.2,z+(alongX?0:d));p.add(box(alongX?2.2:.25,.25,alongX?.25:2.2),0x5a3c20,x,y+2.35,z).add(box(alongX?1.6:.12,1.5,alongX?.12:1.6),0x8a6238,x,y+.8,z);continue}
   const arms=[[E,1,0],[W,-1,0],[So,0,1],[N,0,-1]].filter(a=>a[0]).map(a=>[a[1],a[2]]),spots=[[0,0]];for(const[a,b]of arms)spots.push([a*.4,b*.4],[a*.8,b*.8]);
@@ -2265,12 +2407,12 @@ function wallMesh(cells,mat_){const keys=Object.keys(cells);if(!keys.length)retu
    for(const[a,b]of arms)for(const h_ of[.55,1.25])p.add(box(a?1:.1,.11,b?1:.1),0x4a3018,x+a*.5+(b?.2:0),y+h_,z+b*.5+(a?.2:0))}}
  const g=new THREE.Group(),m=p.mesh(g);if(mat_)m.material=mat_;return g}
 const dropG=g=>{if(g){scene.remove(g);g.traverse(o=>o.geometry&&o.geometry.dispose())}};
-function drawWalls(){dropG(wallObj);wallObj=wallMesh(S.walls);if(wallObj)scene.add(wallObj)}
+function drawWalls(){dropG(wallObj);wallObj=new THREE.Group();const a=wallMesh(S.walls),b=segMesh(S.segs);if(a)wallObj.add(a);if(b)wallObj.add(b);scene.add(wallObj)}
 function drawWPlan(){dropG(wplanObj);wplanObj=wallMesh(wplan,wplanMat);if(wplanObj)scene.add(wplanObj)}
 const siteCells=()=>S.sites.filter(t=>t.k==='wall').flatMap(t=>t.cells.map(c=>c[0]));
 function wallCost(){const c={wood:0,stone:0};let n=0;for(const k in wplan){n++;const w=WALL[wplan[k]].c;for(const r in w)c[r]+=w[r]}return{c,n}}
 function wallStep(){if(!walling)return;const key=rkey(S.x,S.z),[x,z]=tileXZ(key);
- if(walling<0){if(S.walls[key]){delete S.walls[key];drawWalls();S.builds.filter(b=>b.k==='tower'&&b.onWall!==false&&dist(b.x,b.z,x,z)<1.2).forEach(b=>{bGroup.remove(b.mesh);S.builds.splice(S.builds.indexOf(b),1)})}return}
+ if(walling<0){if(S.walls[key]){if(S.lk[key]){S.segs=S.segs.filter(q=>!segKeys(q).has(key));markTiles()}else delete S.walls[key];drawWalls();S.builds.filter(b=>b.k==='tower'&&b.onWall!==false&&dist(b.x,b.z,x,z)<1.2).forEach(b=>{bGroup.remove(b.mesh);S.builds.splice(S.builds.indexOf(b),1)})}return}
  const[i,j]=key.split(',').map(Number);
  const add=(k,t)=>{const[a,b]=tileXZ(k);if(wplan[k]===t||S.walls[k]||siteCells().includes(k)||Object.keys(wplan).length>=300)return;
   if(Math.abs(a-riverAt(a,b))<5.5||S.builds.concat(S.sites.filter(q=>q.k!=='wall')).some(q=>q.k!=='tower'&&dist(a,b,q.x,q.z)<BUILD[q.k].r*.8)||nearTown(a,b,22)||(S.home&&dist(a,b,S.home.x,S.home.z)<2.5))return;wplan[k]=t;drawWPlan()};
@@ -2282,6 +2424,109 @@ function confirmWalls(){const{c,n}=wallCost();if(!n||!can(c))return false;pay(c)
  nodes.forEach(nd=>{if(Object.keys(wplan).some(k=>{const[a,b]=tileXZ(k);return!KIND[nd.k].cave&&Math.abs(nd.x-a)<1.6&&Math.abs(nd.z-b)<1.6})){S.gone[nd.id]=1e9;drawNode(nd)}});
  wplan={};walling=0;wlast=null;drawWPlan();drawSites();return true}
 function cancelWalls(){wplan={};walling=0;wlast=null;drawWPlan()}
+
+/* ---------- point to point walls ---------- */
+const PIECE=2;
+function segKeys(s){const[,x1,z1,x2,z2]=s,n=Math.max(1,Math.ceil(Math.hypot(x2-x1,z2-z1)/.25)),out=new Set();for(let i=0;i<=n;i++)out.add(rkey(x1+(x2-x1)*i/n,z1+(z2-z1)*i/n));return out}
+/* every tile a straight wall crosses blocks the way; gates open it again */
+function markTiles(){for(const k in S.lk)delete S.walls[k];S.lk={};
+ for(const gate of[false,true])for(const s of S.segs){if((s[0]===3)!==gate)continue;for(const k of segKeys(s)){if(S.walls[k]===undefined||S.lk[k]){S.walls[k]=s[0];S.lk[k]=1}}}}
+function nearOnSeg(x,z,s){const[,x1,z1,x2,z2]=s,dx=x2-x1,dz=z2-z1,l2=dx*dx+dz*dz||1,u=clamp(((x-x1)*dx+(z-z1)*dz)/l2,0,1),px=x1+dx*u,pz=z1+dz*u;return{x:px,z:pz,u,d:Math.hypot(x-px,z-pz)}}
+function segMesh(list,mat_){if(!list.length)return null;const p=Part();
+ for(const s of list){const[t,x1,z1,x2,z2]=s,len=Math.hypot(x2-x1,z2-z1),a=Math.atan2(-(z2-z1),x2-x1),ux=(x2-x1)/(len||1),uz=(z2-z1)/(len||1),mx=(x1+x2)/2,mz=(z1+z2)/2,at=d=>[x1+ux*d,z1+uz*d];
+  if(t===3){const my=height(mx,mz);for(const d of[.15,len-.15]){const[x,z]=at(d);p.add(box(.32,2.7,.32),0x5a3c20,x,height(x,z)+1.35,z,0,a)}
+   p.add(box(len,.3,.34),0x5a3c20,mx,my+2.65,mz,0,a).add(box(Math.max(.4,len-.6),1.7,.14),0x8a6238,mx,my+.9,mz,0,a);
+   for(const h of[.45,1.35])p.add(box(Math.max(.4,len-.6),.14,.2),0x3a3a3e,mx,my+h,mz,0,a)}
+  else if(t===2){for(let r=0;r<4;r++){const w=.7,off=r%2?w/2:0;for(let d=-off;d<len-.02;d+=w){const a0=Math.max(0,d),a1=Math.min(len,d+w);if(a1-a0<.08)continue;const[x,z]=at((a0+a1)/2);
+      p.add(box(a1-a0-.025,.38,.52-(r%2)*.04),[0x8e8c86,0x9c9a92,0x84827c,0xa6a29a][(r*3+Math.floor((x+z)*2))&3],x,height(x,z)+.19+r*.39,z,0,a)}}
+    for(let d=.3;d<len;d+=.75){const[x,z]=at(d);p.add(box(.36,.32,.56),0x8e8c86,x,height(x,z)+1.72,z,0,a)}}
+  else{const n=Math.max(1,Math.round(len/.4));for(let i=0;i<=n;i++){const[x,z]=at(len*i/n),y=height(x,z);p.add(cyl(.19,.21,1.6,7),i&1?0x7a5530:0x6a482a,x,y+.8,z).add(new THREE.ConeGeometry(.19,.35,7),0xb08850,x,y+1.77,z)}
+   const y=height(mx,mz),pitch_=Math.atan2(height(x2,z2)-height(x1,z1),len||1);for(const h of[.55,1.25])p.add(box(len,.11,.1),0x4a3018,mx-uz*.2,y+h,mz+ux*.2,0,a,pitch_)}}
+ const g=new THREE.Group(),m=p.mesh(g);if(mat_)m.material=mat_;return g}
+/* ---------- the wall planner ---------- */
+let WP=null;
+const wpEl=()=>document.getElementById('wplanner');
+function openPlanner(t){if(!S.home)return;if(planCost().n)return open('roadok');cancelPlace();cancelWalls();paving=0;close();
+ WP={t:t===3?1:t,gate:t===3,chains:[[]],gates:[],swaps:[],hist:[],cx:S.x,cz:S.z,sc:6,drag:null,down:null};sheetOpen='plan';
+ let el=wpEl();if(!el){el=document.createElement('div');el.id='wplanner';document.body.appendChild(el);
+  el.innerHTML='<div id="wpi"></div><canvas id="wpc"></canvas><div id="wpb"></div>';
+  const c=el.querySelector('#wpc');c.addEventListener('pointerdown',wpDown);c.addEventListener('pointermove',wpMove);c.addEventListener('pointerup',wpUp);c.addEventListener('pointercancel',()=>{if(WP)WP.down=WP.drag=null});
+  el.addEventListener('click',wpClick)}
+ el.style.display='flex';wpDraw()}
+function closePlanner(){WP=null;sheetOpen=null;const el=wpEl();if(el)el.style.display='none'}
+const wpSave=()=>WP.hist.push(JSON.stringify([WP.chains,WP.gates,WP.swaps]));
+function wpPieces(){const out=[];for(const ch of WP.chains)for(let i=1;i<ch.length;i++){const[ax,az]=ch[i-1],[bx,bz]=ch[i],len=Math.hypot(bx-ax,bz-az);if(len<.6)continue;const ux=(bx-ax)/len,uz=(bz-az)/len;
+  const cuts=WP.gates.map(g=>nearOnSeg(g[0],g[1],[0,ax,az,bx,bz])).filter(q=>q.d<.3).map(q=>{const d=clamp(q.u*len,Math.min(1.2,len/2),Math.max(len-1.2,len/2));return[Math.max(0,d-1.2),Math.min(len,d+1.2)]}).sort((a,b)=>a[0]-b[0]);
+  const add=(t,a,b)=>out.push([t,ax+ux*a,az+uz*a,ax+ux*b,az+uz*b]);
+  const run=(a,b)=>{const n=Math.ceil((b-a-.05)/PIECE);for(let j=0;j<n;j++)add(WP.t,a+(b-a)*j/n,a+(b-a)*(j+1)/n)};
+  let from=0;for(const[a,b]of cuts){if(a<from)continue;run(from,a);add(3,a,b);from=b}run(from,len)}
+ return out}
+function pieceOk(s){const x=(s[1]+s[3])/2,z=(s[2]+s[4])/2;
+ if(Math.abs(x)>HALF-2||Math.abs(z)>HALF-2||Math.abs(x-riverAt(x,z))<5.5||nearTown(x,z,22)||(S.home&&dist(x,z,S.home.x,S.home.z)<2.5))return false;
+ if(S.builds.concat(S.sites.filter(q=>q.k!=='wall')).some(q=>q.k!=='tower'&&!BUILD[q.k].light&&dist(x,z,q.x,q.z)<BUILD[q.k].r*(q.k==='castle'?.95:.8)))return false;
+ return!S.segs.some(o=>nearOnSeg(x,z,o).d<.5)&&!siteCells().some(k=>k===rkey(x,z)&&S.sites.some(q=>q.k==='wall'&&q.cells.some(c=>c[0]===k&&c[2]&&nearOnSeg(x,z,[0,...c[2]]).d<.5)))}
+function wpPlan(){const ok=[],bad=[];for(const s of wpPieces())(pieceOk(s)&&ok.length<300?ok:bad).push(s);
+ const c={wood:0,stone:0};for(const s of ok.concat(WP.swaps.map(w=>[3]))){const w=WALL[s[0]].c;for(const r in w)c[r]+=w[r]}return{ok,bad,c,n:ok.length+WP.swaps.length}}
+const wpXY=(x,z)=>{const c=wpEl().querySelector('canvas');return[c.width/2+(x-WP.cx)*WP.sc*WP.dp,c.height/2+(z-WP.cz)*WP.sc*WP.dp]};
+function wpWorld(e){const c=e.target,r=c.getBoundingClientRect();return[WP.cx+(e.clientX-r.left-r.width/2)/WP.sc,WP.cz+(e.clientY-r.top-r.height/2)/WP.sc]}
+/* snap to planned points, finished wall ends, old wall tiles, then along a wall */
+function wpSnap(x,z,skip){const reach_=14/WP.sc;let best=null,bd=reach_;const try_=(a,b)=>{const d=Math.hypot(a-x,b-z);if(d<bd){bd=d;best=[a,b]}};
+ WP.chains.forEach((ch,i)=>ch.forEach((p,j)=>{if(!(skip&&skip[0]===i&&skip[1]===j))try_(p[0],p[1])}));
+ for(const s of S.segs){try_(s[1],s[2]);try_(s[3],s[4])}for(const k in S.walls)if(!S.lk[k])try_(...tileXZ(k));
+ if(best)return best;for(const s of S.segs){const q=nearOnSeg(x,z,s);if(q.d<bd){bd=q.d;best=[q.x,q.z]}}return best||[x,z]}
+function wpDown(e){if(!WP)return;e.preventDefault();e.target.setPointerCapture(e.pointerId);const[x,z]=wpWorld(e);let hit=null,bd=18/WP.sc;
+ WP.chains.forEach((ch,i)=>ch.forEach((p,j)=>{const d=Math.hypot(p[0]-x,p[1]-z);if(d<bd){bd=d;hit=[i,j]}}));
+ WP.down={x:e.clientX,y:e.clientY,cx:WP.cx,cz:WP.cz,moved:false,hit}}
+function wpMove(e){const d=WP&&WP.down;if(!d)return;const mx=e.clientX-d.x,my=e.clientY-d.y;if(!d.moved&&Math.hypot(mx,my)<8)return;
+ if(!d.moved){d.moved=true;if(d.hit&&!WP.gate){wpSave();WP.drag=d.hit}}
+ if(WP.drag){const[i,j]=WP.drag;WP.chains[i][j]=wpSnap(...wpWorld(e),WP.drag)}else{WP.cx=d.cx-mx/WP.sc;WP.cz=d.cz-my/WP.sc}
+ wpDraw()}
+function wpUp(e){const d=WP&&WP.down;if(!d)return;WP.down=null;WP.drag=null;if(d.moved)return wpDraw();const[x,z]=wpWorld(e);
+ if(WP.gate){wpSave();if(!wpGate(x,z)){WP.hist.pop();toast('Tap on a wall.')}}
+ else{wpSave();const ch=WP.chains[WP.chains.length-1],p=wpSnap(x,z),last=ch[ch.length-1];if(!last||Math.hypot(p[0]-last[0],p[1]-last[1])>.6)ch.push(p)}
+ wpDraw()}
+function wpGate(x,z){const tol=16/WP.sc;let best=null,bd=tol;
+ WP.chains.forEach(ch=>{for(let i=1;i<ch.length;i++){const q=nearOnSeg(x,z,[0,...ch[i-1],...ch[i]]);if(q.d<bd){bd=q.d;best={g:[q.x,q.z]}}}});
+ S.segs.forEach((s,i)=>{const q=nearOnSeg(x,z,s);if(s[0]!==3&&q.d<bd){bd=q.d;best={swap:{seg:s.join()}}}});
+ for(const k in S.walls){if(S.lk[k]||S.walls[k]===3)continue;const[a,b]=tileXZ(k),d=Math.hypot(a-x,b-z);if(d<bd){bd=d;best={swap:{key:k}}}}
+ if(!best)return false;if(best.g)WP.gates.push(best.g);else if(!WP.swaps.some(w=>w.seg===best.swap.seg&&w.key===best.swap.key))WP.swaps.push(best.swap);return true}
+function wpDraw(){if(!WP)return;const el=wpEl(),c=el.querySelector('canvas'),r=c.getBoundingClientRect();WP.dp=Math.min(2,devicePixelRatio||1);c.width=r.width*WP.dp;c.height=r.height*WP.dp;
+ const g=c.getContext('2d'),u=WP.sc*WP.dp,line=(a,b,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(...wpXY(...a));g.lineTo(...wpXY(...b));g.stroke()},dot=(x,z,rad,col)=>{g.fillStyle=col;g.beginPath();g.arc(...wpXY(x,z),rad,0,7);g.fill()};
+ g.fillStyle='#3f5a2c';g.fillRect(0,0,c.width,c.height);
+ const z0=WP.cz-c.height/2/u,z1=WP.cz+c.height/2/u;g.strokeStyle='#3a6ea8';g.lineWidth=9*u;for(const river of RIVERS){g.beginPath();for(let z=z0-4;z<=z1+4;z+=3)g.lineTo(...wpXY(river(z),z));g.stroke()}
+ g.fillStyle='#9a8660';for(const roads of[WROADS,S.roads])for(const k in roads){const[x,z]=tileXZ(k),[a,b]=wpXY(x-1,z-1);if(a>-2*u&&b>-2*u&&a<c.width&&b<c.height)g.fillRect(a,b,2*u+1,2*u+1)}
+ g.strokeStyle='#ffd040';g.lineWidth=2*WP.dp;g.setLineDash([8,8]);g.beginPath();g.arc(...wpXY(S.home.x,S.home.z),reach()*u,0,7);g.stroke();g.setLineDash([]);
+ g.font=`${11*WP.dp}px sans-serif`;g.textAlign='center';
+ for(const b of S.builds.concat(S.sites.filter(t=>t.k!=='wall'&&t.k!=='up'))){const B=BUILD[b.k];if(B.light||B.furn)continue;dot(b.x,b.z,Math.max(3,B.r*.75*u),b.k==='hall'||b.k==='castle'?'#c9962e':'#8a6a48');if(u>7||b.k==='hall'||b.k==='castle'){g.fillStyle='#fff';g.fillText(B.n,wpXY(b.x,b.z)[0],wpXY(b.x,b.z)[1]+3)}}
+ dot(S.home.x,S.home.z,5*WP.dp,'#ff8a20');
+ const col=['','#c8964e','#cfccc4','#ff9a40'];
+ for(const k in S.walls){if(S.lk[k])continue;const[x,z]=tileXZ(k);line([x-.6,z],[x+.6,z],col[S.walls[k]],Math.max(3,1.1*u))}
+ for(const s of S.segs)line([s[1],s[2]],[s[3],s[4]],col[s[0]],Math.max(3,.8*u));
+ for(const st of S.sites)if(st.k==='wall')for(const q of st.cells)if(q[2])line([q[2][0],q[2][1]],[q[2][2],q[2][3]],'#e8d8a899',Math.max(3,.8*u));
+ const plan_=wpPlan();for(const s of plan_.ok)line([s[1],s[2]],[s[3],s[4]],s[0]===3?'#ff9a40':'#ffe070',Math.max(3,.8*u));
+ for(const s of plan_.bad)line([s[1],s[2]],[s[3],s[4]],'#e03a2a',Math.max(3,.8*u));
+ for(const w of WP.swaps){const s=w.seg?w.seg.split(',').map(Number):null,[x,z]=s?[(s[1]+s[3])/2,(s[2]+s[4])/2]:tileXZ(w.key);dot(x,z,7*WP.dp,'#ff9a40')}
+ for(const ch of WP.chains)for(const p of ch){dot(p[0],p[1],8*WP.dp,'#fff');dot(p[0],p[1],5*WP.dp,'#c07a20')}
+ const d=Math.atan2(0,1);{const[a,b]=wpXY(S.x,S.z);g.fillStyle='#fff';g.beginPath();g.arc(a,b,5*WP.dp,0,7);g.fill();g.fillText('You',a,b-9*WP.dp)}
+ const cost=plan_.c,ok=plan_.n&&can(cost);
+ el.querySelector('#wpi').innerHTML=`<b>${WP.gate?'Tap a wall: gate.':'Tap: add point. Drag: move.'}</b><small>${plan_.n} pieces. ${cost.wood} wood, ${cost.stone} stone. Have ${Math.floor(S.wood)}, ${Math.floor(S.stone)}.${plan_.bad.length?' Red is blocked.':''}</small>`;
+ const b=(a,l,on,off)=>`<button data-w="${a}" class="${on?'on':''}" ${off?'disabled':''}>${l}</button>`;
+ el.querySelector('#wpb').innerHTML=b('wood','Wood',WP.t===1&&!WP.gate)+b('stone','Stone',WP.t===2&&!WP.gate)+b('gate','Gate',WP.gate)+b('new','New line')+b('undo','Undo',0,!WP.hist.length)+b('out','&minus;')+b('in','+')+b('cancel','Cancel')+b('ok',ok?'Build':plan_.n?'Need more':'Build',0,!ok)}
+function wpClick(e){const a=e.target.dataset&&e.target.dataset.w;if(!a||!WP)return;
+ if(a==='wood'){WP.t=1;WP.gate=false}if(a==='stone'){WP.t=2;WP.gate=false}if(a==='gate')WP.gate=!WP.gate;
+ if(a==='new'){if(WP.chains[WP.chains.length-1].length){wpSave();WP.chains.push([])}WP.gate=false}
+ if(a==='undo'&&WP.hist.length)[WP.chains,WP.gates,WP.swaps]=JSON.parse(WP.hist.pop());
+ if(a==='out')WP.sc=Math.max(1.5,WP.sc/1.4);if(a==='in')WP.sc=Math.min(16,WP.sc*1.4);
+ if(a==='cancel')return closePlanner();
+ if(a==='ok')return wpConfirm();
+ wpDraw()}
+function wpConfirm(){const{ok,c,n}=wpPlan();if(!n||!can(c))return;pay(c);
+ const by={1:[],2:[]};for(const s of ok)by[s[0]===2?2:1].push([rkey((s[1]+s[3])/2,(s[2]+s[4])/2),s[0],s.slice(1).map(v=>+v.toFixed(2))]);
+ for(const w of WP.swaps){if(w.seg){const i=S.segs.findIndex(s=>s.join()===w.seg);if(i<0)continue;const[s]=S.segs.splice(i,1);by[1].push([rkey((s[1]+s[3])/2,(s[2]+s[4])/2),3,s.slice(1)])}else{delete S.walls[w.key];by[1].push([w.key,3])}}
+ if(WP.swaps.length){markTiles();drawWalls()}
+ for(const t in by)if(by[t].length)S.sites.push({k:'wall',cells:by[t],prog:0,need:0});
+ nodes.forEach(nd=>{if(!KIND[nd.k].cave&&ok.some(s=>nearOnSeg(nd.x,nd.z,s).d<1.4)){S.gone[nd.id]=1e9;drawNode(nd)}});
+ closePlanner();drawSites();save();hud();toast('Wall sites marked.');beep(300,.4)}
 
 /* ---------- builders ---------- */
 const hutSlots=()=>{const h=S.builds.find(b=>b.k==='bhut');return h?(h.lvl||1)+1:0};
@@ -2689,7 +2934,7 @@ function textSprite(t,w){const c=document.createElement('canvas');c.width=256;c.
 function marks(){for(const f of S.folk){const m=folkMesh[f.id];if(!m)continue;const u=m.userData;if(f.want&&!u.dots){u.dots=textSprite('● ● ●',2.2);u.dots.position.y=2.55;m.add(u.dots)}else if(!f.want&&u.dots){m.remove(u.dots);u.dots=null}}
  const hs=S.labels===false?[]:homes(),key=hs.map(b=>[b.x,b.z,b.lv||0,homeName(b)]).join('|');if(key===signKey&&signG)return;signKey=key;
  if(signG){scene.remove(signG);signG.children.forEach(c=>{c.material.map.dispose();c.material.dispose()})}signG=new THREE.Group();
- for(const b of hs){const sp=textSprite(homeName(b),5);sp.position.set(b.x,height(b.x,b.z)+(b.k==='hall'?7.6:4.7+(b.lv||0)*.5),b.z);signG.add(sp)}scene.add(signG)}
+ for(const b of hs){const sp=textSprite(homeName(b),5);sp.position.set(b.x,height(b.x,b.z)+(b.k==='hall'?houseTop(b.style):4.7+(b.lv||0)*.5),b.z);signG.add(sp)}scene.add(signG)}
 let sleepB=null,heroT=0;
 
 /* ---------- menus ---------- */
@@ -3027,10 +3272,11 @@ $('sheet').addEventListener('change',e=>{if(e.target.id==='hn'&&insideAt&&inside
  if(k.startsWith('ore:')){const f=S.folk.find(f=>f.id===+k.slice(4));if(f){if(v)f.ore=v;else delete f.ore;save()}return open(sheetOpen)}
  if(k.startsWith('hire:')){const j=k.slice(5),f=S.folk.find(f=>f.id===+v);if(f&&S.folk.filter(o=>o.job===j).length<jobSlots(j)){f.job=j;syncFolk();save()}return open(sheetOpen)}if(k.startsWith('job:')){const f=S.folk.find(f=>f.id===+k.slice(4));if(f){f.job=v||null;syncFolk();save()}}if(k==='life')pLife=v;if(k==='sort')pSort=v;if(k==='job')pJob=v;if(k==='sex')pSex=v;if(k==='house')pHouse=v;open('people')});
 let bTab='Village',bSel='';
-const BTABS={Village:['house','hall','store','well','pub','bhut','lumber','quarry','lodge','dock','gather'],Farm:['farm','barn','apple','pear','plum','garden'],Animals:['coop','pigpen','fold','stable'],Workshops:['smelter','smithy','kitchen','brewery','dyer','wheel','loom','tailorshop'],Furniture:['chair','bench','table','picnic','sbench'],Lights:['torch','walltorch','lantern','hanglamp','brazier'],Walls:[],Roads:[]};
+const BTABS={Village:['house','hall','castle','store','well','pub','bhut','lumber','quarry','lodge','dock','gather'],Farm:['farm','barn','apple','pear','plum','garden'],Animals:['coop','pigpen','fold','stable'],Workshops:['smelter','smithy','kitchen','brewery','dyer','wheel','loom','tailorshop'],Furniture:['chair','bench','table','picnic','sbench'],Lights:['torch','walltorch','lantern','hanglamp','brazier'],Walls:[],Roads:[]};
+const castleLock=()=>count('castle')||S.sites.some(t=>t.k==='castle')?'one only':(hallB()&&(hallB().lv||0)>=2)?'':'house lvl 3';
 function buildItems(){const short=c=>{const m=Object.keys(c).find(k=>(S[k]||0)<c[k]);return m?'need '+(LABEL[m]||m):''};
- const house=k=>{const B=BUILD[k],c=bcost(k);return{id:'b.'+k,n:B.n,num:count(k),d:`${B.d} Needs ${costText(c)}.`,why:!S.home?'no land':!can(c)?short(c)||'need more':'',a:'b:'+k,l:'Build',img:pic('b:'+k)}};
- if(bTab==='Walls')return[...Object.entries(WALL).map(([t,W])=>({id:'wall.'+t,n:W.n,d:`${W.d} ${costText(W.c)} a piece.`,why:S.home?'':'no land',a:'wall:'+t,l:'Plan',ic:t==='3'?'&#8862;':'&#9638;'})),
+ const house=k=>{const B=BUILD[k],c=bcost(k),lock=k==='castle'?castleLock():'';return{id:'b.'+k,n:B.n,num:count(k),d:`${B.d} Needs ${costText(c)}.`,why:!S.home?'no land':lock||(k==='hall'&&!count('hall')?'':!can(c)?short(c)||'need more':''),a:k==='hall'?'design':'b:'+k,l:k==='hall'?'Choose style':'Build',img:pic('b:'+k)}};
+ if(bTab==='Walls')return[...Object.entries(WALL).map(([t,W])=>({id:'wall.'+t,n:W.n,d:`${t==='3'?'Tap any wall.':'Tap points on map.'} ${costText(W.c)} a piece.`,why:S.home?'':'no land',a:'wall:'+t,l:'Plan',ic:t==='3'?'&#8862;':'&#9638;'})),
   Object.assign(house('tower'),{why:!can(bcost('tower'))?short(bcost('tower')):'',d:`Snaps to nearby wall. Needs ${costText(bcost('tower'))}.`}),{id:'wall.-1',n:'Remove wall',d:'Walk over pieces.',why:'',a:'wall:-1',l:'Remove',ic:'&#10005;'}];
  if(bTab==='Roads')return[...Object.entries(ROADS).map(([t,R])=>({id:'road.'+t,n:R.n,d:`${R.stone?R.stone+' stone a piece.':'Free.'} Plan, then confirm.`,why:'',a:'road:'+t,l:'Lay',ic:'&#9552;'})),{id:'road.-1',n:'Remove road',d:'Walk over pieces.',why:'',a:'road:-1',l:'Remove',ic:'&#10005;'}];
  return BTABS[bTab].map(house)}
@@ -3079,7 +3325,9 @@ function open_(m){
  if(m==='trade'){title='Trader';meet('trader');h+=row('<button class="nm" data-a="card:o:trader">Osbert</button>','Wandering trader. Tap name.');for(const k in PRICE)h+=row(`${k[0].toUpperCase()+k.slice(1)}: you have ${Math.floor(S[k])}`,`Sell 5 for ${PRICE[k]*3}. Buy 5 for ${PRICE[k]*6}.`,btn('s:'+k,'Sell 5',S[k]<5)+btn('u:'+k,'Buy 5',S.coin<PRICE[k]*6));
   h+=row('Seeds','Buy 1 for 6 coin.',btn('seed','Buy',S.coin<6))}
  if(m==='chest'){title='Camp chest';h=chestPanel()}
- if(m==='hall'){title="Leader's house";h=row('Family hearth','Sleep until morning.',btn('rest','Rest'))+row('Your people','Jobs and followers.',btn('goto:people','Open'))+row('Realm affairs','Towns and diplomacy.',btn('goto:realm','Open'))+row('Who lives here','Your family.',btn('hsee','Look'))}
+ if(m==='hall'){title="Leader's house";h=row('Family hearth','Sleep until morning.',btn('rest','Rest'))+row('Your people','Jobs and followers.',btn('goto:people','Open'))+row('Realm affairs','Towns and diplomacy.',btn('goto:realm','Open'))+row('Who lives here','Your family.',btn('hsee','Look'))+row('House style','Change the look.',btn('restyle','Restyle'))}
+ if(m==='design'){title='Leader house';h=designPanel()}
+ if(m==='castle'){title='Castle';h=managePanel()}
  if(m==='camp'){title='Campfire';h=(S.home?row('Chest',`${Math.round(chestLoad())} of ${chestCap()} stored.`,btn('goto:chest','Open',!atCamp())):'')+row('Cook','Simple recipes.',btn('campcook','Cook'))+row('Eat meal','Restores hunger.',btn('eat','Eat',!foodTotal()))+row('Rest','Sleep by the fire.',btn('rest','Rest'))+row('Need settlers?','Visit towns. Check Map.')}
  if(m==='town'){const t=TOWNS[townI],st=S.towns[townI],free=beds()-S.folk.length;title=t.n;t.people.forEach((p,j)=>{if(!st.got.includes(j))meet(`t${townI}-${j}`)});
   h=row(t.d,`Trust ${st.trust}/3. Free beds ${free}.`)+row('Trade','Buy or sell anything.',btn('ttrade','Trade',hostile(townI)))+row('Give gift','10 food, 5 coin. +1 trust.',btn('gift','Gift',st.trust>=3||foodTotal()<10||S.coin<5));
@@ -3152,7 +3400,7 @@ function open_(m){
   h=row(`Builders ${have.length}/${lv+1}`,have.map(f=>f.name+(f.tool&&f.tool.uses>0?` (hammer ${f.tool.uses})`:' (no hammer)')).join(', ')||'None assigned. Use People.')+row('Auto-fill',S.autoBuild?'On. Takes idle adults.':'Off.',btn('auto',S.autoBuild?'Turn off':'Turn on'))+row('Allow self-crafting',S.selfCraft?'Uses your materials.':'Off. Stored hammers only.',btn('selfc',S.selfCraft?'Turn off':'Turn on'))+row('Hammers they make',`${TIER[S.selfTier].n}: ${costText(TIER[S.selfTier].c)}.`,Object.keys(TIER).map(k=>btn('tier:'+k,TIER[k].n,S.selfTier===k)).join(''))+row('Chest hammers',`${S.stash.x.hammer||0} in chest.`)+row(up?'Upgrade':'Top level',up?`${lv+2} builders. Needs ${costText(up)}.`:'Five builders.',up?btn('hutup','Upgrade',!can(up)):'');
   h+='<div class="head">Sites</div>'+(S.sites.map((t,i)=>row(siteName(t),i?'Waiting.':'Building now.',i?btn('sfirst:'+i,'First'):'')).join('')||row('Nothing to build.','Use Build menu.'))}
  if(m==='realm'){title='Realm';h=realmPanel()}
- if(m==='help'){title='Help';h=row('Backup','Keep a copy of your game.',btn('export','Export save'))+row('Joystick size',JOYS[joySize][0]+'.',JOYS.map((j,i)=>btn('joy:'+i,['S','M','L','XL'][i],i===joySize)).join(''))+row('House names',S.labels===false?'Hidden.':'Shown over houses.',btn('labels',S.labels===false?'Show':'Hide'))+row('Season length',`${sdays()} days per season.`,[3,4,5,6,7].map(n=>btn('sdays:'+n,n,n===sdays())).join(''))+row('Season wait',`Countdown before season changes.`,[60,120,300].map(n=>btn('swait:'+n,n/60+' min',(S.wait||120)===n)).join(''))+row('Move','Left stick or WASD keys.')+row('Camera','Drag screen. Or Q, E.')+row('Act','Round button or Space.')+row('Survive','Eat often. Stock winter wood.')+row('Danger','Wolves hunt after dark.')+row('Explore','Map clears as you walk.')+row('River','Cross at wooden bridges.')+row('Set points','Tap map to add.')+row('Roads','Walk to plan. Tap tile to remove.')+row('Bow','Hold Shoot, release. F key.')+row('Armor','Forge at smithy. Equip in Bag.')+row('Block','Wear shield. Hold Block or B.')+row('Horse','Own one. Tap Whistle.')+row('Building','Craft hammer. Tap Work.')+row('Walls','Build menu. Walk, confirm.')+row('Zoom','Pinch, or mouse wheel.')+row('Realm','Town numbers, relations, bans.')+row('Companions','Talk or People. Four max.')+row('Animals','Build pen, buy at towns.')+row('Cloth','Spin, weave, then sew.')+row('Caves','Copper and iron ore.')+row('Metal','Smelter, then smithy.')+row('Inside','Tap any building.')+row('Colors','Pick dye plants. Build dye house.')+row('Barn','Thresh, compost, mix feed.')+row('Births','Spring, one per fed pair.')+row('Trade','Realm screen, Trade tab.')+row('Couriers','Need an idle settler.')+row('Village','Production and storage totals.')+row('Manage','Move or demolish buildings.')+row('Mines','Year 4, at caves.')+row('Food','Raw meat may sicken.')+row('Saving','Autosaves on this device.')+row('Save slots',`Playing slot ${SLOT} of ${NSLOTS}.`,btn('slots','Open'))+row('Start over','Erases this save.',btn('reset','New game'))}
+ if(m==='help'){title='Help';h=row('Backup','Keep a copy of your game.',btn('export','Export save'))+row('Joystick size',JOYS[joySize][0]+'.',JOYS.map((j,i)=>btn('joy:'+i,['S','M','L','XL'][i],i===joySize)).join(''))+row('House names',S.labels===false?'Hidden.':'Shown over houses.',btn('labels',S.labels===false?'Show':'Hide'))+row('Season length',`${sdays()} days per season.`,[3,4,5,6,7].map(n=>btn('sdays:'+n,n,n===sdays())).join(''))+row('Season wait',`Countdown before season changes.`,[60,120,300].map(n=>btn('swait:'+n,n/60+' min',(S.wait||120)===n)).join(''))+row('Move','Left stick or WASD keys.')+row('Camera','Drag screen. Or Q, E.')+row('Act','Round button or Space.')+row('Survive','Eat often. Stock winter wood.')+row('Danger','Wolves hunt after dark.')+row('Explore','Map clears as you walk.')+row('River','Cross at wooden bridges.')+row('Set points','Tap map to add.')+row('Roads','Walk to plan. Tap tile to remove.')+row('Bow','Hold Shoot, release. F key.')+row('Armor','Forge at smithy. Equip in Bag.')+row('Block','Wear shield. Hold Block or B.')+row('Horse','Own one. Tap Whistle.')+row('Building','Craft hammer. Tap Work.')+row('Walls','Build menu. Tap points.')+row('Castle','Leader house level 3.')+row('Zoom','Pinch, or mouse wheel.')+row('Realm','Town numbers, relations, bans.')+row('Companions','Talk or People. Four max.')+row('Animals','Build pen, buy at towns.')+row('Cloth','Spin, weave, then sew.')+row('Caves','Copper and iron ore.')+row('Metal','Smelter, then smithy.')+row('Inside','Tap any building.')+row('Colors','Pick dye plants. Build dye house.')+row('Barn','Thresh, compost, mix feed.')+row('Births','Spring, one per fed pair.')+row('Trade','Realm screen, Trade tab.')+row('Couriers','Need an idle settler.')+row('Village','Production and storage totals.')+row('Manage','Move or demolish buildings.')+row('Mines','Year 4, at caves.')+row('Food','Raw meat may sicken.')+row('Saving','Autosaves on this device.')+row('Save slots',`Playing slot ${SLOT} of ${NSLOTS}.`,btn('slots','Open'))+row('Start over','Erases this save.',btn('reset','New game'))}
  if(m==='bld'){if(!count(bldK))return close();title=BUILD[bldK].n}
  {const wk={smelt:'smelter',smith:'smithy',cook:'kitchen',barn:'barn',mine:mineB?'mine':0,wheel:'wheel',loom:'loom',sew:'tailorshop',dye:'dyer',hut:'bhut',pen:penAt&&penAt.k,field:'farm',bld:bldK,inside:insideAt&&!insideAt.town&&insideAt.b&&insideAt.b.k}[m];
   const shop=wk&&(ORDER_JOBS.includes(wk)||(m==='cook'&&!cookKitchen));
@@ -3227,11 +3475,12 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='hup'&&insideAt&&insideAt.b)startUpgrade(insideAt.b);
  if(c==='ttrade'){realmTab='trade';trTown=townI;trSel=null;return open('realm')}
  if(c==='hair'||c==='beard'){S.look[c]=+x;makeHero(S.look,S.sex,S.age);save()}
+ if(c==='wall'&&+x>0)return openPlanner(+x);
  if(c==='wall'){if(planCost().n)return open('roadok');cancelPlace();paving=0;walling=+x;wlast=null;close();return toast(walling<0?'Walk over walls.':'Walk to draw wall.')}
  if(c==='wyes'){if(confirmWalls()){toast('Wall sites marked.');save()}return close()}
  if(c==='wno'){cancelWalls();return close()}
  if(c==='sfirst'){const[t]=S.sites.splice(+x,1);if(t)S.sites.unshift(t);drawSites()}
- if(c==='sdel'){const[t]=S.sites.splice(+x,1);if(t){const back=t.k==='wall'?t.cells.reduce((o,[,w])=>{for(const r in WALL[w].c)o[r]=(o[r]||0)+WALL[w].c[r];return o},{}):t.k==='up'?UPC[t.lv]:BUILD[t.k].c;for(const r in back)S[r]+=back[r];drawSites();toast('Site cancelled. Materials back.')}}
+ if(c==='sdel'){const[t]=S.sites.splice(+x,1);if(t){const back=t.k==='wall'?t.cells.reduce((o,[,w])=>{for(const r in WALL[w].c)o[r]=(o[r]||0)+WALL[w].c[r];return o},{}):t.k==='up'?UPC[t.lv]:t.paid||BUILD[t.k].c;for(const r in back)S[r]+=back[r];drawSites();toast('Site cancelled. Materials back.')}}
  if(c==='auto'){S.autoBuild=!S.autoBuild;autoT=0}
  if(c==='selfc')S.selfCraft=!S.selfCraft;
  if(c==='tier')S.selfTier=x;
@@ -3266,6 +3515,9 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='more'&&mineB)mineB.ore=x;
  if(c==='mbuild'){mineB=mineAt(+x)||mineB;if(mineB&&mineB.cave===+x){save();hud();return open('mine')}}
  if(c==='b')return startPlace(x);
+ if(c==='design')return openDesign(count('hall')||S.sites.some(t=>t.k==='hall')?hallB():null);
+ if(c==='restyle')return openDesign(hallB());
+ if(c==='hst'||c==='hop'||c==='hgo')return designClick(c,x,y);
  if(c==='c'&&(MULTI.includes(x)||!S.tools[x])&&can(CRAFT[x].c)){pay(CRAFT[x].c);if(S.tools[x])S.gear[x]=stock(x)+1;else{S.tools[x]=1;delete S.used[x]}if(x==='ctorch')S.torchT=0;toast(CRAFT[x].n+' crafted.');beep(660,.3)}
  if(c==='j'){S.folk.find(f=>f.id==x).job=y||null;syncFolk()}
  if(c==='m'&&S.coin>=20&&foodTotal()>=15&&S.age>=18&&S.folk.some(f=>f.id==x&&f.age>=18&&f.mate===undefined&&!related(meP(),f))){const f=S.folk.find(f=>f.id==x);S.coin-=20;takeFood(15);f.spouse=true;f.mate=0;S.spouse=f.name;toast('Married '+f.name+'!');beep(880,.6);syncFolk()}
@@ -3732,7 +3984,7 @@ function companions(dt,pals){
   const road=roadAt(rkey(p.x,p.z)),speed=7.3*(1-armorSum(g,1))*(road?ROADS[road].speed:1),dx=goal?goal.x-p.x:0,dz=goal?goal.z-p.z:0,dd=Math.hypot(dx,dz);
   {const u=m.userData;let st=0;if(dd>.05){st=Math.min(dd,speed*ease*dt);p.x+=dx/dd*st;p.z+=dz/dd*st;face(m,dx,dz,dt)}
    u.v=(u.v||0)+((dt?st/dt:0)-(u.v||0))*Math.min(1,dt*6);u.step=(u.step||0)+u.v*dt*1.8;u.amp=Math.min(.55,u.v*.11);swing(m,u.step,u.amp<.04?0:u.amp)}
-  p.y=walkY(p.x,p.z);
+  p.y=castleAt(p.x,p.z,0)?floorY(p.x,p.z):walkY(p.x,p.z);
   hold(m,ranged?'bow':g.w?g.w.replace(/^(cu|ir)_/,''):g.bow?'bow':'',g.w&&!ranged?(g.w[0]==='c'?2:g.w[0]==='i'?3:1):1);
   if(!foe){f.hp=Math.min(40,f.hp+dt);return}
   m.rotation.y=Math.atan2(foe.x-p.x,foe.z-p.z);
@@ -3746,9 +3998,9 @@ const pubAt=(b,x,z)=>{const c=Math.cos(b.r||0),s_=Math.sin(b.r||0);return{x:b.x+
 /* steps are counted from ground covered, and turns are eased */
 function face(m,x,z,dt){let d=Math.atan2(x,z)-m.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));m.rotation.y+=d*Math.min(1,dt*8)}
 function stride(m,x,z,v,dt){const u=m.userData,dx=x-m.position.x,dz=z-m.position.z,d=Math.hypot(dx,dz),st=Math.min(d,v*dt);if(d>.001){m.position.x+=dx/d*st;m.position.z+=dz/d*st;face(m,dx,dz,dt)}
- u.step=(u.step||0)+st*3.6;u.amp=(u.amp||0)+(Math.min(.45,.12+v*.13)-(u.amp||0))*Math.min(1,dt*8);swing(m,u.step,u.amp);m.position.y=height(m.position.x,m.position.z);return d-st<.02}
+ u.step=(u.step||0)+st*3.6;u.amp=(u.amp||0)+(Math.min(.45,.12+v*.13)-(u.amp||0))*Math.min(1,dt*8);swing(m,u.step,u.amp);m.position.y=floorY(m.position.x,m.position.z);return d-st<.02}
 function rest(m,dt){const u=m.userData;u.amp=(u.amp||0)*Math.max(0,1-dt*9);swing(m,u.step||0,u.amp<.02?0:u.amp)}
-function walkTo(m,q,dt,up){if(Math.hypot(q.x-m.position.x,q.z-m.position.z)>.25){stride(m,q.x,q.z,2.4,dt);return false}rest(m,dt);m.position.y=height(q.x,q.z)+up;return true}
+function walkTo(m,q,dt,up){if(Math.hypot(q.x-m.position.x,q.z-m.position.z)>.25){stride(m,q.x,q.z,2.4,dt);return false}rest(m,dt);m.position.y=floorY(q.x,q.z)+up;return true}
 /* three balls in the air */
 function juggle(m,i){const u=m.userData;if(i<0){if(u.balls){m.remove(u.balls);u.balls=null}return}if(!u.balls){u.balls=new THREE.Group();for(const c of[0xd83830,0xe8c030,0x3070c8])mesh(ico(.09),c,0,0,0,u.balls);m.add(u.balls)}
  const t=performance.now()/420+i;u.balls.children.forEach((b,n)=>{const a=t+n*2.094;b.position.set(Math.cos(a)*.34,1.35+Math.abs(Math.sin(a))*.75,.42)});u.foreL.rotation.x=-1.25+Math.sin(t*2)*.3;u.foreR.rotation.x=-1.25-Math.sin(t*2)*.3;u.armL.rotation.x=u.armR.rotation.x=-.25}
@@ -3760,12 +4012,13 @@ function towers(dt){const guards=S.folk.filter(f=>f.job==='tower'&&!f.follow&&!f
   flying.push({g:am,iron,p:.7,vx:Math.sin(h)*v,vy:(ty-y0+.5*GRAV*t*t)/t,vz:Math.cos(h)*v,life:60,in:null})})}
 
 /* ---------- loop ---------- */
-const walkY=(x,z)=>{const b=BRIDGES.find(b=>Math.abs(z-b)<2.6);if(b!==undefined&&Math.abs(x-riverAt(x,b))<SPAN)return Math.max(deckY(x-riverAt(x,b)),height(x,z));return walkFlat(x,z)};
+const walkY=(x,z)=>{const c=castleAt(x,z);if(c){const[a,d]=castleLocal(c,x,z),v=castleSurf(c,x,z,S.cy||0);if(v>.05||(Math.abs(a)<14.1&&Math.abs(d)<14.1))return c.y+.12+(v===null?S.cy||0:v)}const b=BRIDGES.find(b=>Math.abs(z-b)<2.6);if(b!==undefined&&Math.abs(x-riverAt(x,b))<SPAN)return Math.max(deckY(x-riverAt(x,b)),height(x,z));return walkFlat(x,z)};
 const walkFlat=(x,z)=>((S.roads[rkey(x,z)]||plan[rkey(x,z)])&&Math.abs(x-riverAt(x,z))<4.8)?.1:height(x,z);
 function solid(x,z){
  if(Math.abs(x)>HALF||Math.abs(z)>HALF||inRiver(x,z))return true;
+ {const c=castleAt(x,z);if(c)return castleSurf(c,x,z,S.cy||0)===null}
  {const w=S.walls[rkey(x,z)];if(w===1||w===2)return true}
- for(const b of S.builds)if(b.k!=='farm'&&b.k!=='garden'&&!isPen(b.k)&&!BUILD[b.k].light&&!BUILD[b.k].furn&&dist(x,z,b.x,b.z)<(isTree(b.k)?.5:1.9))return true;
+ for(const b of S.builds)if(b.k!=='farm'&&b.k!=='garden'&&b.k!=='castle'&&!isPen(b.k)&&!BUILD[b.k].light&&!BUILD[b.k].furn&&dist(x,z,b.x,b.z)<(isTree(b.k)?.5:1.9))return true;
  for(const b of solids)if(dist(x,z,b.x,b.z)<(b.r||1.7))return true;
  for(const n of nodes)if((n.k==='tree'||n.k==='rock')&&S.gone[n.id]===undefined&&dist(x,z,n.x,n.z)<.6)return true;
  return false}
@@ -3788,6 +4041,7 @@ function step(dt){
   if(paving>0){const ax=S.x+dx*1.1,az=S.z+dz*1.1;if(Math.abs(ax-riverAt(ax,az))<4.8&&!onBridge(az))paveAt(ax,az)}
   if(stuck||!solid(S.x+dx*sp,S.z))S.x=clamp(S.x+dx*sp,-HALF,HALF);
   if(stuck||!solid(S.x,S.z+dz*sp))S.z=clamp(S.z+dz*sp,-HALF,HALF);
+  {const c=castleAt(S.x,S.z);if(!c)S.cy=0;else{const v=castleSurf(c,S.x,S.z,S.cy||0);if(v!==null)S.cy=v}}
   hero.rotation.y=Math.atan2(dx,dz);walk+=dt*10.5;swing(hero,walk,.5)}
  else swing(hero,0,0);
  if(swingT>0)hero.userData.armR.rotation.x=-2.2*Math.sin(swingT/.4*Math.PI);
@@ -3818,7 +4072,7 @@ function step(dt){
   else{if((a.k==='deer'&&d<5)||(a.k==='rabbit'&&d<6)){a.dir=Math.atan2(a.x-S.x,a.z-S.z);sp=a.k==='rabbit'?5.5:3.2;a.tm=1}else if(a.tm<=0){a.tm=2+R()*3;a.dir=R()*6.28}}
   if(a.k==='deer'&&d>=5&&Math.sin(performance.now()/2600+a.g.id)>.2)sp=0;
   const nx=a.x+Math.sin(a.dir)*sp*dt,nz=a.z+Math.cos(a.dir)*sp*dt;
-  if(Math.abs(nx)<HALF&&Math.abs(nz)<HALF&&!nearTown(nx,nz,18)&&!nearCave(nx,nz,12)&&Math.abs(nx-riverAt(nx,nz))>5&&!S.walls[rkey(nx,nz)]){a.x=nx;a.z=nz}else a.dir+=2;
+  if(Math.abs(nx)<HALF&&Math.abs(nz)<HALF&&!nearTown(nx,nz,18)&&!nearCave(nx,nz,12)&&Math.abs(nx-riverAt(nx,nz))>5&&!S.walls[rkey(nx,nz)]&&!castleAt(nx,nz,0)){a.x=nx;a.z=nz}else a.dir+=2;
   a.g.position.set(a.x,height(a.x,a.z)+(a.k==='rabbit'&&sp>0?Math.abs(Math.sin(a.g.userData.t))*.35:0),a.z);a.g.rotation.y=a.dir;animate(a,sp,dt)}
  archery(dt,len)
  /* villagers */
@@ -3844,10 +4098,10 @@ function step(dt){
   else{rest(m,dt);face(m,cx-m.position.x,cz-m.position.z,dt);
    if(u.job&&!night){const hit=u.job==='bhut'&&S.sites[0];u.foreR.rotation.x=-.7-Math.abs(Math.sin(performance.now()/(hit?180:420)+u.i))*.6;if(hit)u.armR.rotation.x=-1.1}
    if((u.wait-=dt)<=0){u.ang+=(Math.random()<.5?-1:1)*(.6+Math.random());u.spot={x:cx+Math.cos(u.ang)*r,z:cz+Math.sin(u.ang)*r};u.wait=4+Math.random()*7;u.going=true}}
-  m.position.y=height(m.position.x,m.position.z)}
+  m.position.y=floorY(m.position.x,m.position.z)}
  if(S.hp>maxHp())S.hp=maxHp();
  if(S.hp<=0)die();
- if(placing){const p=spot();ghost.position.set(p.x,height(p.x,p.z)+.05,p.z);ghost.rotation.y=p.r;const ok=valid(p)&&(moving||can(bcost(placing)));ghost.scale.setScalar(ok?1:.8)}
+ if(placing){const p=spot();ghost.position.set(p.x,(placing==='castle'?castleGround(p).hi:floorY(p.x,p.z))+.05,p.z);ghost.rotation.y=p.r;const ok=valid(p)&&(moving||can(bcost(placing)));ghost.scale.setScalar(ok?1:.8)}
  if(heroT>0&&(heroT-=dt)<=0&&!draw_)holdWield();
  if(mySeat){if(dist(S.x,S.z,mySeat.x,mySeat.z)>.25||S.driving||S.riding||!S.builds.includes(mySeat.b)){mySeat=null;standUp(hero)}else{sitPose(hero,mySeat);S.stam=Math.min(100,S.stam+dt*4)}}
  hudT-=dt;if(hudT<=0){hudT=.25;marks();placeTrader();ageSacks();heroArmor();S.folk.forEach(f=>{const m=folkMesh[f.id];if(m){m.visible=!f.trip;wearArmor(m,f.gear);if(!f.follow&&!f.job&&f.gear&&f.gear.w)hold(m,f.gear.w.replace(/^(cu|ir)_/,''),f.gear.w[0]==='c'?2:f.gear.w[0]==='i'?3:1)}});{const on=running&&!sheetOpen&&!placing&&!paving&&!walling,a=on?attackTarget():null,b=$('atk');b.style.display=on?'block':'none';b.innerHTML=a?{wolf:'Fight<br>wolf',deer:'Hunt<br>deer',boar:'Hunt<br>boar',rabbit:'Catch<br>rabbit'}[a.k]:'Attack';b.style.opacity=a?1:.55}target=findTarget();$('act').textContent=target.label;$('act').style.opacity=target.t==='idle'?.55:1;S.builds.forEach(b=>{if(b.k==='garden'&&b.mesh){const c=b.mesh.userData.crops;c.visible=season()!==3;c.scale.y=b.ripe?1.2:.5}if(b.k==='farm'&&b.mesh){fillField(b.mesh,b.crop||'grain');const c=b.mesh.userData.crops;c.visible=!!b.sown;c.scale.y=b.ripe?1.2:.45}if(isTree(b.k)&&b.mesh){const u=b.mesh.userData,young=clamp(.45+(b.age||0)*.09,.45,1);b.mesh.scale.setScalar(young);u.fruit.visible=!!b.ripe;u.leaves.visible=season()!==3}});hud()}
@@ -3866,7 +4120,8 @@ function draw(){
  fireLight.intensity=1.6-day*1.4;flame.scale.y=1+Math.sin(performance.now()/90)*.2;
  const py=walkY(S.x,S.z),d=(cam.aspect<1?11.5:9.5)*camZ*(S&&S.driving?1.6:1);
  if(cam.far!==400){cam.far=400;cam.updateProjectionMatrix()}
- if(running&&tpp&&!draft)behindCam(py);else{cam.position.set(S.x+Math.sin(yaw)*d,py+d*.68,S.z+Math.cos(yaw)*d);cam.lookAt(S.x,py+1,S.z)}
+ let inC=null;if(S){for(const b of S.builds)if(b.k==='castle'&&b.mesh){const[a,c]=castleLocal(b,S.x,S.z);b.mesh.userData.roof.visible=!(running&&Math.abs(a)<7.2&&c>-11.2&&c<-1.6)}inC=castleAt(S.x,S.z,0)}
+ if(running&&tpp&&!draft)behindCam(py);else{cam.position.set(S.x+Math.sin(yaw)*d*(inC?.55:1),py+d*(inC?1.15:.68),S.z+Math.cos(yaw)*d*(inC?.55:1));cam.lookAt(S.x,py+1,S.z)}
  if(running&&reachOn&&S.home)reachCam();if(reachG)reachG.visible=running&&reachOn;
  if(!running){$('season').style.display='none';shootB.style.display='none';mount.visible=false;$('dis').style.display='none';$('whistle').style.display='none';$('blockb').style.display='none';$('atk').style.display='none'}if(draft){const L_=(a,b)=>a+(b-a)*makeZ,d=L_(5.1,3.2);cam.position.set(0,py0()+L_(1.7,2),6+d);cam.lookAt(0,py0()+L_(-.33,.62),6)}
  for(const r of caveRoofs){r.g.visible=!running||dist(S.x,S.z,r.c.x,r.c.z)>13;r.cave.visible=!S||dist(S.x,S.z,r.c.x,r.c.z)<175}
@@ -4255,7 +4510,7 @@ function lockerPanel(){if(!atCamp())return row('My storage','Go to camp.','');co
  return h+(any?'':row('Nothing to store.',''))}
 /* ---------- village buildings, grouped ---------- */
 const vCats=new Set();let vHouse=0;
-const VGROUPS=[['Houses',['house','hall']],['Village',['store','well','pub','bhut','lumber','quarry','lodge','dock','gather','mine','tower']],['Farm',['farm','barn','apple','pear','plum','garden']],['Animals',['coop','pigpen','fold','stable']],['Workshops',['smelter','smithy','kitchen','brewery','dyer','wheel','loom','tailorshop']],['Furniture',['chair','bench','table','picnic','sbench']],['Lights',['torch','walltorch','lantern','hanglamp','brazier']]];
+const VGROUPS=[['Houses',['house','hall']],['Village',['castle','store','well','pub','bhut','lumber','quarry','lodge','dock','gather','mine','tower']],['Farm',['farm','barn','apple','pear','plum','garden']],['Animals',['coop','pigpen','fold','stable']],['Workshops',['smelter','smithy','kitchen','brewery','dyer','wheel','loom','tailorshop']],['Furniture',['chair','bench','table','picnic','sbench']],['Lights',['torch','walltorch','lantern','hanglamp','brazier']]];
 const caret=on=>on?'&#9662;':'&#9656;';
 function villageHouses(){ensureHomes();const all=residents(),hs=homes();let h='';
  for(const b of hs.filter(b=>b.k==='hall').concat(hs.filter(b=>b.k==='house'))){const list=all[hs.indexOf(b)]||[],used=living(b).length,cap_=settlerCap(b),on=vHouse===b.hid;
@@ -4299,7 +4554,7 @@ function load(n){try{const d=JSON.parse(localStorage.getItem(n?slotKey(n):KEY));
 function upgrade(d){if(d.v===1){d.v=2;d.home={x:0,z:0};d.seen={};d.found={};d.towns=fresh().towns;d.q=(d.q||0)+1;for(const id in d.gone)delete d.gone[id]}
  if(d.map===2){d.map=3;d.seen={};d.gone={}}
  if(d.map!==3){d.map=3;d.seen={};d.gone={};d.towns=d.towns||[];while(d.towns.length<5)d.towns.push({trust:0,got:[]});d.chest={};if(d.home)for(const k of ITEM)if(W[k]&&d[k]>0)d.chest[k]=d[k]}return d}
-function start(d){if(AR)leaveArena();if(OW)exitOther();mySeat=null;hid=null;setTopo(false);traderN=-1;cancelPlace();clearArrows();paving=0;plan={};planStart=null;planSkip={};drawPlan();closeMap();landT=0;S=Object.assign(fresh(),d);S.folk.forEach(f=>{if(f.age===undefined)f.age=20+f.id*7%20});if(!S.look)S.look=randLook(S.sex);makeHero(S.look,S.sex,S.age);nodes.forEach(n=>n.left=KIND[n.k].hits);syncWorld();syncFolk();dropSel=null;syncSacks();drawClaims();running=true;$('title').style.display='none';hud();save()}
+function start(d){if(WP)closePlanner();if(AR)leaveArena();if(OW)exitOther();mySeat=null;hid=null;setTopo(false);traderN=-1;cancelPlace();clearArrows();paving=0;plan={};planStart=null;planSkip={};drawPlan();closeMap();landT=0;S=Object.assign(fresh(),d);S.folk.forEach(f=>{if(f.age===undefined)f.age=20+f.id*7%20});if(!S.look)S.look=randLook(S.sex);makeHero(S.look,S.sex,S.age);nodes.forEach(n=>n.left=KIND[n.k].hits);syncWorld();syncFolk();dropSel=null;syncSacks();drawClaims();running=true;$('title').style.display='none';hud();save()}
 let draft=null;
 function openMake(world){running=false;close();$('title').style.display='none';$('make').style.display='block';document.body.classList.add('making');
  draft=draft||{name:pick(NAMES_M)+' '+pick(FAMS),sex:'m',look:randLook('m'),typed:false};draft.world=world;drawMake();makeHero(draft.look,draft.sex);hero.position.set(0,height(0,6),6);hero.rotation.y=0}
