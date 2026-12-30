@@ -1099,7 +1099,7 @@ const HB={"n":4089,"t":"AgAAAAEAkwUCAAEABAADAJQFlAWTBQEAAQAAABYADwAXAAkADwAJAA4A
 const HB_K=1.16;
 function wearArmor(g,w,hc){const u=g.userData;w=w||{};hc=hc||hcOf(w);const hk=w.helm,cols=hk&&hc&&hc[hk],sl=sleeveNow(),key=Object.values(w).sort().join()+(cols?JSON.stringify(cols):'')+(u.hand?'h':'')+sl;if(u.ak===key)return;u.shieldG=null;u.ak=key;
  (u.ar||[]).forEach(h=>{h.parent.remove(h);if(h.userData.own)h.traverse(c=>c.geometry&&c.geometry.dispose())});u.ar=[];
- const sig=[w.body,w.legs,w.boots,!!hk,sl].join();u.wear=w;if(sig!==u.sig){u.sig=sig;dressBody(g)}
+ const sig=[w.body,w.legs,w.boots,!!hk,sl,!!(u.spec.cape&&w.shield&&!u.hand)].join();u.wear=w;if(sig!==u.sig){u.sig=sig;dressBody(g)}
  const F=u.F,J=F.J;
  if(hk){const m=helmModel(hk,cols),s=[F.hr[0]/.19*1.02,F.hr[1]/.232*1.04,F.hr[2]/.196*1.02];m.scale.set(s[0],s[1],s[2]);m.position.set(0,F.hc[1]+.036*s[1],F.hc[2]-.005);u.body.add(m);u.ar.push(m)}
  const k=w.shield;if(k&&ASTAT[k]){const c=k[0]==='w'?0x7a5632:k[0]==='c'?0xd8864a:0xc4ccd8,d=shade(c,.68),rim=k[0]==='w'?0x6c7076:d,boss=k[0]==='w'?0x9aa0a6:d,p=Soft(),h=new THREE.Group(),arm=!!u.hand,f=arm?1:-1;
@@ -1201,10 +1201,23 @@ function humanGeo(o){const F=hbFig(o.fig),n=HB.n,sm=(a,b,x)=>{const t=Math.min(1
    add(new THREE.TorusGeometry(hr[0]*.3,b===3?.0075:.0055,5,14,Math.PI*.95),hc,...headAt(0,-.52,.985),1,.42,1,0,0,.08);if(b===3)for(const s of[-1,1])add(new THREE.CylinderGeometry(.007,.002,.05,7),hc,...headAt(s*.34,-.66,.9),1,1,1,0,0,s*.3);
    if(b===5){const p=headAt(0,-1.22,.62);add(new THREE.ConeGeometry(.055,.2,10),hc,p[0],p[1]-.05,p[2]+.01,1,1,.55,Math.PI-.1)}
    if(b===6){const p=headAt(0,-1.2,.66);for(let i=0;i<7;i++){const s=i%2?1:-1;add(new THREE.SphereGeometry(.026-i*.0022,8,6),hc,p[0]+s*.01,p[1]-i*.03,p[2]+.012*Math.min(i,3),1,1.25,.7,0,0,s*.55)}add(new THREE.TorusGeometry(.02,.006,6,14),0xc8a040,p[0],p[1]-.05,p[2]+.015,1,1,.8,Math.PI/2)}}}
- if(o.cape){const y1=H*(o.capeLong?.14:.46),y0=neckY+.015,R_=11,low=[];
-  for(let j=0;j<=R_;j++){const y=y0+(y1-y0)*j/R_,p=hbProf(F,Math.max(H*.3,Math.min(y,shY+.02)),y>shY-.12);low.push(Float32Array.from(p,(v,k)=>y<waist&&j?Math.max(v,low[j-1][k]):v))}
-  grid(26,R_,(u,t)=>{const a=Math.PI*.56+Math.PI*.88*u,y=y0+(y1-y0)*t,need=low[Math.round(t*R_)][Math.round((a/(Math.PI*2)%1)*40)%40],back=a>Math.PI*.62&&a<Math.PI*1.38,top=sm(0,.12,t),under=sm(waist+.1,waist-.1,y),extra=(armor.body?.022:0)+under*(o.capeLong?.045+(long?.055:.02):.015),R=Math.max(need+(back?.035:.045)+extra*top,.09)*(.55+.45*top)+t*t*.09+.008*t*Math.sin(a*11);return[Math.sin(a)*R,y,Math.cos(a)*R*(back?1:.92)]},o.cape,(u,t)=>{const w=new Float32Array(10),c=sm(.08,.75,t);w[0]=1-c;w[9]=c;return w},(u,t)=>t>.95?.68:1+Math.sin(u*40)*.04);
-  for(const s of[-1,1])add(new THREE.SphereGeometry(.018,8,6),0xd8b050,s*.075,neckY-.035,hbProf(F,neckY-.035)[s<0?38:2]+.03)}
+ /* cape: lies over the shoulder tops, then hangs loose, always outside clothes, armor and a slung shield */
+ if(o.cape){const y1=H*(o.capeLong?.14:.46),D=7,R_=11,M=30,clear=armor.body?.058:.042,nk=H*.05,shield=o.shield,sy=shY-.22,
+  zMin=Math.min(...Array.from(hbProf(F,sy).slice(16,25)))+.2,
+  pad=(x,z)=>{if(!armor.body)return-9;let h=-9;for(const k of['shL','shR']){const p=J[k],rx=H*.052,q=1-((x-p[0]*1.04)/rx)**2-((z-p[2])/(rx*1.1))**2;if(q>0)h=Math.max(h,p[1]+.005+rx*.85*Math.sqrt(q))}return h},
+  top=(x,z)=>{let h=pad(x,z);for(let i=0;i<HB.n;i++){const px=F.P[i*3],py=F.P[i*3+1],pz=F.P[i*3+2];if(py>h&&py<neckY+.035&&py>shY-.14&&(px-x)**2+(pz-z)**2<.0042)h=py}return h},
+  P=[];
+  const edgeP=hbProf(F,shY-.01,true),underP=hbProf(F,shY-.08,true);
+  for(let k=0;k<=M;k++){const u=k/M,col=[],ang=sp=>Math.PI*(sp+(2-2*sp)*u),ai=a=>Math.round((a/(Math.PI*2)%1)*40)%40;let lastY=neckY+.02,a=0,R=0;
+   for(let j=0;j<=D;j++){const q=j/D;a=ang(.34+.27*q*q);const i=ai(a),ex=Math.abs(J.shL[0])+H*(armor.body?.052:.034),oval=1/Math.hypot(Math.sin(a)/ex,Math.cos(a)/.13),edge=Math.max(edgeP[i]+clear*.7,oval);R=nk+(edge-nk)*q;const x=Math.sin(a)*R,z=Math.cos(a)*R,h=top(x,z),y=h>-8?Math.min(lastY+.03,h+clear*.9):lastY-.03;lastY=y;col.push([x,y,z])}
+   a=ang(.61);let cum=Math.max(R,underP[ai(a)]+clear);const yE=lastY;
+   for(let j=1;j<=R_;j++){const t=j/R_,y=yE+(y1-yE)*t,need=hbProf(F,Math.max(H*.3,Math.min(y,shY-.13)))[ai(a)];cum=Math.max(cum,need+clear);
+    const under=sm(waist+.1,waist-.1,y),extra=under*(o.capeLong?.04+(long?.055:.02):.012),RR=cum+extra+t*t*.07+.012*t*Math.sin(a*11);col.push([Math.sin(a)*RR,y,Math.cos(a)*RR])}
+   /* bulge out around a shield slung on the back */
+   if(shield)for(const p of col)if(p[2]<0){const f=(1-sm(sy+.24,sy+.4,p[1]))*(1-sm(.24,.38,Math.abs(p[0])));p[2]+=(Math.min(p[2],-zMin)-p[2])*f}
+   P.push(col)}
+  grid(M,D+R_,(u,t)=>P[Math.round(u*M)][Math.round(t*(D+R_))],o.cape,(u,t)=>{const w=new Float32Array(10),j=Math.round(t*(D+R_)),c=sm(0,.4,(j-D)/R_);w[0]=1-c;w[9]=c;return w},(u,t)=>t>.96?.68:1+Math.sin(u*40)*.04);
+  for(const s of[-1,1]){const p=P[s<0?M:0][3];add(new THREE.SphereGeometry(.018,8,6),0xd8b050,p[0],p[1]+.006,p[2])}}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(clr,3));geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));geo.setIndex(idx);geo.computeVertexNormals();
  /* vertices split at a colour edge share one normal */
  {const P_=geo.attributes.position.array,Nn=geo.attributes.normal.array,at=new Map();for(let i=0;i<pos.length/3;i++){const key=(P_[i*3]*2e4|0)+','+(P_[i*3+1]*2e4|0)+','+(P_[i*3+2]*2e4|0),a=at.get(key);if(a)a.push(i);else at.set(key,[i])}
@@ -1212,7 +1225,7 @@ function humanGeo(o){const F=hbFig(o.fig),n=HB.n,sm=(a,b,x)=>{const t=Math.min(1
  geo.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,H/2,0),H);geo.boundingBox=new THREE.Box3(new THREE.Vector3(-.45,0,-.35),new THREE.Vector3(.45,H+.05,.35));return geo}
 function figName(sex,age,build){if(age!==undefined&&age<16)return sex==='f'?'girl':'child';const b=BUILDS_.includes(build)?build:'avg';return sex==='f'?{slim:'wslim',avg:'woman',heavy:'wheavy',mus:'wmus'}[b]:b}
 const sleeveNow=()=>{try{return season()>=2?.8:.36}catch(e){return .36}};
-function dressBody(g){const u=g.userData,w=u.wear||{},o=Object.assign({},u.spec,{armor:{body:w.body,legs:w.legs,boots:w.boots},helm:w.helm,sleeve:u.spec.garment==='coat'?.8:sleeveNow()});const geo=humanGeo(o);u.mesh.geometry.dispose();u.mesh.geometry=geo;u.season=o.sleeve}
+function dressBody(g){const u=g.userData,w=u.wear||{},o=Object.assign({},u.spec,{armor:{body:w.body,legs:w.legs,boots:w.boots},helm:w.helm,shield:!!w.shield&&!u.hand,sleeve:u.spec.garment==='coat'?.8:sleeveNow()});const geo=humanGeo(o);u.mesh.geometry.dispose();u.mesh.geometry=geo;u.season=o.sleeve}
 function person(shirt,scale,look){
  const k=lookN++,L=Object.assign({sex:k%2?'f':'m'},look),n=L.seed!==undefined?L.seed:k,f=L.sex==='f',age=L.age,kid=age!==undefined&&age<16;
  const rh=randHair(n,f?'f':'m',age),styles=f?HAIR_F:HAIR_M,style=styles[L.hair!==undefined?L.hair:rh.hair]||styles[0],beard=f||(age!==undefined&&age<18)?0:L.beard!==undefined?+L.beard:rh.beard;
@@ -1226,7 +1239,7 @@ function person(shirt,scale,look){
  const k_=HB_K*(kid?1.22:1);inner.scale.setScalar(k_);
  const back=Math.min(...Array.from(hbProf(F,J.shL[1]-.22).slice(16,25)));
  const u={legL,legR,armL,armR,shinL,shinR,foreL,foreR,body,cape,fem:f,held:null,kind:'',mesh,spec,wear:{},F,k:k_,hip:J.hipL[1]*k_,knee:J.knL[1]*k_,grip:[J.wrR[0]-J.elR[0],J.wrR[1]-J.elR[1]-.05,J.wrR[2]-J.elR[2]+.015]};
- u.sz=-back-(L.cape?.07:.035);u.sig=[undefined,undefined,undefined,false,sleeveNow()].join();u.sy=J.shL[1]-.22;g.userData=u;dressBody(g);g.scale.setScalar(scale||1);scene.add(g);return g}
+ u.sz=-back-(L.cape?.04:.035);u.sig=[undefined,undefined,undefined,false,sleeveNow(),false].join();u.sy=J.shL[1]-.22;g.userData=u;dressBody(g);g.scale.setScalar(scale||1);scene.add(g);return g}
 function hold(g,kind,m){const u=g.userData,key=kind+(m||'');if(u.key===key)return;u.key=key;if(u.held){u.held.parent.remove(u.held);u.held.children[0].geometry.dispose()}u.held=null;if(!kind)return;
  if(kind){u.held=held(kind,m);u.held.position.set(u.grip[0],u.grip[1],u.grip[2]);u.held.scale.setScalar(.96/u.k);u.foreR.add(u.held)}}
 function dropPerson(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.skeleton)o.skeleton.dispose()});scene.remove(g)}
