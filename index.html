@@ -296,7 +296,15 @@ const SEW={tunic:['Linen tunic',{lincloth:2},{garment:'tunic',top:'linen'}],dres
 const isPen=k=>!!PENS[k],isTree=k=>!!TREES[k];
 const BUFFN={grill:'Strong',bread:'Full',pie:'Tireless',tart:'Swift',apie:'Tireless',salad:'Swift'};
 const tier=t=>S.tools['ir_'+t]?3:S.tools['cu_'+t]?2:S.tools[t]?1:0;
-const NAMES_M=['Aldric','Bram','Corin','Edric','Hugh','Jory','Osric','Piers','Rowan','Wat'],NAMES_F=['Ada','Brenna','Elin','Greta','Isolde','Maud','Nell','Rosa','Sybil','Wynn'];
+const NAMES_M='Aldric Bram Corin Edric Hugh Jory Osric Piers Rowan Wat Alaric Ansel Arne Bartholomew Bede Benedict Bertram Brandt Bryce Cadoc Cedric Clem Conrad Cuthbert Dain Darrow Declan Desmond Drogo Duncan Eadric Edmund Egbert Eldred Elias Emeric Erland Fabian Farrel Fergus Finch Florian Gareth Gawain Gerard Gideon Godric Gregor Griffin Gunnar Hadrian Halden Hamish Harold Hector Henrik Holt Ivo Jasper Joren Joss Kael Kendrick Lambert Leofric Lorcan Lucan Magnus Malcolm Martin Merrick Milo Ned Nevin Nicol Noll Odo Oswin Owain Percival Perrin Quentin Ralf Randolph Reeve Reynard Roderick Roland Rufus Sawyer Selwyn Silas Stellan Sten Tancred Thaddeus Theron Tobias Torben Tristan Ulric Vance Walden Warin Wendel Wilfred Wystan Yorick'.split(' '),NAMES_F='Ada Brenna Elin Greta Isolde Maud Nell Rosa Sybil Wynn Adela Agnes Alba Alys Amabel Anwen Arden Astrid Avice Beatrix Berta Blythe Bryony Cecily Clarice Clemence Colette Cordelia Dagny Damaris Edda Edith Eira Eleanor Elfrida Elowen Elspeth Emlyn Enid Ermina Esme Eva Faye Felice Freya Frida Gemma Gisela Godiva Gwen Hadley Hawise Helewys Helga Idony Ilsa Imogen Ingrid Iris Ivy Joan Juliana Kerra Kestrel Lark Leoba Linnet Lisbet Lorna Lucia Mabel Maelis Margery Marian Matilda Mildred Mirabel Morwen Muriel Nessa Odile Olwen Orla Petra Philippa Primrose Rhoswen Rohese Romilly Sabine Saga Sanne Selby Sidony Sigrid Solveig Tamar Thea Tilda Una Ursula Verity Wilda Willa Winifred Ysolde'.split(' '),FAMS='Ashby Ashford Barker Barrow Baxter Birch Blackwood Bramble Brewer Briar Brook Carver Chandler Cobb Cooper Crane Crowe Dale Draper Dunmore Ellery Fairfax Fenwick Fisher Fletcher Forester Fowler Frost Fuller Garner Glover Granger Greenway Hale Harper Hawthorne Hayward Heath Hollis Hopper Hurst Kemp Langley Larkin Marsh Mason Mercer Miller Moss Norwood Oakes Osgood Pike Potter Quill Reed Ridley Rook Ryder Sawyer Shepherd Skelton Slater Stroud Tanner Thatcher Thorne Turner Underhill Vale Walker Ward Weaver Webb Whitlock Wicker Wilde Wolfe Wren Wright Yardley'.split(' ');
+/* no two living people share a first name; family names pass to children */
+const firstOf=n=>String(n||'').split(' ')[0],famOf=n=>String(n||'').split(' ')[1]||'';
+function takenNames(){const t=new Set();if(S){t.add(firstOf(S.name));for(const p of[...(S.folk||[]),...(S.kids||[])])t.add(firstOf(p.name))}return t}
+function newFirst(sex){const L=sex==='f'?NAMES_F:NAMES_M,t=takenNames(),free=L.filter(n=>!t.has(n));return pick(free.length?free:L)}
+function newFam(){const t=new Set();if(S)for(const p of[{name:S.name},...(S.folk||[]),...(S.kids||[])])t.add(famOf(p.name)||p.fam);const free=FAMS.filter(n=>!t.has(n));return pick(free.length?free:FAMS)}
+const newName=sex=>newFirst(sex)+' '+newFam();
+/* people from older saves keep their name; a hidden family name is remembered for their children */
+function familyOf(p){if(!p)return'';const f=famOf(p.name);if(f)return f;if(!p.fam)p.fam=newFam();return p.fam}
 const pick=a=>a[R()*a.length|0];
 
 /* ---------- helmet styles ---------- */
@@ -1106,6 +1114,10 @@ function hbFig(name){if(HBF[name])return HBF[name];const F=HB.f[name],n=HB.n,q=h
  for(let k=0;k<HBT.length;k+=3){const a=HBT[k]*3,b=HBT[k+1]*3,c=HBT[k+2]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(const o of[a,b,c]){N[o]+=x;N[o+1]+=y;N[o+2]+=z}}
  for(let i=0;i<n;i++){const l=Math.hypot(N[i*3],N[i*3+1],N[i*3+2])||1;N[i*3]/=l;N[i*3+1]/=l;N[i*3+2]/=l}
  const J={};['shL','elL','wrL','hipL','knL','shR','elR','wrR','hipR','knR'].forEach((k,i)=>J[k]=F.j.slice(i*3,i*3+3));
+ /* the source models stand with legs spread; draw the feet in under the hips */
+ {const hip=J.hipL[1],ank=F.H*.058,d=.055*F.H/1.78,pull=y=>d*Math.min(1,Math.max(0,(hip-y)/(hip-ank)));
+  for(let i=0;i<n;i++){let leg=0;const wa=HBW[i*4+2]/255;if(HBW[i*4]>=5)leg+=wa;if(HBW[i*4+1]>=5)leg+=1-wa;if(leg>0){const x=P[i*3];P[i*3]=x-Math.sign(x)*Math.min(Math.abs(x)*.6,pull(P[i*3+1])*leg)}}
+  for(const k of['knL','knR'])J[k][0]-=Math.sign(J[k][0])*pull(J[k][1])}
  return HBF[name]={P,N,J,H:F.H,hc:F.hc,hr:F.hr,e:F.e,prof:new Map()}}
 /* furthest the body reaches in each direction at one height, for skirts and capes */
 function hbProf(F,y,arms){const key=Math.round(y*50)+(arms?'a':'');let r=F.prof.get(key);if(r)return r;const M=40;r=new Float32Array(M);
@@ -1129,7 +1141,7 @@ function humanGeo(o){const F=hbFig(o.fig),n=HB.n,sm=(a,b,x)=>{const t=Math.min(1
   for(const t of T){const s=t.map(i=>v(i)>0),c=s[0]+s[1]+s[2];if(c===0||c===3){out.push(t);continue}const k=s[0]!==s[1]&&s[0]!==s[2]?0:s[1]!==s[0]&&s[1]!==s[2]?1:2,a=t[k],b=t[(k+1)%3],d=t[(k+2)%3],ab=edge(a,b),ad=edge(a,d);out.push([a,ab,ad],[ab,b,d],[ab,d,ad])}T=out};
  const arm=v=>v.arm>.5,armor=o.armor||{},sleeve=o.sleeve,neck=v=>neckY-(v.p[2]>0?Math.max(0,.075-Math.abs(v.p[0]))*.75:0)+Math.abs(v.p[0])*.12,bootY=H*(armor.boots?.2:.265);
  cut(v=>v.p[1]-(waist-.04));cut(v=>neck(v)-v.p[1]);cut(v=>sleeve-v.al);cut(v=>bootY-v.p[1]);
- if(armor.legs){cut(v=>v.p[1]-H*.15);cut(v=>hipY-.02-v.p[1])}if(armor.body){cut(v=>v.p[1]-waist);cut(v=>.2-v.al)}
+ if(armor.legs){cut(v=>v.p[1]-J.knL[1]-.045);cut(v=>v.p[1]-J.knL[1]+.045);cut(v=>v.p[1]-H*.15);cut(v=>hipY-.02-v.p[1])}if(armor.body){cut(v=>v.p[1]-waist);cut(v=>.2-v.al)}
  const col=c=>{const k=new THREE.Color(c);return[k.r,k.g,k.b]},C={skin:col(o.skin),top:col(o.shirt),top2:col(shade(o.shirt,.72)),trou:col(o.trou),boot:col(0x4a3018),lip:col(shade(o.skin,.8))};
  const mc=k=>k&&(k[0]==='w'?0x7a5632:k[0]==='c'?0xc87a42:0xaab4c4);for(const s of['body','legs','boots'])if(armor[s]){C[s]=col(mc(armor[s]));C[s+'2']=col(shade(mc(armor[s]),.7))}
  const region=t=>{const g=i=>(V[t[0]][i]+V[t[1]][i]+V[t[2]][i])/3,x=(V[t[0]].p[0]+V[t[1]].p[0]+V[t[2]].p[0])/3,y=(V[t[0]].p[1]+V[t[1]].p[1]+V[t[2]].p[1])/3,z=(V[t[0]].p[2]+V[t[1]].p[2]+V[t[2]].p[2])/3,a=g('arm'),al=g('al'),m={p:[x,y,z]};
@@ -1140,7 +1152,9 @@ function humanGeo(o){const F=hbFig(o.fig),n=HB.n,sm=(a,b,x)=>{const t=Math.min(1
   if(armor.body&&y>waist)return[Math.abs(x)<.012&&z>0?'body2':'body',.03];
   if(y>waist-.04)return['top',.012];return['trou',.007]};
  const reg=T.map(region),off=new Float32Array(V.length);T.forEach((t,k)=>{for(const i of t)off[i]=Math.max(off[i],reg[k][1])});
- const pos=[],clr=[],si=[],sw=[],idx=[],map=new Map(),push=(p,c,w)=>{let a=0,b=-1;for(let i=1;i<9;i++)if(w[i]>w[a])a=i;for(let i=0;i<9;i++)if(i!==a&&(b<0||w[i]>w[b]))b=i;const t=w[a]+w[b];pos.push(p[0],p[1],p[2]);clr.push(c[0],c[1],c[2]);si.push(a,b,0,0);sw.push(w[a]/t,w[b]/t,0,0);return pos.length/3-1};
+ {const long_=(o.garment==='dress'||o.garment==='coat')&&!armor.legs,hem=armor.body?hipY-H*.1:long_?H*(o.garment==='coat'?.2:.12):hipY-H*.125;
+  for(let i=0;i<V.length;i++){const v=V[i];if(v.arm<.3&&v.p[1]<waist-.05&&v.p[1]>hem+.09)off[i]=armor.legs?.012:-.014}}
+ const pos=[],clr=[],si=[],sw=[],idx=[],map=new Map(),push=(p,c,w)=>{let a=0,b=-1;for(let i=1;i<w.length;i++)if(w[i]>w[a])a=i;for(let i=0;i<w.length;i++)if(i!==a&&(b<0||w[i]>w[b]))b=i;const t=w[a]+w[b];pos.push(p[0],p[1],p[2]);clr.push(c[0],c[1],c[2]);si.push(a,b,0,0);sw.push(w[a]/t,w[b]/t,0,0);return pos.length/3-1};
  const hcx=F.hc,hr=F.hr,U=p=>[(p[0]-hcx[0])/hr[0],(p[1]-hcx[1])/hr[1],(p[2]-hcx[2])/hr[2]];
  T.forEach((t,k)=>{const name=reg[k][0],c=C[name];const tri=t.map(i=>{const key=i+name;let m=map.get(key);if(m===undefined){const v=V[i];let cc=c;if(name==='skin'){const[x,y,z]=U(v.p);if(z>.7&&Math.abs(x)<.34&&Math.abs(y+.52)<.085)cc=C.lip}m=push([v.p[0]+v.n[0]*off[i],v.p[1]+v.n[1]*off[i],v.p[2]+v.n[2]*off[i]],cc,v.w);map.set(key,m)}return m});idx.push(...tri)});
  const bodyW=new Float32Array(9);bodyW[0]=1;
@@ -1149,7 +1163,7 @@ function humanGeo(o){const F=hbFig(o.fig),n=HB.n,sm=(a,b,x)=>{const t=Math.min(1
  const grid=(M,R,f,c,wf,shadeF)=>{const base=pos.length/3,cc=col(c);for(let j=0;j<=R;j++)for(let k=0;k<=M;k++){const p=f(k/M,j/R),s=shadeF?shadeF(k/M,j/R):1;push(p,[cc[0]*s,cc[1]*s,cc[2]*s],wf?wf(k/M,j/R,p):bodyW)}for(let j=0;j<R;j++)for(let k=0;k<M;k++){const a=base+j*(M+1)+k,b=a+M+1;idx.push(a,b,a+1,b,b+1,a+1)}};
  /* skirt follows the hips and swings a little with the legs */
  const skirt=(y0,y1,rows,gap,flare,color,swing,fold)=>{const prev=[];for(let j=0;j<=rows;j++){const r=hbProf(F,Math.max(y0+(y1-y0)*j/rows,H*.3));prev.push(Float32Array.from(r,(v,k)=>Math.max(v,j?prev[j-1][k]*.99:v)))}
-  grid(32,rows,(u,t)=>{const a=u*Math.PI*2,j=Math.round(t*rows),R=prev[j][Math.round(u*40)%40]+gap+flare*t+fold*t*Math.sin(a*12);return[Math.sin(a)*R,y0+(y1-y0)*t,Math.cos(a)*R]},color,(u,t,p)=>{const w=new Float32Array(9),leg=swing*t,side=sm(-.07,.07,p[0]);w[0]=1-leg;w[7]=leg*side;w[5]=leg*(1-side);return w})};
+  grid(32,rows,(u,t)=>{const a=u*Math.PI*2,j=Math.round(t*rows),R=prev[j][Math.round(u*40)%40]+gap+flare*t+fold*t*Math.sin(a*12);return[Math.sin(a)*R,y0+(y1-y0)*t,Math.cos(a)*R]},color,(u,t,p)=>{const w=new Float32Array(9),leg=Math.min(.94,swing*1.3)*sm(0,H*.13,waist-p[1]),side=sm(-.11,.11,p[0]);w[0]=1-leg;w[7]=leg*side;w[5]=leg*(1-side);return w})};
  const g_=o.garment,long=(g_==='dress'||g_==='coat')&&!armor.legs;
  if(!armor.body){skirt(waist,long?H*(g_==='coat'?.2:.12):hipY-H*.12,long?9:5,.021,long?.07:.03,o.shirt,long?.65:.85,.007);if(!long)skirt(hipY-H*.108,hipY-H*.125,1,.052,.001,shade(o.shirt,.7),.85,0)}
  else skirt(waist,hipY-H*.1,4,.04,.035,shade(mc(armor.body),.85),.85,.005);
@@ -1187,7 +1201,9 @@ function humanGeo(o){const F=hbFig(o.fig),n=HB.n,sm=(a,b,x)=>{const t=Math.min(1
    add(new THREE.TorusGeometry(hr[0]*.3,b===3?.0075:.0055,5,14,Math.PI*.95),hc,...headAt(0,-.52,.985),1,.42,1,0,0,.08);if(b===3)for(const s of[-1,1])add(new THREE.CylinderGeometry(.007,.002,.05,7),hc,...headAt(s*.34,-.66,.9),1,1,1,0,0,s*.3);
    if(b===5){const p=headAt(0,-1.22,.62);add(new THREE.ConeGeometry(.055,.2,10),hc,p[0],p[1]-.05,p[2]+.01,1,1,.55,Math.PI-.1)}
    if(b===6){const p=headAt(0,-1.2,.66);for(let i=0;i<7;i++){const s=i%2?1:-1;add(new THREE.SphereGeometry(.026-i*.0022,8,6),hc,p[0]+s*.01,p[1]-i*.03,p[2]+.012*Math.min(i,3),1,1.25,.7,0,0,s*.55)}add(new THREE.TorusGeometry(.02,.006,6,14),0xc8a040,p[0],p[1]-.05,p[2]+.015,1,1,.8,Math.PI/2)}}}
- if(o.cape){const y1=H*(o.capeLong?.14:.46),y0=neckY+.015;grid(26,11,(u,t)=>{const a=Math.PI*.56+Math.PI*.88*u,y=y0+(y1-y0)*t,need=hbProf(F,Math.min(y,shY+.02),y>shY-.12)[Math.round((a/(Math.PI*2)%1)*40)%40],back=a>Math.PI*.62&&a<Math.PI*1.38,top=sm(0,.12,t),R=Math.max(need+(back?.035:.045),.09)*(.55+.45*top)+t*t*.09+.008*t*Math.sin(a*11);return[Math.sin(a)*R,y,Math.cos(a)*R*(back?1:.92)]},o.cape,null,(u,t)=>t>.95?.68:1+Math.sin(u*40)*.04);
+ if(o.cape){const y1=H*(o.capeLong?.14:.46),y0=neckY+.015,R_=11,low=[];
+  for(let j=0;j<=R_;j++){const y=y0+(y1-y0)*j/R_,p=hbProf(F,Math.max(H*.3,Math.min(y,shY+.02)),y>shY-.12);low.push(Float32Array.from(p,(v,k)=>y<waist&&j?Math.max(v,low[j-1][k]):v))}
+  grid(26,R_,(u,t)=>{const a=Math.PI*.56+Math.PI*.88*u,y=y0+(y1-y0)*t,need=low[Math.round(t*R_)][Math.round((a/(Math.PI*2)%1)*40)%40],back=a>Math.PI*.62&&a<Math.PI*1.38,top=sm(0,.12,t),under=sm(waist+.1,waist-.1,y),extra=(armor.body?.022:0)+under*(o.capeLong?.045+(long?.055:.02):.015),R=Math.max(need+(back?.035:.045)+extra*top,.09)*(.55+.45*top)+t*t*.09+.008*t*Math.sin(a*11);return[Math.sin(a)*R,y,Math.cos(a)*R*(back?1:.92)]},o.cape,(u,t)=>{const w=new Float32Array(10),c=sm(.08,.75,t);w[0]=1-c;w[9]=c;return w},(u,t)=>t>.95?.68:1+Math.sin(u*40)*.04);
   for(const s of[-1,1])add(new THREE.SphereGeometry(.018,8,6),0xd8b050,s*.075,neckY-.035,hbProf(F,neckY-.035)[s<0?38:2]+.03)}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(clr,3));geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));geo.setIndex(idx);geo.computeVertexNormals();
  /* vertices split at a colour edge share one normal */
@@ -1204,21 +1220,23 @@ function person(shirt,scale,look){
  const spec={fig:figName(f?'f':'m',age,build),skin:L.skin!==undefined?L.skin:SKINS[n%4],hairC:age>=55?0xb4b0a8:L.hairC!==undefined?L.hairC:HAIRS[n%5],shirt,trou:[0x4a3a2a,0x3c4048,0x55452e][n%3],garment:L.garment||(f?'dress':'tunic'),style,beard,hood:!!L.hood,capeCol:cc,cape:L.cape||0,capeLong:!!L.long,eye:[0x3a281a,0x3a281a,0x34506a,0x3c5a34][n%4]};
  const F=hbFig(spec.fig),J=F.J,g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
  const bone=(parent,p,base)=>{const b=new THREE.Bone();b.position.set(p[0]-base[0],p[1]-base[1],p[2]-base[2]);parent.add(b);return b},Z=[0,0,0];
- const body=bone(inner,Z,Z),armL=bone(body,J.shL,Z),foreL=bone(armL,J.elL,J.shL),armR=bone(body,J.shR,Z),foreR=bone(armR,J.elR,J.shR),legL=bone(inner,J.hipL,Z),shinL=bone(legL,J.knL,J.hipL),legR=bone(inner,J.hipR,Z),shinR=bone(legR,J.knR,J.hipR);
+ const body=bone(inner,Z,Z),armL=bone(body,J.shL,Z),foreL=bone(armL,J.elL,J.shL),armR=bone(body,J.shR,Z),foreR=bone(armR,J.elR,J.shR),legL=bone(inner,J.hipL,Z),shinL=bone(legL,J.knL,J.hipL),legR=bone(inner,J.hipR,Z),shinR=bone(legR,J.knR,J.hipR),cape=bone(body,[0,J.shL[1],-.04],Z);
  inner.updateMatrixWorld(true);
- const mesh=new THREE.SkinnedMesh(new THREE.BufferGeometry(),humanMat);inner.add(mesh);mesh.bind(new THREE.Skeleton([body,armL,foreL,armR,foreR,legL,shinL,legR,shinR]),new THREE.Matrix4());
+ const mesh=new THREE.SkinnedMesh(new THREE.BufferGeometry(),humanMat);inner.add(mesh);mesh.bind(new THREE.Skeleton([body,armL,foreL,armR,foreR,legL,shinL,legR,shinR,cape]),new THREE.Matrix4());
  const k_=HB_K*(kid?1.22:1);inner.scale.setScalar(k_);
  const back=Math.min(...Array.from(hbProf(F,J.shL[1]-.22).slice(16,25)));
- const u={legL,legR,armL,armR,shinL,shinR,foreL,foreR,body,fem:f,held:null,kind:'',mesh,spec,wear:{},F,k:k_,hip:J.hipL[1]*k_,knee:J.knL[1]*k_,grip:[J.wrR[0]-J.elR[0],J.wrR[1]-J.elR[1]-.05,J.wrR[2]-J.elR[2]+.015]};
+ const u={legL,legR,armL,armR,shinL,shinR,foreL,foreR,body,cape,fem:f,held:null,kind:'',mesh,spec,wear:{},F,k:k_,hip:J.hipL[1]*k_,knee:J.knL[1]*k_,grip:[J.wrR[0]-J.elR[0],J.wrR[1]-J.elR[1]-.05,J.wrR[2]-J.elR[2]+.015]};
  u.sz=-back-(L.cape?.07:.035);u.sig=[undefined,undefined,undefined,false,sleeveNow()].join();u.sy=J.shL[1]-.22;g.userData=u;dressBody(g);g.scale.setScalar(scale||1);scene.add(g);return g}
 function hold(g,kind,m){const u=g.userData,key=kind+(m||'');if(u.key===key)return;u.key=key;if(u.held){u.held.parent.remove(u.held);u.held.children[0].geometry.dispose()}u.held=null;if(!kind)return;
  if(kind){u.held=held(kind,m);u.held.position.set(u.grip[0],u.grip[1],u.grip[2]);u.held.scale.setScalar(.96/u.k);u.foreR.add(u.held)}}
 function dropPerson(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.skeleton)o.skeleton.dispose()});scene.remove(g)}
-function swing(g,t,a){const u=g.userData,s=Math.sin(t);u.legL.rotation.x=s*a;u.legR.rotation.x=-s*a;u.armL.rotation.x=-s*a*.75;u.armR.rotation.x=s*a*.55;
- u.shinL.rotation.x=Math.max(0,-Math.cos(t))*a*1.5;u.shinR.rotation.x=Math.max(0,Math.cos(t))*a*1.5;
- /* elbows bend as the arm comes forward and open as it goes back */
- u.foreL.rotation.x=-.06-a*(.2+.75*Math.pow(.5+.5*Math.sin(t+.35),1.6));u.foreR.rotation.x=-.06-a*(.2+.75*Math.pow(.5-.5*Math.sin(t+.35),1.6));
- u.body.position.y=a?Math.abs(Math.cos(t))*.04:Math.sin(performance.now()/700+g.id)*.006}
+function swing(g,t,a){const u=g.userData,s=Math.sin(t),lag=Math.sin(t-.3),w=Math.min(1,a*2.5);u.legL.rotation.x=s*a*.9;u.legR.rotation.x=-s*a*.9;
+ u.shinL.rotation.x=w*.05+Math.max(0,-Math.cos(t))*a*1.35;u.shinR.rotation.x=w*.05+Math.max(0,Math.cos(t))*a*1.35;
+ /* arms hang loose, trail the legs a touch and swing clear of the body */
+ u.armL.rotation.x=-lag*a*.95;u.armR.rotation.x=lag*a*.65;u.armL.rotation.z=-.035-w*.075;u.armR.rotation.z=.035+w*.075;
+ u.foreL.rotation.x=-.14-a*(.15+.6*(.5+.5*Math.sin(t-.1)));u.foreR.rotation.x=-.14-a*(.15+.6*(.5-.5*Math.sin(t-.1)));
+ u.body.rotation.y=s*a*.14;u.body.position.y=a?Math.abs(Math.cos(t))*.035:Math.sin(performance.now()/700+g.id)*.006;
+ if(u.cape)u.cape.rotation.x=a?a*.8+Math.sin(t*2)*a*.1:Math.sin(performance.now()/900+g.id)*.012}
 let hero=null;
 function makeHero(lk,sex,age){const old=hero;
  hero=person(cloth(lk.top),1.08,{sex,age,build:lk.build,hd:1,seed:1,skin:SKINS[lk.skin],hairC:HAIRS[lk.hairC],hair:lk.hair,beard:lk.beard,garment:lk.garment,cape:lk.cape==='none'?0:cloth(lk.capeCol),capeC:cloth(lk.capeCol),long:lk.cape==='long',hood:lk.hood});
@@ -2285,7 +2303,7 @@ function realmDay(msg){const R_=realm(),T=R_.t,short=TBASE.map(()=>[]);
   t.pros=Math.round(t.pros+(target-t.pros)*.25);
   if(S.day%4===0){const step=t.pros>=55&&t.pop<60?1:t.pros<30&&t.pop>10?-1:0;t.pop+=step;t.men=Math.max(3,Math.round(t.pop*.4));t.fighters=Math.max(2,Math.round(t.pop*(.15+.001*t.pros+(TBASE[i].fighters/TBASE[i].pop-.2))))}
   /* new settlers reach thriving towns sooner */
-  const st=S.towns[i];if(st.got.length&&!hostile(i)&&R()<Math.pow(t.pros/100,2)*.3){const j=st.got.shift(),p=TOWNS[i].people[j];p[0]=pick(p[1]==='m'?NAMES_M:NAMES_F);R_.names[i+'.'+j]=p[0];realmLog(`Settler ${p[0]} reached ${TOWNS[i].n}.`)}})}
+  const st=S.towns[i];if(st.got.length&&!hostile(i)&&R()<Math.pow(t.pros/100,2)*.3){const j=st.got.shift(),p=TOWNS[i].people[j];p[0]=newFirst(p[1]);R_.names[i+'.'+j]=p[0];realmLog(`Settler ${p[0]} reached ${TOWNS[i].n}.`)}})}
 function myRealm(){const jobs=S.folk.filter(f=>f.job==='tower').length,people=1+S.folk.length+S.kids.length+(S.spouse?0:0),fighters=followers().length+jobs;
  const pros=S.home?Math.round(clamp(30+Math.min(30,foodTotal()/Math.max(1,people)*4)+Math.min(12,S.coin/8)+Math.min(20,S.builds.length*2)+(beds()>=S.folk.length?8:0),0,100)):0;return{people,fighters,pros}}
 function realmPanel(){const R_=realm(),T=R_.t,known=i=>!!S.found[i],tabs=[['towns','Towns'],['compare','Compare'],['rel','Relations'],['dip','Diplomacy'],['trade','Trade']];
@@ -2469,7 +2487,7 @@ function pubDay(msg){const keep=[];for(const c of S.casks){if(S.day-c.d>=sdays()
  while(left>0&&drinkStock()>0){const k=DRINKS.filter(d=>S[d]>=1).sort((a,b)=>S[b]-S[a])[0];S[k]--;left--;served++;coin+=SELL[k]*(.6+cha/250)}
  if(!served)return;S.coin+=Math.round(coin);const joy=1+fun.reduce((t,f)=>t+1+Math.floor(statsOf(f).cha/40),0);for(const f of S.folk)loyal(f,joy);
  msg.push(`Pub sold ${served}, +${Math.round(coin)} coin.`);
- if(beds()>S.folk.length&&R()<.04+.03*fun.length){const sex=R()<.5?'m':'f',name=pick(sex==='m'?NAMES_M:NAMES_F);S.folk.push({id:S.nextId++,name,sex,age:18+Math.floor(R()*18),skill:pick(['farm','lumber','quarry','lodge']),job:null});msg.push(name+' came to the pub and stayed.');chron(name+' joined from the pub.')}}
+ if(beds()>S.folk.length&&R()<.04+.03*fun.length){const sex=R()<.5?'m':'f',name=newName(sex);S.folk.push({id:S.nextId++,name,sex,age:18+Math.floor(R()*18),skill:pick(['farm','lumber','quarry','lodge']),job:null});msg.push(name+' came to the pub and stayed.');chron(name+' joined from the pub.')}}
 function tendDay(s,bonus,spring){
  const workers=k=>S.folk.filter(f=>f.job===k&&!f.follow&&!f.hurt&&!f.off),mult=f=>bonus*(f.skill==='farm'?1.5:1)*(f.clothed?1.1:1)*sf(f,JSTAT[f.job]||'farm');
  /* farmers: each tends one field */
@@ -2493,14 +2511,15 @@ function related(a,b){const x=[a.id,...(a.anc||[])],y=[b.id,...(b.anc||[])];retu
 function family(){const sp=spouseOf();if(sp){sp.mate=0;if(sp.births===undefined)sp.births=S.sex==='f'?0:S.kids.length}
  for(const k of S.kids)if(k.mom===undefined&&k.dad===undefined){const o=sp?sp.id:-1;if(S.sex==='f'){k.mom=0;k.dad=o}else{k.dad=0;k.mom=o}k.anc=[0,o]}
  for(const k of S.kids.filter(k=>k.age>=16)){S.kids=S.kids.filter(o=>o!==k);S.folk.push({id:k.id,name:k.name,sex:k.sex,age:k.age,mom:k.mom,dad:k.dad,anc:k.anc,st:k.st,job:null})}}
-function removeFolk(f){returnGear(f);if(f.spouse)S.spouse=null;S.folk=S.folk.filter(o=>o!==f);S.folk.forEach(o=>{if(o.mate===f.id)delete o.mate});S.eng=(S.eng||[]).filter(e=>e.a!==f.id&&e.b!==f.id)}
+function removeFolk(f){returnGear(f);dropHeld(f);if(f.spouse)S.spouse=null;S.folk=S.folk.filter(o=>o!==f);S.folk.forEach(o=>{if(o.mate===f.id)delete o.mate});S.eng=(S.eng||[]).filter(e=>e.a!==f.id&&e.b!==f.id)}
 function home_of(p){const hs=homes();if(p.id===0)return hs.find(h=>h.hid===S.lhouse)||familyHome();if(p.spouse)return familyHome();return hs.find(h=>h.hid===p.bed)}
 function familySeason(msg){ensureHomes();S.eng=S.eng||[];const me=S.me||(S.me={});
  /* births and rest */
  const mothers=S.folk.filter(f=>f.sex==='f').concat(S.sex==='f'?[null]:[]);
  for(const f of mothers){const o=f||me;
   if(o.preg>0){if(--o.preg)continue;const mom=f?f.id:0,d=o.dad,dp=byId(d),mp=byId(mom),sex=R()<.5?'m':'f';
-   const k={id:S.nextId++,sex,name:pick(sex==='m'?NAMES_M:NAMES_F),age:0,mom,dad:d,st:childStats(mp,dp),anc:[mom,d,...((mp&&mp.anc)||[]).slice(0,2),...((dp&&dp.anc)||[]).slice(0,2)]};
+   const dadP=d===0?{name:S.name,get fam(){return S.fam},set fam(v){S.fam=v}}:S.folk.find(p=>p.id===d),momP=mom===0?{name:S.name,get fam(){return S.fam},set fam(v){S.fam=v}}:S.folk.find(p=>p.id===mom);
+   const k={id:S.nextId++,sex,name:newFirst(sex)+' '+familyOf(dadP||momP||{name:''}),age:0,mom,dad:d,st:childStats(mp,dp),anc:[mom,d,...((mp&&mp.anc)||[]).slice(0,2),...((dp&&dp.anc)||[]).slice(0,2)]};
    S.kids.push(k);const age=f?f.age:S.age,risk=.02+.03*(o.births||0)+(age>40?.15:age>30?.05:0);o.births=(o.births||0)+1;o.rest=4;msg.push(`${k.name} born to ${f?f.name:S.name}.`);chron(`${k.name} born to ${f?f.name:S.name}.`);
    if(R()<risk){if(f){if(!f.trip){msg.push(f.name+' died in childbirth.');chron(f.name+' died in childbirth.');bury(f,'Childbirth',statsOf(f));removeFolk(f);continue}}else if(heirs().length){msg.push(succeed(heirs()[0],false,'Childbirth'))}}}
   else if(o.rest>0)o.rest--;if(f)f.off=f.preg>0||f.rest>0}
@@ -2529,7 +2548,7 @@ function succeed(k,retire,cause){const old=S.name,oldId=S.nextId++,sp=spouseOf()
  if(sp){delete sp.spouse;if(retire){sp.mate=0;was.mate=sp.id}else delete sp.mate;delete sp.bed}
  for(const p of[...S.folk,...S.kids,was]){if(p.mom!==undefined)p.mom=swap(p.mom);if(p.dad!==undefined)p.dad=swap(p.dad);if(p.anc)p.anc=p.anc.map(swap);p.kin=false;p.follow=false}
  S.folk.forEach(f=>{if(f.mate!==undefined)f.mate=swap(f.mate)});if(retire){was.anc=(was.anc||[]);was.off=was.preg>0||was.rest>0;S.folk.push(was)}
- S.name=k.name;S.sex=k.sex;S.age=k.age;S.gen++;S.anc=(k.anc||[]).map(swap);S.me={st:k.st,preg:k.preg,rest:k.rest,births:k.births,dad:k.dad===undefined?undefined:k.dad};S.lhouse=0;S.spouse=null;S.eng=[];returnGear(k);
+ S.name=k.name;S.sex=k.sex;S.age=k.age;S.gen++;S.anc=(k.anc||[]).map(swap);S.me={st:k.st,preg:k.preg,rest:k.rest,births:k.births,dad:k.dad===undefined?undefined:k.dad};S.lhouse=0;S.spouse=null;S.eng=[];returnGear(k);for(const[key,n]of Object.entries(k.hold||{})){const[y,i]=key.split(':');bagAdd(y,i,n)}
  const mine=S.folk.find(f=>f.mate===0&&f.id!==oldId);if(mine){mine.spouse=true;S.spouse=mine.name;delete mine.bed}
  S.hp=S.hunger=S.stam=100;S.look=Object.assign({},S.look,{...randHair(k.id+3,k.sex,k.age),hairC:1+k.id%4,garment:k.sex==='f'?'dress':S.look.garment==='coat'?'coat':'tunic'});makeHero(S.look,S.sex,S.age);syncFolk();beep(520,.8);return `${old} ${retire?'steps down':'passes on'}. ${k.name} leads.`}
 
@@ -2593,6 +2612,27 @@ const nameBtn=(id,name)=>`<button class="nm" data-a="card:f:${id}">${name}</butt
 let cardKey=null,cardBack=null;
 function openCard(kind,key){if(sheetOpen!=='card')cardBack=sheetOpen;cardKey=[kind,key];open('card')}
 const bar_=(n,v,max=100)=>`<div class="sbar"><span>${n}</span><i><u style="width:${clamp(v/max*100,0,100)}%"></u></i><b>${Math.floor(v)}</b></div>`;
+/* a villager can mind things for you until you ask for them back */
+const HOLD_MAX=30;let holdId=0,holdPick=null,holdN=1;
+const holdLoad=f=>Object.entries(f.hold||{}).reduce((t,[key,n])=>{const[y,k]=key.split(':');return t+itemW(y,k)*n},0);
+const canHand=f=>f&&!S.kids.includes(f)&&!f.trip&&(f.follow||(folkMesh[f.id]&&dist(S.x,S.z,folkMesh[f.id].position.x,folkMesh[f.id].position.z)<5));
+function handList(){const L=[];for(const k of['coin',...Object.keys(SELL),'seeds','arrows','iarrows'])if(k!=='coin')L.push(['g',k]);for(const k in S.plants)L.push(['p',k]);for(const k in S.meals)L.push(['m',k]);for(const k in S.gear)L.push(['x',k]);return[...new Map(L.map(v=>[v.join(':'),v])).values()].filter(([y,k])=>inBag(y,k)>0&&(y!=='g'||W[k]!==undefined))}
+function holdTile(a,y,k,n){const nm=itemName(y,k);return`<button class="good" data-a="${a}:${y}:${k}" aria-label="${nm} ${n}" title="${nm}">${xPic(y,k)}<b>${n}</b><small>${nm}</small></button>`}
+function holdView(f){const near=canHand(f),held=Object.entries(f.hold||{}),load=Math.round(holdLoad(f)*10)/10;if(S.kids.includes(f)||f.age<16)return'';
+ let h=`<div class="head">Holding for you (${load}/${HOLD_MAX})</div><div class="goods">${held.map(([key,n])=>{const[y,k]=key.split(':');return holdTile(near?'hback:'+f.id:'hnone',y,k,n)}).join('')||'Nothing.'}</div>`;
+ if(!near)return h+(held.length?'<small>Talk to them to get it back.</small>':'');
+ h+=`<div>${held.length?btn('hall:'+f.id,'Take all back')+' ':''}${btn('hopen:'+f.id,holdId===f.id?'Done handing':'Hold this')}</div>`;
+ if(holdId===f.id){h+=`<small style="display:block;margin:8px 0">Tap something from your bag.</small><div class="goods">${handList().map(([y,k])=>holdTile('hsel:'+f.id,y,k,inBag(y,k))).join('')||'Bag empty.'}</div>`}
+ return h}
+function holdRoom(f,y,k){const w=itemW(y,k),have=inBag(y,k);return w?Math.max(0,Math.min(have,Math.floor((HOLD_MAX-holdLoad(f))/w+1e-6))):have}
+function holdBox(){if(!holdPick)return'';const{id,y,k}=holdPick,f=S.folk.find(f=>f.id===id);if(!f||inBag(y,k)<1){holdPick=null;return''}const max=holdRoom(f,y,k);holdN=clamp(holdN,1,Math.max(1,max));
+ return`<div id="pick" class="dropbox"><h2>${itemName(y,k)}<button data-a="hclose">Close</button></h2>${max?`<p>In bag: ${inBag(y,k)}. They can take ${max}.</p><div class="qty">${btn('hq:-1','&minus;',holdN<=1)}<b>${holdN}</b>${btn('hq:1','+',holdN>=max)}${btn('hq:all','All',holdN>=max)}</div>${btn('hgive','Hand '+holdN)}`:'<p>Their hands are full.</p>'}</div>`}
+function bagAdd(y,k,n){if(y==='g')S[k]=(S[k]||0)+n;else if(y==='p')S.plants[k]=(S.plants[k]||0)+n;else if(y==='m')S.meals[k]=(S.meals[k]||0)+n;else S.gear[k]=(S.gear[k]||0)+n}
+function handOver(){if(!holdPick)return;const{id,y,k}=holdPick,f=S.folk.find(f=>f.id===id);holdPick=null;if(!canHand(f))return;const n=Math.min(holdN,holdRoom(f,y,k));if(n<1)return;bagAdd(y,k,-n);f.hold=f.hold||{};f.hold[y+':'+k]=(f.hold[y+':'+k]||0)+n;toast(`${firstOf(f.name)} holds ${n} ${itemName(y,k).toLowerCase()}.`);beep(620,.2);save()}
+function takeBack(id,y,k){const f=S.folk.find(f=>f.id===id);if(!canHand(f)||!f.hold)return false;const key=y+':'+k,have=f.hold[key]||0,w=itemW(y,k),n=w?Math.max(0,Math.min(have,Math.floor((bagCap()-load_())/w+1e-6))):have;if(!n){toast('Bag full.');return false}
+ bagAdd(y,k,n);if(have>n)f.hold[key]=have-n;else delete f.hold[key];toast(`Got back ${n} ${itemName(y,k).toLowerCase()}.`);beep(500,.2);save();return true}
+/* someone who dies or leaves puts your things down where they were */
+function dropHeld(f){const items=Object.entries(f.hold||{}).map(([key,n])=>{const[t,k]=key.split(':');return{t,k,n}});if(!items.length)return;const m=folkMesh[f.id],x=m?m.position.x:S.home.x+1,z=m?m.position.z:S.home.z+1;S.sacks.push({x,z,y:height(x,z),at:dayNow(),items});f.hold={};syncSacks();chron(firstOf(f.name)+' left your things in a sack.')}
 function cardPanel(){const[kind,key]=cardKey,back=cardBack?row('','',btn('cback','Back')):'';
  if(kind==='o'){const p=outsider(key);return{title:p.name,h:back+row(`${who(p.sex,p.age)}`,p.role+'.'+(p.skill?' Skilled '+SKILL[p.skill]+'.':''))+'<div class="head">Skills</div>'+SK.map(([k,n])=>bar_(n,p.st[k]||5)).join('')}}
  const id=+key,p=anyone(id),found=i=>anyone(i)||deadOf(i);
@@ -2609,7 +2649,7 @@ function cardPanel(){const[kind,key]=cardKey,back=cardBack?row('','',btn('cback'
  if(!me&&!kid){h+=bar_('Loyalty',loyOf(p))+bar_('Health',p.hp===undefined?40:p.hp,40);
   if(p.want)h+=row(wantText(p.want),p.want.t==='meal'?'Give from your bag.':'Store it in chest, or give.',p.want.t==='meal'?btn('gm:'+id+':'+p.want.k,'Give',!(S.meals[p.want.k]>0)):btn('gr:'+id,'Gear'));
   const meals=Object.keys(S.meals).filter(k=>S.meals[k]>0);h+=row('Give meal',meals.length?'Raises loyalty.':'No meals in bag.',meals.map(k=>btn(`gm:${id}:${k}`,`${MEALS[k][0]} (${S.meals[k]})`)).join(''));
-  if(p.age>=16&&!p.trip)h+=row('Actions','',followBtn(p)+btn('gr:'+id,'Gear'))}
+  if(p.age>=16&&!p.trip)h+=row('Actions','',followBtn(p)+btn('gr:'+id,'Gear'));h+=holdView(p)}
  h+='<div class="head">Skills</div>'+SK.map(([k,n])=>bar_(n,st[k]||1)).join('');return{title:p.name,h}}
 function metPanel(){const keys=Object.keys(S.met||{});return keys.map(k=>{const p=outsider(k);return row(`<button class="nm" data-a="card:o:${k}">${p.name}</button>`,p.role+'.','')}).join('')||row('Nobody yet.','Visit towns.')}
 /* dots over heads, names over houses */
@@ -2624,7 +2664,7 @@ let sleepB=null,heroT=0;
 
 /* ---------- menus ---------- */
 let sheetOpen=null;
-function close(){if(S&&S.tools&&hero)holdWield();xfer=null;pickOpen=false;dropSel=null;cookSel=null;freeDoll();sheetOpen=null;$('sheet').style.display='none'}
+function close(){if(S&&S.tools&&hero)holdWield();xfer=null;pickOpen=false;dropSel=null;cookSel=null;holdPick=null;holdId=0;freeDoll();sheetOpen=null;$('sheet').style.display='none'}
 function row(t,sub,btns,pic){return`<div class="row">${pic?`<img class="pic" alt="" src="${pic}">`:''}<div>${t}<small>${sub}</small></div><div class="btns">${btns||''}</div></div>`}
 const btn=(a,l,off)=>`<button data-a="${a}" ${off?'disabled':''}>${l}</button>`;
 let mateId=0;
@@ -2997,7 +3037,7 @@ function open_(m){
  if(m==='village'){title='Village';h=villagePanel()}
  if(m==='mate'){const f=S.folk.find(f=>f.id===mateId);if(!f)return close();const g=f.gear||{};title=f.name;
   h=row(f.follow?'Following you':f.hurt?'Hurt. Resting today.':'Talk',`Health ${Math.round(f.hp===undefined?40:f.hp)}/40. ${armorText(g)}`,followBtn(f));
-  h+=gearView(f);h+=row('Gear from chest','They take the best stored there.')}
+  h+=holdView(f);h+=gearView(f);h+=row('Gear from chest','They take the best stored there.')}
  if(m==='family'){title='Dynasty';h=row(`${S.name}, age ${S.age}`,`Generation ${S.gen}. Year ${year()}.`,btn('goto:history','History'));
   h+=engRows();const m_=S.me||{};if(m_.preg>0||m_.rest>0)h+=row(m_.preg>0?'You are expecting':'You are resting','You can still do everything.');
   if(S.spouse)h+=row('Spouse: '+S.spouse,'Children come when you share a bed.');
@@ -3094,6 +3134,7 @@ function open_(m){
     if(m==='dye'){const at=h.indexOf('<div class="row"><div>Your ');extra=at<0?'':'<div class="head">Color clothes</div>'+h.slice(at)}
     h=view+extra}}
   else{const blk=wk?workersBlock(wk)+(wk==='pub'?workersBlock('stage'):''):'';if(blk)h=m==='inside'?h.replace(/(<img class="inside"[^>]*>)/,x=>x+blk):blk+(h?'<div class="head">Yourself</div>':'')+h}}
+ if(m==='card'||m==='mate')h+=holdBox();
  $('sheet').innerHTML=`<h2>${title}<button data-a="x">Close</button></h2>${h}`;$('sheet').style.display='block';
  $('sheet').classList.toggle('tall',m==='bag'||m==='mate');
  if(m==='bag'||m==='mate'){makeDoll(m==='mate'?S.folk.find(f=>f.id===mateId):null);drawDoll()}else freeDoll();
@@ -3123,6 +3164,13 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='rtab'||c==='rgift'||c==='ban')realmAct(c,x);
  if(c.startsWith('t_'))tradeAct(c,x);
  if(c==='card')return openCard(x,y);
+ if(c==='hopen'){holdId=holdId===+x?0:+x;holdPick=null}
+ if(c==='hsel'){const[,id,yy,k]=a.split(':');holdPick={id:+id,y:yy,k};holdN=1}
+ if(c==='hq')holdN=x==='all'?1e6:holdN+ +x;
+ if(c==='hclose')holdPick=null;
+ if(c==='hgive')handOver();
+ if(c==='hback'){const[,id,yy,k]=a.split(':');takeBack(+id,yy,k)}
+ if(c==='hall'){const f=S.folk.find(f=>f.id===+x);for(const key of Object.keys((f&&f.hold)||{})){const[yy,k]=key.split(':');takeBack(+x,yy,k)}}
  if(c==='hride'){S.riding=true;horseState().with=true;close();toast('Mounted.');save();return}
  if(c==='hhome'){horseState().with=false;close();toast('Horse heads home.');save();return}
  if(c==='shcarry'){S.shieldBack=!S.shieldBack;pickOpen=false;heroArmor();save()}
@@ -3216,7 +3264,7 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='u'&&S.coin>=PRICE[x]*6){S.coin-=PRICE[x]*6;S[x]+=5}
  if(c==='seed'&&S.coin>=6){S.coin-=6;S.seeds++}
  if(c==='gift'){const st=S.towns[townI];if(st.trust<3&&foodTotal()>=10&&S.coin>=5){takeFood(10);S.coin-=5;st.trust++;toast('Trust grows.');beep(700,.3)}}
- if(c==='rec'){const st=S.towns[townI],j=+x,p=TOWNS[townI].people[j];if(st.trust>j&&!hostile(townI)&&!st.got.includes(j)&&beds()>S.folk.length){st.got.push(j);S.folk.push({id:S.nextId++,name:p[0],sex:p[1],age:townAge(townI,j),skill:p[2],job:null,st:Object.assign({},outsider(`t${townI}-${j}`).st)});toast(p[0]+' joins you.');syncFolk();townFolk()}}
+ if(c==='rec'){const st=S.towns[townI],j=+x,p=TOWNS[townI].people[j];if(st.trust>j&&!hostile(townI)&&!st.got.includes(j)&&beds()>S.folk.length){st.got.push(j);S.folk.push({id:S.nextId++,name:famOf(p[0])?p[0]:p[0]+' '+newFam(),sex:p[1],age:townAge(townI,j),skill:p[2],job:null,st:Object.assign({},outsider(`t${townI}-${j}`).st)});toast(p[0]+' joins you.');syncFolk();townFolk()}}
  if(c==='road'){if(+x<0&&planCost().n)return open('roadok');if(!planCost().n)planSkip={};paving=+x;cancelPlace();close();return toast(paving>0?'Walk to plan road.':'Walk to remove road.')}
  if(c==='rok'){if(confirmPlan()){close();toast('Road built.');beep(420,.3);hud();save()}return}
  if(c==='rno'){cancelPlan();close();toast('Road discarded.');save();return}
@@ -3703,7 +3751,7 @@ function step(dt){
   if(paving>0){const ax=S.x+dx*1.1,az=S.z+dz*1.1;if(Math.abs(ax-riverAt(ax,az))<4.8&&!onBridge(az))paveAt(ax,az)}
   if(stuck||!solid(S.x+dx*sp,S.z))S.x=clamp(S.x+dx*sp,-HALF,HALF);
   if(stuck||!solid(S.x,S.z+dz*sp))S.z=clamp(S.z+dz*sp,-HALF,HALF);
-  hero.rotation.y=Math.atan2(dx,dz);walk+=dt*10;swing(hero,walk,.6)}
+  hero.rotation.y=Math.atan2(dx,dz);walk+=dt*10.5;swing(hero,walk,.5)}
  else swing(hero,0,0);
  if(swingT>0)hero.userData.armR.rotation.x=-2.2*Math.sin(swingT/.4*Math.PI);
  hero.position.set(S.x,walkY(S.x,S.z),S.z);reveal();pointsStep();
@@ -3862,7 +3910,7 @@ function caveStep(dt){caveSync();if(!cv)return;
  let mx=jx+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),mz=jy+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
  if(keys.KeyQ)yaw+=dt*2;if(keys.KeyE)yaw-=dt*2;const len=Math.hypot(mx,mz);
  if(len>.1){if(len>1){mx/=len;mz/=len}const dx=mx*Math.cos(yaw)+mz*Math.sin(yaw),dz=-mx*Math.sin(yaw)+mz*Math.cos(yaw),sp=(S.hunger>0?6:3.5)*(1-armorSum(S.wear,1))*(blocking?.5:1)*dt;
-  if(caveFree(S.cx+dx*sp,S.cz))S.cx+=dx*sp;if(caveFree(S.cx,S.cz+dz*sp))S.cz+=dz*sp;hero.rotation.y=Math.atan2(dx,dz);walk+=dt*10;swing(hero,walk,.6)}
+  if(caveFree(S.cx+dx*sp,S.cz))S.cx+=dx*sp;if(caveFree(S.cx,S.cz+dz*sp))S.cz+=dz*sp;hero.rotation.y=Math.atan2(dx,dz);walk+=dt*10.5;swing(hero,walk,.5)}
  else swing(hero,0,0);
  if(swingT>0)hero.userData.armR.rotation.x=-2.2*Math.sin(swingT/.4*Math.PI);hero.position.set(S.cx,0,S.cz);gait(dt);blockStep(dt);
  /* wolves follow the tunnels toward you */
@@ -4121,7 +4169,7 @@ function owRemove(){let best=-1,bd=1e9;S.other.b.forEach((it,i)=>{const d=dist(S
  if(best>=0){S.other.b.splice(best,1);owDraw();beep(160,.3);save();return}const k=rkey(S.x,S.z),i=S.other.roads.indexOf(k);if(i>=0){S.other.roads.splice(i,1);owDraw();save()}else toast('Nothing close to remove.')}
 function owStep(dt){let mx=jx+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),mz=jy+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
  if(keys.KeyQ)yaw+=dt*2;if(keys.KeyE)yaw-=dt*2;const len=Math.hypot(mx,mz),moving=len>.1;
- if(moving){if(len>1){mx/=len;mz/=len}const dx=mx*Math.cos(yaw)+mz*Math.sin(yaw),dz=-mx*Math.sin(yaw)+mz*Math.cos(yaw),sp=(S.driving?VEH[vk()].sp:8)*dt;S.x=clamp(S.x+dx*sp,-HALF,HALF);S.z=clamp(S.z+dz*sp,-HALF,HALF);hero.rotation.y=Math.atan2(dx,dz);walk+=dt*10;swing(hero,walk,.6)}else swing(hero,0,0);
+ if(moving){if(len>1){mx/=len;mz/=len}const dx=mx*Math.cos(yaw)+mz*Math.sin(yaw),dz=-mx*Math.sin(yaw)+mz*Math.cos(yaw),sp=(S.driving?VEH[vk()].sp:8)*dt;S.x=clamp(S.x+dx*sp,-HALF,HALF);S.z=clamp(S.z+dz*sp,-HALF,HALF);hero.rotation.y=Math.atan2(dx,dz);walk+=dt*10.5;swing(hero,walk,.5)}else swing(hero,0,0);
  hero.position.set(S.x,walkY(S.x,S.z),S.z);atvStep(dt,moving);
  if(OW.road){const k=rkey(S.x,S.z);if(!S.other.roads.includes(k)&&S.other.roads.length<1500){S.other.roads.push(k);OW.group.add(owTile(k))}}
  if(OW.ghost){const p=owSpot();OW.ghost.position.set(p.x,height(p.x,p.z)+.05,p.z);OW.ghost.rotation.y=p.r}
@@ -4209,7 +4257,7 @@ function upgrade(d){if(d.v===1){d.v=2;d.home={x:0,z:0};d.seen={};d.found={};d.to
 function start(d){if(AR)leaveArena();if(OW)exitOther();mySeat=null;hid=null;setTopo(false);traderN=-1;cancelPlace();clearArrows();paving=0;plan={};planStart=null;planSkip={};drawPlan();closeMap();landT=0;S=Object.assign(fresh(),d);S.folk.forEach(f=>{if(f.age===undefined)f.age=20+f.id*7%20});if(!S.look)S.look=randLook(S.sex);makeHero(S.look,S.sex,S.age);nodes.forEach(n=>n.left=KIND[n.k].hits);syncWorld();syncFolk();dropSel=null;syncSacks();drawClaims();running=true;$('title').style.display='none';hud();save()}
 let draft=null;
 function openMake(world){running=false;close();$('title').style.display='none';$('make').style.display='block';document.body.classList.add('making');
- draft=draft||{name:pick(NAMES_M),sex:'m',look:randLook('m'),typed:false};draft.world=world;drawMake();makeHero(draft.look,draft.sex);hero.position.set(0,height(0,6),6);hero.rotation.y=0}
+ draft=draft||{name:pick(NAMES_M)+' '+pick(FAMS),sex:'m',look:randLook('m'),typed:false};draft.world=world;drawMake();makeHero(draft.look,draft.sex);hero.position.set(0,height(0,6),6);hero.rotation.y=0}
 function drawMake(){const L=draft.look,hex=c=>'#'+c.toString(16).padStart(6,'0'),
  row_=(label,key,vals,show)=>{const n=vals.length,cur=String(key==='sex'?draft.sex:key==='build'?L.build||'avg':L[key]),i=Math.max(0,vals.findIndex(v=>String(v)===cur)),arrow=(d,t,w)=>`<button class="arr" aria-label="${w} ${label}" data-k="${key}" data-v="${vals[(i+d+n)%n]}">${t}</button>`;return`<div class="opt"><span>${label}</span>${arrow(-1,'&lsaquo;','Previous')}<div class="val">${show(i)}</div>${arrow(1,'&rsaquo;','Next')}</div>`},
  group=(label,key,opts)=>row_(label,key,opts.map(o=>o[0]),i=>`${opts[i][1]}${opts.length>3?`<small>${i+1} of ${opts.length}</small>`:''}`),
@@ -4224,11 +4272,11 @@ function drawMake(){const L=draft.look,hex=c=>'#'+c.toString(16).padStart(6,'0')
  +`<div class="mbar"><button id="mback">Back</button><button id="begin">Begin</button></div>`;$('make').scrollTop=top}
 $('make').addEventListener('input',e=>{if(e.target.id==='pname'){draft.name=e.target.value;draft.typed=true}});
 $('make').addEventListener('click',e=>{if(e.target.id==='mback')return openPick();
- if(e.target.id==='begin'){running=false;useSlot(newSlot||SLOT);newSlot=0;const d=fresh();d.name=draft.name.replace(/[<>"&]/g,'').trim()||pick(draft.sex==='f'?NAMES_F:NAMES_M);d.sex=draft.sex;d.look=draft.look;d.world=draft.world;
+ if(e.target.id==='begin'){running=false;useSlot(newSlot||SLOT);newSlot=0;const d=fresh();d.name=draft.name.replace(/[<>"&]/g,'').trim()||newName(draft.sex);d.sex=draft.sex;d.look=draft.look;d.world=draft.world;
   if(d.world.t!==WORLD.t||d.world.s!==WORLD.s){try{localStorage.setItem(NEWKEY,JSON.stringify(d));location.reload()}catch(err){toast('Cannot switch realm here.')}return}
   $('make').style.display='none';document.body.classList.remove('making');draft=null;return start(d)}
  const k=e.target.dataset.k;if(!k)return;const v=e.target.dataset.v;
- if(k==='sex'){draft.sex=v;draft.look.garment=v==='f'?'dress':'tunic';draft.look.beard=v==='m'?1:0;draft.look.hair=0;if(!draft.typed)draft.name=pick(v==='f'?NAMES_F:NAMES_M)}
+ if(k==='sex'){draft.sex=v;draft.look.garment=v==='f'?'dress':'tunic';draft.look.beard=v==='m'?1:0;draft.look.hair=0;if(!draft.typed)draft.name=pick(v==='f'?NAMES_F:NAMES_M)+' '+pick(FAMS)}
  else draft.look[k]=['garment','top','cape','capeCol','build'].includes(k)?v:+v;
  drawMake();makeHero(draft.look,draft.sex)});
 $('new').onclick=()=>{const n=freeSlot();if(!n){$('err').textContent='All slots full. Delete one.';return openSlots()}newSlot=n;draft=null;openPick()};
