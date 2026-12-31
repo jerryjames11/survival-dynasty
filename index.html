@@ -1121,12 +1121,12 @@ const thermOn=()=>S.tools.thermal&&THERM[S.thermal]?S.thermal:'';
 function armorCols(w,hc){const o={};for(const s of['body','legs','boots','shield']){const k=w[s],c=k&&hc&&hc[k]&&hc[k].main;if(c)o[s]=DYEHEX[c]}return o}
 function wearArmor(g,w,hc){const u=g.userData;w=w||{};hc=hc||hcOf(w);const hk=w.helm,cols=hk&&hc&&hc[hk],sl=sleeveNow(),key=Object.values(w).sort().join()+(cols?JSON.stringify(cols):'')+JSON.stringify(u.ac=armorCols(w,hc))+(u.therm||'')+(u.hand?'h':'')+sl;if(u.ak===key)return;u.shieldG=null;u.ak=key;
  (u.ar||[]).forEach(h=>{h.parent.remove(h);if(h.userData.own)h.traverse(c=>c.geometry&&c.geometry.dispose())});u.ar=[];
- const sig=[w.body,w.legs,w.boots,!!w.coat,u.therm||'',JSON.stringify(u.ac),!!hk,sl,!!(u.spec.cape&&w.shield&&!u.hand)].join();u.wear=w;if(sig!==u.sig){u.sig=sig;dressBody(g)}
+ const sig=[w.body,w.legs,w.boots,!!w.coat,u.therm||'',JSON.stringify(u.ac),!!hk,sl,!!(u.spec.cape&&w.shield&&!u.hand),!!(u.hand&&w.shield)].join();u.wear=w;if(sig!==u.sig){u.sig=sig;dressBody(g)}
  const F=u.F,J=F.J;
  if(hk){const m=helmModel(hk,cols),s=[F.hr[0]/.19*1.02,F.hr[1]/.232*1.04,F.hr[2]/.196*1.02];m.scale.set(s[0],s[1],s[2]);m.position.set(0,F.hc[1]+.07*s[1],F.hc[2]-.008);u.body.add(m);u.ar.push(m)}
  const k=w.shield;if(k&&ASTAT[k]){const c=(u.ac&&u.ac.shield)||(k[0]==='w'?0x7a5632:k[0]==='c'?0xd8864a:0xc4ccd8),d=shade(c,.68),rim=k[0]==='w'?0x6c7076:d,boss=k[0]==='w'?0x9aa0a6:d,p=Soft(),h=new THREE.Group(),arm=!!u.hand,f=arm?1:-1;
   p.add(cyl(.31,.31,.055,18),c,0,0,0,Math.PI/2).add(new THREE.TorusGeometry(.31,.03,5,18),rim,0,0,.02*f).add(ico(.085),boss,0,0,.05*f);p.mesh(h);h.userData.own=1;h.scale.setScalar(.9/u.k);
-  if(arm){h.position.set((J.wrL[0]-J.elL[0])*.75,(J.wrL[1]-J.elL[1])*.75,(J.wrL[2]-J.elL[2])*.75+.085);u.foreL.add(h);u.shieldG=h}else{h.position.set(0,u.sy,u.sz-.015);u.body.add(h)}u.ar.push(h)}}
+  if(arm){const at=fistFrame(F,'L').at;h.position.set(at[0]-J.elL[0],at[1]-J.elL[1],at[2]-J.elL[2]);h.children[0].position.set(0,.03,.11);u.foreL.add(h);u.shieldG=h}else{h.position.set(0,u.sy,u.sz-.015);u.body.add(h)}u.ar.push(h)}}
 /* ---------- people: MakeHuman CC0 body shapes, clothed and skinned in code ---------- */
 const hbDec=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
 const HBT=hbDec(HB.t,Uint16Array),HBW=hbDec(HB.w,Uint8Array),HBF={},humanMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
@@ -1152,6 +1152,20 @@ const HAIRSET={
  'Slicked back':{t:.01,top:.012,back:1},'Messy shag':{t:.022,top:.014,curl:.007,len:.09},'Bowl cut':{t:.022,top:.008,bowl:1},'Long and loose':{t:.018,top:.008,len:.34},'Half-up knot':{t:.014,top:.006,knot:1,len:.22,back:1},
  'Warrior braids':{t:.009,back:1,braid:3},'Mohawk':{t:.003,hawk:.055},'Shaved sides':{t:.003,hawk:.022,wide:1},'Receding':{t:.008,recede:1},
  'Bun':{t:.012,back:1,bun:1},'Long':{t:.018,top:.008,len:.36},'Braid':{t:.011,back:1,braid:1},'Twin braids':{t:.012,braid:2,part:1},'Loose waves':{t:.022,top:.012,len:.28,curl:.008},'Short bob':{t:.022,top:.008,len:.1},'Crown braid':{t:.012,crown:1}};
+/* where each hand closes into a fist */
+function fistFrame(F,side){const key='fist'+side;if(F[key])return F[key];const J=F.J,wr=J['wr'+side],el=J['el'+side],bone=side==='R'?4:2,sg=Math.sign(wr[0])||1,sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],unit=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const d=unit(sub(wr,el)),hand=[];for(let i=0;i<HB.n;i++){const a=HBW[i*4+2]/255,w=(HBW[i*4]===bone?a:0)+(HBW[i*4+1]===bone?1-a:0);if(w<.5)continue;const q=sub([F.P[i*3],F.P[i*3+1],F.P[i*3+2]],wr),h=dot(q,d);if(h>.02&&h<.13)hand.push(q.map((v,k)=>v-d[k]*h))}
+ const c=[0,1,2].map(k=>hand.reduce((t,q)=>t+q[k],0)/(hand.length||1));let u=unit(cross(d,[0,0,1])),v=unit(cross(d,u)),best=1e9,p=u;
+ for(let n=0;n<60;n++){const a=n/60*Math.PI,x=u.map((q,k)=>q*Math.cos(a)+v[k]*Math.sin(a)),spread=hand.reduce((t,q)=>t+dot(sub(q,c),x)**2,0);if(spread<best){best=spread;p=x}}
+ if(dot(p,[-sg,0,-.3])<0)p=p.map(x=>-x);let t=unit(cross(d,p));if(t[2]<0)t=t.map(x=>-x);
+ const s0=.082,R=.031,h0=dot(c,p),e0=dot(c,t),at=wr.map((x,k)=>x+d[k]*s0+p[k]*(h0+R)+t[k]*e0);
+ return F[key]={d,p,t,wr,bone,s0,R,h0,e0,at}}
+function curlHand(F,side,V){const f=fistFrame(F,side),{d,p,t,wr,s0,R,h0,e0}=f,dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ for(const v of V){if(v.w[f.bone]<.5)continue;const q=[v.p[0]-wr[0],v.p[1]-wr[1],v.p[2]-wr[2]];let s=dot(q,d),h=dot(q,p),e=dot(q,t);if(s<.015)continue;
+  const rest=q.map((x,k)=>x-d[k]*s-p[k]*h-t[k]*e),nd=dot(v.n,d),np=dot(v.n,p),nr=v.n.map((x,k)=>x-d[k]*nd-p[k]*np);let th=0;
+  if(e-e0>.032&&s<s0+.035){const x=e-e0-.032;h+=Math.min(.045,x*1.5);e=e0+.032+x*.3}
+  if(s>s0){const r=s-s0,rr=R-(h-h0);th=Math.min(r/R,3.7);s=s0+rr*Math.sin(th);h=h0+R-rr*Math.cos(th)}
+  v.p=wr.map((x,k)=>x+d[k]*s+p[k]*h+t[k]*e+rest[k]);const C=Math.cos(th),S_=Math.sin(th);v.n=nr.map((x,k)=>x+nd*(d[k]*C+p[k]*S_)+np*(p[k]*C-d[k]*S_))}}
 function humanGeo(o){
  /* layered plates over arms, hips and legs, each riding the bone it covers */
  function plateKit(){const W=(...p)=>{const w=new Float32Array(9);for(let i=0;i<p.length;i+=2)w[p[i]]=p[i+1];return()=>w},lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -1161,25 +1175,34 @@ function humanGeo(o){
    r0=Math.max(r0,fit[0]);r1=Math.max(r1,fit[1]);
    grid(16,3,(u,t)=>{const q=u*Math.PI*2,s=t0+(t1-t0)*t,rr=r0+(r1-r0)*t+(t>.99?.004:0),p=lerp(a,b,s);return p.map((v,i)=>v+(e1[i]*Math.cos(q)+e2[i]*Math.sin(q))*rr)},c,wf,(u,t)=>(.82+.2*t+.3*Math.exp(-(((u-.3)/.09)**2)))*(t>.99||t<.01?.72:1))};
   const rivet=(p,wf)=>grid(6,4,(u,t)=>{const a=u*Math.PI*2,b=t*Math.PI;return[p[0]+Math.sin(b)*Math.cos(a)*.011,p[1]+Math.cos(b)*.011,p[2]+Math.sin(b)*Math.sin(a)*.011]},0xd8c070,wf);
-  if(plate(armor.body)){const m=mc(armor.body);
+   const joint=(c,q,side,m,wf,back)=>{
+    grid(14,10,(u,t)=>{const a=u*Math.PI*2,b=t*Math.PI,x=Math.sin(b)*Math.cos(a),y=Math.cos(b),z=Math.sin(b)*Math.sin(a),out=1+.22*Math.max(0,x*back[0]+z*back[2])**2;return[c[0]+x*q*out,c[1]+y*q,c[2]+z*q*out]},m,wf,(u,t)=>.86+.34*Math.exp(-(((t-.35)/.18)**2)));
+    grid(20,3,(u,t)=>{const a=u*Math.PI*2,rr=q*(.2+t*(1+.14*Math.abs(Math.sin(a*4))));return[c[0]+side*(q*1.06+.006*(1-t)),c[1]+Math.cos(a)*rr,c[2]+Math.sin(a)*rr]},shade(m,1.06),wf,(u,t)=>t>.9?.62:.92+.16*Math.abs(Math.sin(u*Math.PI*8))*t);
+    rivet([c[0]+side*(q*1.06+.012),c[1],c[2]],wf)};
+   if(plate(armor.body)){const m=mc(armor.body);
    for(const L of[1,0]){const sh=L?J.shL:J.shR,el=L?J.elL:J.elR,wr=L?J.wrL:J.wrR,up=W(L?1:3,1),lo=W(L?2:4,1),side=Math.sign(sh[0])||1;
     /* shoulder: cap and two lames */
     const cap=(dy,dx,r,c,hgt)=>grid(14,6,(u,t)=>{const a=u*Math.PI*2,b=t*Math.PI*hgt;return[sh[0]+side*dx+Math.sin(b)*Math.cos(a)*r,sh[1]+dy+Math.cos(b)*r*.8,sh[2]+Math.sin(b)*Math.sin(a)*r*1.12]},c,up,(u,t)=>(t>.85?.68:.95+.3*Math.exp(-(((t-.35)/.2)**2))));
     cap(-.075,.028,H*.042,shade(m,.86),.5);cap(-.038,.018,H*.048,shade(m,.93),.52);cap(.004,.006,H*.054,m,.55);
     tube(sh,el,.34,.56,H*.033,H*.031,m,up);tube(sh,el,.55,.8,H*.032,H*.029,shade(m,.9),up);
-    /* elbow cup and forearm */
-    grid(12,8,(u,t)=>{const a=u*Math.PI*2,b=t*Math.PI,q=H*.033;return[el[0]+Math.sin(b)*Math.cos(a)*q*1.05,el[1]+Math.cos(b)*q,el[2]+Math.sin(b)*Math.sin(a)*q*1.05]},shade(m,.95),W(L?1:3,.5,L?2:4,.5),(u,t)=>.85+.35*Math.exp(-(((u-.75)/.12)**2)));
+    /* elbow: lapped rings, domed cop and a fan wing */
+    const both=W(L?1:3,.5,L?2:4,.5);
+    tube(sh,el,.79,.9,H*.031,H*.03,shade(m,.96),up);tube(sh,el,.88,.99,H*.03,H*.029,shade(m,.86),up);
+    tube(el,wr,.01,.11,H*.029,H*.03,shade(m,.86),lo);tube(el,wr,.09,.2,H*.03,H*.031,shade(m,.96),lo);
+    joint(el,H*.035,side,m,both,[0,0,-1]);
     tube(el,wr,.18,.62,H*.03,H*.027,m,lo);tube(el,wr,.6,.84,H*.026,H*.022,shade(m,.9),lo);tube(el,wr,.82,.98,H*.024,H*.031,shade(m,.8),lo);
-    rivet([el[0]+side*H*.036,el[1],el[2]],W(L?1:3,.5,L?2:4,.5))}
-   /* waist bands */
-   for(let k=0;k<3;k++){const y0=waist+.02-k*.034;grid(36,1,(u,t)=>{const a=u*Math.PI*2,y=y0-t*.042,R=hbProf(F,Math.max(y,H*.3))[Math.round(u*40)%40]+.04+k*.007+t*.006;return[Math.sin(a)*R,y,Math.cos(a)*R]},shade(m,1-k*.06),null,(u,t)=>(t>.9?.66:1+.28*Math.exp(-(((u-.06)/.05)**2))))}
+    }
    /* two hip plates that move with the thighs */
-   for(const side of[1,-1]){const bone=Math.sign(J.knL[0])===side?5:7,wf=(u,t)=>{const w=new Float32Array(9),leg=Math.min(.92,t*1.3);w[0]=1-leg;w[bone]=leg;return w},top=waist-.07,bot=hipY-H*.085;
-    const at=(u,t,out)=>{const a=side*(.12+u*1.05+(1-u)*0),y=top+(bot-top)*t*(1-.14*(2*u-1)**4),R=hbProf(F,Math.max(y,H*.3))[((Math.round(a/(Math.PI*2)*40)%40)+40)%40]+.052+.014*t+(out||0);return[Math.sin(a)*R,y,Math.cos(a)*R]};
-    grid(10,6,(u,t)=>at(u,t),shade(m,.94),wf,(u,t)=>(t>.92||u<.04||u>.96?.64:.9+.3*Math.exp(-(((u-.4)/.16)**2))));
-    for(const t of[.34,.64])grid(10,1,(u,v)=>at(u,t+v*.035,.004),shade(m,.66),wf);for(const u of[.08,.5,.92])rivet(at(u,.12,.012),W(0,.8,bone,.2))}}
+   for(const side of[1,-1]){const bone=Math.sign(J.knL[0])===side?5:7,wf=(u,t)=>{const w=new Float32Array(9),leg=Math.min(.6,t*.8);w[0]=1-leg;w[bone]=leg;return w},top=waist-.035,bot=hipY-H*.055;
+    const at=(u,t,out)=>{const a=side*(.12+u*1.05+(1-u)*0),y=top+(bot-top)*t*(1-.14*(2*u-1)**4),R=hbProf(F,Math.max(y,H*.3))[((Math.round(a/(Math.PI*2)*40)%40)+40)%40]+.044+.03*t+(out||0);return[Math.sin(a)*R,y,Math.cos(a)*R]};
+    grid(10,6,(u,t)=>at(u,t),shade(m,.94),wf,(u,t)=>(t>.92?.7:.9+.3*Math.exp(-(((u-.4)/.16)**2))));
+    for(const u of[.08,.5,.92])rivet(at(u,.12,.012),W(0,.8,bone,.2))}}
   if(plate(armor.legs))for(const L of[1,0]){const hp=L?J.hipL:J.hipR,kn=L?J.knL:J.knR,an=[kn[0],H*.085,kn[2]-.01];
-   tube(hp,kn,.34,.86,H*.052,H*.046,mc(armor.legs),W(L?5:7,1));tube(kn,an,.14,.62,H*.047,H*.042,shade(mc(armor.legs),.94),W(L?6:8,1))}}const F=hbFig(o.fig),n=HB.n,sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+   tube(hp,kn,.34,.86,H*.052,H*.046,mc(armor.legs),W(L?5:7,1));tube(kn,an,.14,.62,H*.047,H*.042,shade(mc(armor.legs),.94),W(L?6:8,1));
+    const m=mc(armor.legs),up=W(L?5:7,1),lo=W(L?6:8,1),both=W(L?5:7,.5,L?6:8,.5),side=Math.sign(kn[0])||1;
+    tube(hp,kn,.84,.93,H*.045,H*.043,shade(m,.96),up);tube(hp,kn,.91,1,H*.043,H*.041,shade(m,.86),up);
+    tube(kn,an,0,.09,H*.041,H*.043,shade(m,.86),lo);tube(kn,an,.07,.16,H*.043,H*.046,shade(m,.96),lo);
+    joint(kn,H*.043,side,m,both,[0,0,1])}}const F=hbFig(o.fig),n=HB.n,sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
  const H=F.H,J=F.J,hipY=J.hipL[1],shY=J.shL[1],kid=o.fig==='child'||o.fig==='girl',waist=hipY+H*.07,neckY=shY+H*.032;
  /* working body: positions, normals, nine bone weights, distance down the arm */
  const V=[];for(let i=0;i<n;i++){const w=new Float32Array(9),a=HBW[i*4+2]/255;w[HBW[i*4]]+=a;w[HBW[i*4+1]]+=1-a;V.push({p:[F.P[i*3],F.P[i*3+1],F.P[i*3+2]],n:[F.N[i*3],F.N[i*3+1],F.N[i*3+2]],w,al:HBW[i*4+3]/255,arm:w[1]+w[2]+w[3]+w[4]})}
@@ -1188,15 +1211,16 @@ function humanGeo(o){
  /* cut triangles along a clothing edge so hems stay crisp */
  const cut=f=>{const val=[],v=i=>val[i]!==undefined?val[i]:(val[i]=f(V[i])||1e-7),made=new Map(),edge=(a,b)=>{const key=a<b?a*65536+b:b*65536+a;let m=made.get(key);if(m===undefined){const x=v(a),y=v(b);m=mid(a,b,x/(x-y));val[m]=1e-7;made.set(key,m)}return m},out=[];
   for(const t of T){const s=t.map(i=>v(i)>0),c=s[0]+s[1]+s[2];if(c===0||c===3){out.push(t);continue}const k=s[0]!==s[1]&&s[0]!==s[2]?0:s[1]!==s[0]&&s[1]!==s[2]?1:2,a=t[k],b=t[(k+1)%3],d=t[(k+2)%3],ab=edge(a,b),ad=edge(a,d);out.push([a,ab,ad],[ab,b,d],[ab,d,ad])}T=out};
- const arm=v=>v.arm>.5,armor=o.armor||{},sleeve=o.sleeve,neck=v=>neckY-(v.p[2]>0?Math.max(0,.075-Math.abs(v.p[0]))*.75:0)+Math.abs(v.p[0])*.12,bootY=H*(armor.boots?.17:.19),footY=H*.052;
+ for(const side of['R','L'])if(o.fist&&o.fist[side])curlHand(F,side,V);
+  const arm=v=>v.arm>.5,armor=o.armor||{},sleeve=o.sleeve,neck=v=>neckY-(v.p[2]>0?Math.max(0,.075-Math.abs(v.p[0]))*(armor.body&&armor.body[0]!=='w'?.15:.75):0)+Math.abs(v.p[0])*.12,bootY=H*(armor.boots?.17:.19),footY=H*.052;
  cut(v=>v.p[1]-(waist-.04));cut(v=>neck(v)-v.p[1]);cut(v=>sleeve-v.al);cut(v=>bootY-v.p[1]);cut(v=>v.p[1]-footY);
  T=T.filter(t=>t.some(i=>V[i].arm>.5)||(V[t[0]].p[1]+V[t[1]].p[1]+V[t[2]].p[1])/3>footY);
  if(armor.legs){cut(v=>v.p[1]-J.knL[1]-.045);cut(v=>v.p[1]-J.knL[1]+.045);cut(v=>v.p[1]-H*.15);cut(v=>hipY-.02-v.p[1])}if(armor.body){cut(v=>v.p[1]-waist);cut(v=>v.p[1]-shY+.075)}
  const col=c=>{const k=new THREE.Color(c);return[k.r,k.g,k.b]},C={skin:col(o.skin),top:col(o.shirt),top2:col(shade(o.shirt,.72)),trou:col(o.trou),boot:col(0x4a3018),lip:col(shade(o.skin,.8))};
  const mc=k=>k&&((o.ac&&o.ac[k.slice(3)])||(k[0]==='w'?0x7a5632:k[0]==='c'?0xc87a42:0xaab4c4));
- const plate=k=>k&&k[0]!=='w',GAMB=o.therm!==undefined?o.therm:0x2a2a30;C.gamb=col(GAMB);if(plate(armor.body))C.gaunt=col(shade(mc(armor.body),.62));for(const s of['body','legs','boots'])if(armor[s]){C[s]=col(mc(armor[s]));C[s+'2']=col(shade(mc(armor[s]),.7))}if(armor.boots)C.boots=col(shade(mc(armor.boots),.68));
+ const plate=k=>k&&k[0]!=='w',GAMB=o.therm!==undefined?o.therm:plate(armor.body)?shade(mc(armor.body),.8):0x2a2a30;C.gamb=col(GAMB);if(plate(armor.body)){C.mail=col(shade(mc(armor.body),.8))}if(plate(armor.body))C.gaunt=col(shade(mc(armor.body),.62));for(const s of['body','legs','boots'])if(armor[s]){C[s]=col(mc(armor[s]));C[s+'2']=col(shade(mc(armor[s]),.7))}if(armor.boots)C.boots=col(shade(mc(armor.boots),.68));
  const region=t=>{const g=i=>(V[t[0]][i]+V[t[1]][i]+V[t[2]][i])/3,x=(V[t[0]].p[0]+V[t[1]].p[0]+V[t[2]].p[0])/3,y=(V[t[0]].p[1]+V[t[1]].p[1]+V[t[2]].p[1])/3,z=(V[t[0]].p[2]+V[t[1]].p[2]+V[t[2]].p[2])/3,a=g('arm'),al=g('al'),m={p:[x,y,z]};
-  if(a>.5){if(plate(armor.body))return al<.82?['gamb',.009]:['gaunt',.009];if(al<sleeve)return['top',.009];return['skin',0]}
+  if(a>.5){if(plate(armor.body))return al<.45?['mail',.009]:al<.82?['gamb',.009]:['gaunt',.009];if(al<sleeve)return['top',.009];return['skin',0]}
   if(y<bootY)return armor.boots?['boots',.022]:['boot',.012];
   if(armor.legs&&y<waist-.035)return['legs',.01];
   if(y>neck(m))return['skin',0];
@@ -1226,17 +1250,31 @@ function humanGeo(o){
  if(!armor.body){skirt(waist,long?H*(g_==='coat'?.2:.12):hipY-H*.12,long?9:5,armor.legs?.034:.021,long?.07:.03,o.shirt,long?.65:.85,.007);if(!long)skirt(hipY-H*.108,hipY-H*.125,1,.052,.001,shade(o.shirt,.7),.85,0)}
  else if(!armor.legs)skirt(waist,long?H*(g_==='coat'?.2:.12):hipY-H*.085,long?9:3,.021,long?.07:.022,o.shirt,long?.65:.85,.006);
  if(g_==='coat'&&!armor.body)grid(1,9,(u,t)=>{const y=waist+(H*.2-waist)*t,r=hbProf(F,Math.max(y,H*.3));return[(u-.5)*.05,y,r[0]+.026+.07*t]},shade(o.shirt,.62),(u,t,p)=>{const w=new Float32Array(9),leg=.65*t;w[0]=1-leg;w[5]=leg/2;w[7]=leg/2;return w});
- skirt(waist+.028,waist-.022,1,.034,0,0x3a2010,0,0);
- {const r=hbProf(F,waist);add(new THREE.BoxGeometry(.06,.052,.02),0xd8b050,0,waist,r[0]+.052)}
- /* breast and back plate: a smooth shell that ends at the waist */
- if(armor.body){const top=shY-.07,mcol=mc(armor.body),R=10,M=40,rows=[];for(let j=0;j<=R;j++){const y=waist+.012+(top-waist-.012)*j/R,p=hbProf(F,y);rows.push(Float32Array.from(p,(v,k)=>(p[(k+38)%40]+p[(k+39)%40]+v*2+p[(k+1)%40]+p[(k+2)%40])/6))}
+ if(!plate(armor.body)){skirt(waist+.028,waist-.022,1,.034,0,0x3a2010,0,0);
+ const r=hbProf(F,waist);add(new THREE.BoxGeometry(.06,.052,.02),0xd8b050,0,waist,r[0]+.052)}
+ /* plate: one smooth breast and back piece from the neck to below the waist */
+ function cuirass(){const m=mc(armor.body),M=40,y0=waist-.048,top=shY-.07,R=12,Y=7,chest=hbProf(F,shY-.14),ring=[];
+  const smooth=p=>Float32Array.from(p,(v,k)=>(p[(k+38)%40]+p[(k+39)%40]+v*2+p[(k+1)%40]+p[(k+2)%40])/6);
+  for(let j=0;j<=R;j++){const y=y0+(top-y0)*j/R,p=smooth(hbProf(F,y)),q=j/R,row=[];for(let k=0;k<=M;k++){const a=k/M*Math.PI*2,rr=Math.max(p[k%40],chest[k%40]*(.86+.1*q))+.037+(j<2?(2-j)*.006:0);row.push([Math.sin(a)*rr,y,Math.cos(a)*rr])}ring.push(row)}
+  const surface=(x,z)=>{let h=-9;for(const v of V){const p=v.p;if(v.arm<.5&&p[1]>h&&p[1]<neckY+.015&&p[1]>top-.05&&(p[0]-x)**2+(p[2]-z)**2<.003)h=p[1]}return h},edge=ring[R];
+  for(let j=1;j<=Y;j++){const q=j/Y,row=[];for(let k=0;k<=M;k++){const a=k/M*Math.PI*2,e=edge[k],re=Math.hypot(e[0],e[2]),rr=re+(.073-re)*q**1.25,x=Math.sin(a)*rr,z=Math.cos(a)*rr,goal=neckY-.006-Math.max(0,Math.cos(a))*.022,h=surface(x,z),low=ring[R+j-1][k][1];
+     row.push([x,Math.max(low,Math.min(goal+.02,Math.max(top+(goal-top)*Math.sin(q*Math.PI/2),h+.03))),z])}ring.push(row)}
+  const at=(u,t)=>ring[Math.round(t*(R+Y))][Math.round(u*M)];
+  grid(M,R+Y,at,m,null,(u,t)=>{const a=((u+.5)%1)-.5;return .86+.16*t+Math.exp(-(((Math.abs(a)-.09)/.08)**2))*.2});
+  for(const[j,w]of[[0,.022],[R+Y,.016]])grid(M,1,(u,t)=>{const p=ring[j][Math.round(u*M)];return[p[0]*1.012,p[1]+(t-.5)*w,p[2]*1.012]},shade(m,.62));
+  /* gorget at the throat */
+  grid(24,3,(u,t)=>{const a=u*Math.PI*2,rr=.092-.026*t,y=neckY-.026+.05*t-Math.max(0,Math.cos(a))*.02*(1-t*.5);return[Math.sin(a)*rr,y,Math.cos(a)*rr*.95-.004]},shade(m,.93),null,(u,t)=>t>.9||t<.05?.68:1.04);
+  grid(2,R+Y,(u,t)=>{const p=ring[Math.round(t*(R+Y))][0];return[(u-.5)*.022,p[1]+(u===.5?.004:0),p[2]+(u===.5?.01:.003)]},shade(m,1.14))}
+ /* leather and wood: a shell that ends at the waist */
+ if(plate(armor.body))cuirass();
+ else if(armor.body){const top=shY-.07,mcol=mc(armor.body),R=10,M=40,rows=[];for(let j=0;j<=R;j++){const y=waist+.012+(top-waist-.012)*j/R,p=hbProf(F,y);rows.push(Float32Array.from(p,(v,k)=>(p[(k+38)%40]+p[(k+39)%40]+v*2+p[(k+1)%40]+p[(k+2)%40])/6))}
   const rad=(k,j)=>rows[j][k%40]+.036+(j>3&&(k<7||k>33)?.01*Math.sin((j-3)/(R-3)*Math.PI):0),at=(k,j,out)=>{const a=k/M*Math.PI*2,y=waist+.012+(top-waist-.012)*j/R,q=rad(k,j)+(out||0);return[Math.sin(a)*q,y,Math.cos(a)*q]};
   grid(M,R,(u,t)=>at(Math.round(u*M),Math.round(t*R)),mcol,null,(u,t)=>{const a=((u+.5)%1)-.5,shine=Math.exp(-(((Math.abs(a)-.1)/.07)**2))*.34,side=1-.22*Math.exp(-(((Math.abs(a)-.25)/.06)**2));return(.8+.22*t+shine)*side});
   for(const[j,w]of[[0,.024],[R,.018]])grid(M,1,(u,t)=>{const p=at(Math.round(u*M),j,.006);return[p[0],p[1]+(t-.5)*w,p[2]]},shade(mcol,.62));
   grid(2,R,(u,t)=>{const j=Math.round(t*R),p=at(0,j,.004+(u===.5?.008:0));return[(u-.5)*.024,p[1],p[2]]},shade(mcol,1.12));
   for(const k of[10,30]){grid(1,R,(u,t)=>{const p=at(k,Math.round(t*R),.007);return[p[0],p[1],p[2]+(u-.5)*.03]},0x4a3018);for(const j of[3,7]){const p=at(k,j,.014);add(new THREE.SphereGeometry(.012,8,6),0xd8b050,p[0],p[1],p[2])}}}
  /* knee plates follow the shin */
- if(armor.legs)for(const L of[1,0]){const kn=L?J.knL:J.knR,w=new Float32Array(9);w[L?6:8]=1;const rr=H*.047;grid(10,6,(u,t)=>{const a=(u-.5)*2.1,e=(t-.5)*2,q=rr+.009*(1-e*e)*Math.cos(a*.7);return[kn[0]+Math.sin(a)*q*(1-.25*e*e),kn[1]+e*H*.038,kn[2]+Math.cos(a)*q]},shade(mc(armor.legs),.8),()=>w,(u,t)=>1+.25*Math.exp(-(((u-.4)/.15)**2)))}
+ if(armor.legs&&!plate(armor.legs))for(const L of[1,0]){const kn=L?J.knL:J.knR,w=new Float32Array(9);w[L?6:8]=1;const rr=H*.047;grid(10,6,(u,t)=>{const a=(u-.5)*2.1,e=(t-.5)*2,q=rr+.009*(1-e*e)*Math.cos(a*.7);return[kn[0]+Math.sin(a)*q*(1-.25*e*e),kn[1]+e*H*.038,kn[2]+Math.cos(a)*q]},shade(mc(armor.legs),.8),()=>w,(u,t)=>1+.25*Math.exp(-(((u-.4)/.15)**2)))}
  /* feet: one rounded shoe with a flat sole */
  for(const side of[1,-1]){let x0=9,x1=-9,z0=9,z1=-9,y0=9;for(const v of V)if(v.arm<.3&&v.p[0]*side>0&&v.p[1]<footY){x0=Math.min(x0,v.p[0]);x1=Math.max(x1,v.p[0]);z0=Math.min(z0,v.p[2]);z1=Math.max(z1,v.p[2]);y0=Math.min(y0,v.p[1])}
   const cx=(x0+x1)/2,w=Math.min(H*.033,(x1-x0)/2)+.012,len=z1-z0+.022,heel=z0-.012,h=footY+.03-y0,bc=armor.boots?shade(mc(armor.boots),plate(armor.boots)?.86:.55):0x4a3018,weight=new Float32Array(9);weight[(Math.sign(J.knL[0])===side)?6:8]=1;
@@ -1304,7 +1342,7 @@ function humanGeo(o){
  geo.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,H/2,0),H);geo.boundingBox=new THREE.Box3(new THREE.Vector3(-.45,0,-.35),new THREE.Vector3(.45,H+.05,.35));return geo}
 function figName(sex,age,build){if(age!==undefined&&age<16)return sex==='f'?'girl':'child';const b=BUILDS_.includes(build)?build:'avg';return sex==='f'?{slim:'wslim',avg:'woman',heavy:'wheavy',mus:'wmus'}[b]:b}
 const sleeveNow=()=>{try{return season()>=2?.8:.36}catch(e){return .36}};
-function dressBody(g){const u=g.userData,w=u.wear||{},o=Object.assign({},u.spec,w.coat?{garment:'coat',shirt:0x7a5a3a}:null,{armor:{body:w.body,legs:w.legs,boots:w.boots},helm:w.helm,shield:!!w.shield&&!u.hand,sleeve:u.spec.garment==='coat'||w.coat?.8:sleeveNow()},u.therm?{shirt:THERM[u.therm],trou:THERM[u.therm],sleeve:1,therm:THERM[u.therm]}:null,{ac:u.ac});const geo=humanGeo(o);u.mesh.geometry.dispose();u.mesh.geometry=geo;u.season=o.sleeve}
+function dressBody(g){const u=g.userData,w=u.wear||{},o=Object.assign({},u.spec,w.coat?{garment:'coat',shirt:0x7a5a3a}:null,{armor:{body:w.body,legs:w.legs,boots:w.boots},helm:w.helm,shield:!!w.shield&&!u.hand,fist:{R:!!u.held,L:!!w.shield&&!!u.hand},sleeve:u.spec.garment==='coat'||w.coat?.8:sleeveNow()},u.therm?{shirt:THERM[u.therm],trou:THERM[u.therm],sleeve:1,therm:THERM[u.therm]}:null,{ac:u.ac});const geo=humanGeo(o);u.mesh.geometry.dispose();u.mesh.geometry=geo;u.season=o.sleeve}
 function person(shirt,scale,look){
  const k=lookN++,L=Object.assign({sex:k%2?'f':'m'},look),n=L.seed!==undefined?L.seed:k,f=L.sex==='f',age=L.age,kid=age!==undefined&&age<16;
  const rh=randHair(n,f?'f':'m',age),styles=f?HAIR_F:HAIR_M,style=styles[L.hair!==undefined?L.hair:rh.hair]||styles[0],beard=f||(age!==undefined&&age<18)?0:L.beard!==undefined?+L.beard:rh.beard;
@@ -1317,17 +1355,20 @@ function person(shirt,scale,look){
  const mesh=new THREE.SkinnedMesh(new THREE.BufferGeometry(),humanMat);inner.add(mesh);mesh.bind(new THREE.Skeleton([body,armL,foreL,armR,foreR,legL,shinL,legR,shinR,cape]),new THREE.Matrix4());
  const k_=HB_K*(kid?1.22:1);inner.scale.setScalar(k_);
  const back=Math.min(...Array.from(hbProf(F,J.shL[1]-.22).slice(16,25)));
- const u={legL,legR,armL,armR,shinL,shinR,foreL,foreR,body,cape,fem:f,held:null,kind:'',mesh,spec,wear:{},F,k:k_,hip:J.hipL[1]*k_,knee:J.knL[1]*k_,grip:[J.wrR[0]-J.elR[0],J.wrR[1]-J.elR[1]-.05,J.wrR[2]-J.elR[2]+.015]};
+ const u={legL,legR,armL,armR,shinL,shinR,foreL,foreR,body,cape,fem:f,held:null,kind:'',mesh,spec,wear:{},F,k:k_,hip:J.hipL[1]*k_,knee:J.knL[1]*k_,grip:fistFrame(F,'R').at.map((v,i)=>v-J.elR[i])};
  u.sz=-back-(L.cape?.04:.035);u.sig=[undefined,undefined,undefined,false,sleeveNow(),false].join();u.sy=J.shL[1]-.22;g.userData=u;dressBody(g);g.scale.setScalar(scale||1);scene.add(g);return g}
-function hold(g,kind,m){const u=g.userData,key=kind+(m||'');if(u.key===key)return;u.key=key;if(u.held){u.held.parent.remove(u.held);u.held.children[0].geometry.dispose()}u.held=null;if(!kind)return;
- if(kind){u.held=held(kind,m);u.held.position.set(u.grip[0],u.grip[1],u.grip[2]);u.held.scale.setScalar(.96/u.k);u.foreR.add(u.held)}}
+function hold(g,kind,m){const u=g.userData,key=kind+(m||'');if(u.key===key)return;u.key=key;if(u.held){u.held.parent.remove(u.held);u.held.children[0].geometry.dispose()}u.held=null;if(!kind){if(u.fisted){u.fisted=false;dressBody(g)}return}
+ if(kind){u.held=held(kind,m);u.held.position.set(u.grip[0],u.grip[1],u.grip[2]);u.held.scale.setScalar(.96/u.k);u.foreR.add(u.held);const up=kind==='sword'?.08:['axe','pick','hammer'].includes(kind)?.16:0;if(up)u.held.children[0].geometry.translate(0,up,0)}
+ if(!u.fisted){u.fisted=true;dressBody(g)}}
 function dropPerson(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.skeleton)o.skeleton.dispose()});scene.remove(g)}
 function swing(g,t,a){const u=g.userData,s=Math.sin(t),lag=Math.sin(t-.3),w=Math.min(1,a*2.5);if(u.held&&u.key&&u.key.startsWith('sword'))u.held.rotation.x+=((a>.05?.2:2.35)-u.held.rotation.x)*.25;u.legL.rotation.x=s*a*.9;u.legR.rotation.x=-s*a*.9;
  u.shinL.rotation.x=w*.05+Math.max(0,-Math.cos(t))*a*1.35;u.shinR.rotation.x=w*.05+Math.max(0,Math.cos(t))*a*1.35;
  /* arms hang loose, trail the legs a touch and swing clear of the body */
  u.armL.rotation.x=-lag*a*.95;u.armR.rotation.x=lag*a*.65;u.armL.rotation.z=-.12-w*.06;u.armR.rotation.z=.12+w*.06;
  u.foreL.rotation.x=-.14-a*(.15+.6*(.5+.5*Math.sin(t-.1)));u.foreR.rotation.x=-.14-a*(.15+.6*(.5-.5*Math.sin(t-.1)));
- u.body.rotation.y=s*a*.14;u.body.position.y=a?Math.abs(Math.cos(t))*.035:Math.sin(performance.now()/700+g.id)*.006;
+ u.body.rotation.y=s*a*.14;
+ /* a shield in hand stays upright as the arm swings */
+ if(u.shieldG)u.shieldG.rotation.set(-(u.armL.rotation.x+u.foreL.rotation.x),0,-u.armL.rotation.z);u.body.position.y=a?Math.abs(Math.cos(t))*.035:Math.sin(performance.now()/700+g.id)*.006;
  if(u.cape){const to=a?a*.85+Math.sin(t*2)*a*.1:Math.sin(performance.now()/900+g.id)*.02;u.cape.rotation.x+=(to-u.cape.rotation.x)*.2}}
 let hero=null;
 function makeHero(lk,sex,age){const old=hero;
