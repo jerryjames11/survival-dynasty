@@ -179,7 +179,7 @@ body.tall #atk{right:14px;bottom:calc(176px + env(safe-area-inset-bottom))}body.
 </head>
 <body>
 <div id="top"><div id="res"></div><div id="vit"></div></div>
-<div id="quest"></div><div id="season"><span id="stext"></span><button id="sgo">Start now</button></div>
+<div id="quest"></div><div id="season"><span id="stext"></span><button id="sgo">Next season</button></div>
 <div id="toast"></div><button id="cargob">Cargo</button><button id="waterb">Fetch water</button><button id="unloadb">Unload</button><div id="binb"></div>
 <div id="owui"><div id="owtop"><b>Other world</b><button id="owexit">Exit</button></div><div id="owchips"></div>
 <div id="owacts"><button id="owturn">Turn</button><button id="owplace">Place</button><button id="owroad">Road</button><button id="owremove">Remove</button></div><button id="owdrive">Drive</button></div><button id="turnb">Turn</button><button id="arenab">Enter arena</button>
@@ -2942,11 +2942,11 @@ function tradeAct(c,x){if(/buy|sell|send|go/.test(c))gain(meSt(),'trade',.3);con
  if(c==='t_pause'){const o=(S.orders||[]).find(o=>o.id==x);if(o){o.paused=!o.paused;o.stall=''}}
  if(c==='t_cancel')S.orders=(S.orders||[]).filter(o=>o.id!=x)}
 function nextDay(){villageDay()}
-/* a new season waits for Start now, or the countdown */
+/* a new season waits until you choose it: the clock stands still on the last day, the world carries on */
 const nextSeason=()=>Math.floor((S.day+1)/sdays())%4;
-function dawn(){if(nextSeason()===season())return nextDay();if(S.hold===undefined){S.hold=S.wait||120;toast(SEASONS[nextSeason()]+' is ready.');beep(660,.4)}}
+function dawn(){if(nextSeason()===season())return nextDay();if(S.hold===undefined){S.hold=1;S.t=S.prev=.3;toast(SEASONS[nextSeason()]+' is ready.');beep(660,.4)}}
 function turnSeason(){if(S.hold===undefined)return;delete S.hold;nextDay();showHold();hud();save()}
-function showHold(){const el=$('season'),on=running&&S.hold!==undefined&&!sheetOpen;el.style.display=on?'flex':'none';if(!on)return;const n=Math.max(0,Math.ceil(S.hold));$('stext').textContent=`${SEASONS[nextSeason()]} is ready. ${n/60|0}:${String(n%60).padStart(2,'0')}`}
+function showHold(){const el=$('season'),on=running&&S.hold!==undefined&&!sheetOpen;el.style.display=on?'flex':'none';if(!on)return;$('stext').textContent=`${SEASONS[nextSeason()]} is ready.`}
 function nextDay_(){
  const was=season();S.day++;const s=season(),msg=[];
  const bonus=count('store')?1.25:1,used={};
@@ -3658,7 +3658,7 @@ function open_(m){
   h=row(`Builders ${have.length}/${lv+1}`,have.map(f=>f.name+(f.tool&&f.tool.uses>0?` (hammer ${f.tool.uses})`:' (no hammer)')).join(', ')||'None assigned. Use People.')+row('Auto-fill',S.autoBuild?'On. Takes idle adults.':'Off.',btn('auto',S.autoBuild?'Turn off':'Turn on'))+row('Allow self-crafting',S.selfCraft?'Uses your materials.':'Off. Stored hammers only.',btn('selfc',S.selfCraft?'Turn off':'Turn on'))+row('Hammers they make',`${TIER[S.selfTier].n}: ${costText(TIER[S.selfTier].c)}.`,Object.keys(TIER).map(k=>btn('tier:'+k,TIER[k].n,S.selfTier===k)).join(''))+row('Chest hammers',`${S.stash.x.hammer||0} in chest.`)+row(up?'Upgrade':'Top level',up?`${lv+2} builders. Needs ${costText(up)}.`:'Five builders.',up?btn('hutup','Upgrade',!can(up)):'');
   h+='<div class="head">Sites</div>'+(S.sites.map((t,i)=>row(siteName(t),i?'Waiting.':'Building now.',i?btn('sfirst:'+i,'First'):'')).join('')||row('Nothing to build.','Use Build menu.'))}
  if(m==='realm'){title='Realm';h=realmPanel()}
- if(m==='help'){title='Help';h=row('Backup','Keep a copy of your game.',btn('export','Export save'))+row('Joystick size',JOYS[joySize][0]+'.',JOYS.map((j,i)=>btn('joy:'+i,['S','M','L','XL'][i],i===joySize)).join(''))+row('House names',S.labels===false?'Hidden.':'Shown over houses.',btn('labels',S.labels===false?'Show':'Hide'))+row('Season length',`${sdays()} days per season.`,[3,4,5,6,7].map(n=>btn('sdays:'+n,n,n===sdays())).join(''))+row('Season wait',`Countdown before season changes.`,[60,120,300].map(n=>btn('swait:'+n,n/60+' min',(S.wait||120)===n)).join(''))+row('Move','Left stick or WASD keys.')+row('Camera','Drag screen. Or Q, E.')+row('Act','Round button or Space.')+row('Survive','Eat often. Stock winter wood.')+row('Danger','Wolves hunt after dark.')+row('Explore','Map clears as you walk.')+row('River','Cross at wooden bridges.')+row('Set points','Tap map to add.')+row('Roads','Walk to plan. Tap tile to remove.')+row('Bow','Hold Shoot, release. F key.')+row('Armor','Forge at smithy. Equip in Bag.')+row('Block','Wear shield. Hold Block or B.')+row('Horse','Own one. Tap Whistle.')+row('Building','Craft hammer. Tap Work.')+row('Walls','Build menu. Tap points.')+row('Castle','Leader house level 3.')+row('Zoom','Pinch, or mouse wheel.')+row('Realm','Town numbers, relations, bans.')+row('Companions','Talk or People. Four max.')+row('Animals','Build pen, buy at towns.')+row('Cloth','Spin, weave, then sew.')+row('Caves','Copper and iron ore.')+row('Metal','Smelter, then smithy.')+row('Inside','Tap any building.')+row('Colors','Pick dye plants. Build dye house.')+row('Barn','Thresh, compost, mix feed.')+row('Births','Spring, one per fed pair.')+row('Trade','Realm screen, Trade tab.')+row('Couriers','Need an idle settler.')+row('Village','Production and storage totals.')+row('Manage','Move or demolish buildings.')+row('Mines','Year 4, at caves.')+row('Food','Raw meat may sicken.')+row('Saving','Autosaves on this device.')+row('Save slots',`Playing slot ${SLOT} of ${NSLOTS}.`,btn('slots','Open'))+row('Start over','Erases this save.',btn('reset','New game'))}
+ if(m==='help'){title='Help';h=row('Backup','Keep a copy of your game.',btn('export','Export save'))+row('Joystick size',JOYS[joySize][0]+'.',JOYS.map((j,i)=>btn('joy:'+i,['S','M','L','XL'][i],i===joySize)).join(''))+row('House names',S.labels===false?'Hidden.':'Shown over houses.',btn('labels',S.labels===false?'Show':'Hide'))+row('Season length',`${sdays()} days per season.`,[3,4,5,6,7].map(n=>btn('sdays:'+n,n,n===sdays())).join(''))+row('Move','Left stick or WASD keys.')+row('Camera','Drag screen. Or Q, E.')+row('Act','Round button or Space.')+row('Survive','Eat often. Stock winter wood.')+row('Danger','Wolves hunt after dark.')+row('Explore','Map clears as you walk.')+row('River','Cross at wooden bridges.')+row('Set points','Tap map to add.')+row('Roads','Walk to plan. Tap tile to remove.')+row('Bow','Hold Shoot, release. F key.')+row('Armor','Forge at smithy. Equip in Bag.')+row('Block','Wear shield. Hold Block or B.')+row('Horse','Own one. Tap Whistle.')+row('Building','Craft hammer. Tap Work.')+row('Walls','Build menu. Tap points.')+row('Castle','Leader house level 3.')+row('Zoom','Pinch, or mouse wheel.')+row('Realm','Town numbers, relations, bans.')+row('Companions','Talk or People. Four max.')+row('Animals','Build pen, buy at towns.')+row('Cloth','Spin, weave, then sew.')+row('Caves','Copper and iron ore.')+row('Metal','Smelter, then smithy.')+row('Inside','Tap any building.')+row('Colors','Pick dye plants. Build dye house.')+row('Barn','Thresh, compost, mix feed.')+row('Births','Spring, one per fed pair.')+row('Trade','Realm screen, Trade tab.')+row('Couriers','Need an idle settler.')+row('Village','Production and storage totals.')+row('Manage','Move or demolish buildings.')+row('Mines','Year 4, at caves.')+row('Food','Raw meat may sicken.')+row('Saving','Autosaves on this device.')+row('Save slots',`Playing slot ${SLOT} of ${NSLOTS}.`,btn('slots','Open'))+row('Start over','Erases this save.',btn('reset','New game'))}
  if(m==='bld'){if(!count(bldK))return close();title=BUILD[bldK].n}
  {const wk={smelt:'smelter',smith:'smithy',cook:'kitchen',barn:'barn',mine:mineB?'mine':0,wheel:'wheel',loom:'loom',sew:'tailorshop',dye:'dyer',hut:'bhut',pen:penAt&&penAt.k,field:'farm',bld:bldK,inside:insideAt&&!insideAt.town&&insideAt.b&&insideAt.b.k}[m];
   const shop=wk&&(ORDER_JOBS.includes(wk)||(m==='cook'&&!cookKitchen));
@@ -3846,7 +3846,6 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='buy'&&load_()>=bagCap()&&!atCamp())return toast('Bag full.');
  if(c==='joy')setJoy(+x);
  if(c==='sdays'){delete S.hold;setSeasonDays(+x);paintSeason()}
- if(c==='swait'){S.wait=+x;if(S.hold!==undefined)S.hold=Math.min(S.hold,+x)}
  if(c==='rest'){close();S.t>.6||S.t<.2?sleep():toast('Too early. Come at dusk.');save();return}
  if(c==='reset'){if(e.target.textContent!=='Sure?'){e.target.textContent='Sure?';return}save();newSlot=SLOT;draft=null;openPick();return}
  open(m);$('sheet').scrollTop=sc;hud();save()}
@@ -4303,10 +4302,10 @@ let last=0,walk=0,hudT=0,saveT=0;
 const sky=[new THREE.Color(0x101830),new THREE.Color(0x9fc4e8),new THREE.Color(0xe8a070)];
 function step(dt){
  torchBurn(dt);
- if(S.under!==undefined){S.t+=dt/DAY;if(S.t>=1)S.t-=1;if(S.t>=.2&&S.prev<.2)dawn();S.prev=S.t;if(S.hold!==undefined&&(S.hold-=dt)<=0)turnSeason();showHold();cool-=dt;swingT-=dt;if(heroT>0&&(heroT-=dt)<=0&&!draw_)holdWield();return caveStep(dt)}
+ if(S.under!==undefined){S.t+=dt/DAY;if(S.t>=1)S.t-=1;if(S.t>=.2&&S.prev<.2)dawn();S.prev=S.t;if(S.hold!==undefined)S.t=S.prev=.3;showHold();cool-=dt;swingT-=dt;if(heroT>0&&(heroT-=dt)<=0&&!draw_)holdWield();return caveStep(dt)}
  if(hero.parent!==scene)caveSync();
  S.t+=dt/DAY;if(S.t>=1){S.t-=1}
- if(S.t>=.2&&S.prev<.2)dawn();S.prev=S.t;if(S.hold!==undefined&&(S.hold-=dt)<=0)turnSeason();showHold();
+ if(S.t>=.2&&S.prev<.2)dawn();S.prev=S.t;if(S.hold!==undefined)S.t=S.prev=.3;showHold();
  cool-=dt;swingT-=dt;
  /* move */
  let mx=jx+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),mz=jy+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
