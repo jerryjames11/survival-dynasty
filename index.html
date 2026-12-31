@@ -22,7 +22,9 @@ button:disabled{opacity:.4;cursor:default}
 #quest{position:fixed;left:10px;right:10px;background:#0007;border-radius:8px;padding:4px;top:calc(84px + env(safe-area-inset-top));text-align:center;font-size:13px;text-shadow:0 1px 3px #000;z-index:4;pointer-events:none}
 #toast{position:fixed;left:10px;right:10px;top:34%;text-align:center;font-size:16px;text-shadow:0 1px 4px #000,0 0 8px #000;z-index:6;pointer-events:none;transition:opacity .4s;opacity:0}
 #menu{position:fixed;left:0;right:0;bottom:0;display:flex;gap:3px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);z-index:5}
-#menu button{flex:1;padding:10px 0;font-size:11px;min-width:0}
+#menu button{flex:1;padding:10px 0;font-size:11px;min-width:0;position:relative}
+.badge{position:absolute;top:-6px;right:-2px;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:#c0392b;color:#fff;font-size:10px;font-style:normal;font-weight:700}
+em.nw{font-style:normal;font-weight:700;color:#ff8a70}
 .ptab{width:100%}.pr{display:grid;grid-template-columns:minmax(0,1.2fr) 30px minmax(0,1.25fr) minmax(0,1.1fr) 36px;gap:5px;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff1f}
 .pr>*{min-width:0;margin:0}.pn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pn small,.px small{opacity:.7}.ptab select,.ptab .hm,.ptab .more{width:100%;height:38px;padding:0 4px;font-size:13px}.ptab select{background:#3a2c1e;color:#f3e6cc;border:1px solid #7a6038;border-radius:8px}.ptab .warn{border-color:#e8a02a;color:#ffd27a}.ph .th{background:none;border:0;color:#d8b050;text-align:left;padding:4px 0;font-size:13px}.px{padding:6px 0 10px;border-bottom:1px solid #ffffff1f}.px .btns{justify-content:flex-start;margin-top:6px}.pj{opacity:.7;font-size:13px}
 .nm{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;min-height:0;height:auto;width:auto}.pn .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbar{display:grid;grid-template-columns:110px 1fr 30px;gap:8px;align-items:center;padding:4px 0;font-size:13px}.sbar i{height:8px;background:#0006;border-radius:4px;overflow:hidden}.sbar u{display:block;height:100%;background:#d8b050}.sbar b{text-align:right}#xn{width:72px;text-align:center;font-size:18px;padding:6px}#hn{display:block;width:100%;margin-top:4px;padding:8px;font-size:15px}#xn,#hn{background:#20160e;color:#f3e6cc;border:1px solid #7a6038;border-radius:8px;user-select:text;-webkit-user-select:text}.vmap{width:100%;aspect-ratio:1;background:#3a5a2c;border-radius:10px;margin:8px 0}.vmap g[data-a]{cursor:pointer}.vmap text{pointer-events:none}.filters{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin:6px 0}.filters select{width:100%;min-width:0;padding-left:2px;padding-right:0;font-size:13px}.filters label{font-size:11px;color:var(--mut)}select{font:inherit;font-size:16px;color:var(--ink);background:#100c08;border:1px solid var(--line);border-radius:8px;padding:6px;width:100%}
@@ -2238,7 +2240,10 @@ const QUESTS=[
 
 function dayBar(){const p=(S.t-.2+1)%1,c=p<.15?'#fbeea0':p<.33?'#f5d030':p<.55?'#f09a30':p<.68?'#4a86d0':'#2c3f8a',n=p<.15?'Dawn':p<.33?'Midday':p<.55?'Afternoon':p<.68?'Dusk':'Night';
  return`<i class="day" role="img" aria-label="${n}"><u style="width:${Math.max(4,p*100)}%;background:${c}"></u></i>`}
-function hud(){gearUp();const mine=hide();try{hud_()}finally{if(mine)unhide()}}
+/* newcomers stay flagged until they have both a home and a job */
+function newMarks(){let n=0;for(const f of S.folk){if(!f.nw)continue;if(f.job&&(f.spouse||f.bed))delete f.nw;else n++}
+ const b=document.querySelector('#menu [data-m="people"]');if(!b)return;let e=b.querySelector('.badge');if(!n){if(e)e.remove();return}if(!e){e=document.createElement('i');e.className='badge';b.appendChild(e)}if(e.textContent!==String(n))e.textContent=n}
+function hud(){newMarks();gearUp();const mine=hide();try{hud_()}finally{if(mine)unhide()}}
 function hud_(){
  $('res').innerHTML=[['Wood',bagOf('wood')],['Stone',bagOf('stone')],['Food',foodTotal(bagOf)],['Hide',bagOf('hide')],['Bag',Math.round(load_())+'/'+bagCap()],['Coin',S.coin]].map(([n,v])=>`<span>${n} <b>${v}</b></span>`).join('');
  const bar=(n,v,c)=>`<div class="bar">${n}<i><u style="width:${clamp(v,0,100)}%;background:${c}"></u></i></div>`;
@@ -2652,7 +2657,7 @@ function builderTool(f){if(f.tool&&f.tool.uses>0)return true;
  if(noToolWarn<=0){noToolWarn=30;toast('Builders need hammers.')}return false}
 let autoT=0;
 function buildStep(dt){noToolWarn-=dt;autoT-=dt;
- if(S.autoBuild&&autoT<=0){autoT=2;let free=hutSlots()-S.folk.filter(f=>f.job==='bhut').length;let ch=false;for(const f of S.folk){if(free<=0)break;if(!f.job&&!f.follow&&!f.hurt&&!f.off&&!f.trip&&f.age>=18){f.job='bhut';free--;ch=true}}if(ch)syncFolk()}
+ if(S.autoBuild&&autoT<=0){autoT=2;let free=hutSlots()-S.folk.filter(f=>f.job==='bhut').length;let ch=false;for(const f of S.folk){if(free<=0)break;if(!f.job&&!f.nw&&!f.follow&&!f.hurt&&!f.off&&!f.trip&&f.age>=18){f.job='bhut';free--;ch=true}}if(ch)syncFolk()}
  if(!S.sites.length||S.t>.78||S.t<.2)return;
  for(const f of builders()){const st=S.sites[0];if(!st)return;const m=folkMesh[f.id];if(!m)continue;const p=sitePos(st);
   if(dist(m.position.x,m.position.z,p.x,p.z)>p.r+2.2)continue;if(!builderTool(f))continue;
@@ -2754,7 +2759,7 @@ function giveTo(src,t,k,n){if(t==='b'){S.pack=Math.max(S.pack||0,+k);return}
  const q=o?o[t]:bagSet(t);q[k]=(q[k]||0)+n}
 function townGets(i,t,k,n,coin){const x=realm().t[i];x.coin=Math.max(0,Math.min(200,x.coin-coin));if(t!=='g')return;
  const g=k in GOODS?k:EDIBLE[k]?'food':'';if(g)x[g]=clamp(x[g]+n,0,300)}
-const freeHands=()=>S.folk.filter(f=>!f.job&&!f.follow&&!f.hurt&&!f.off&&!f.trip&&f.age>=18).sort((a,b)=>gearSlow(a)-gearSlow(b));
+const freeHands=()=>S.folk.filter(f=>!f.job&&!f.nw&&!f.follow&&!f.hurt&&!f.off&&!f.trip&&f.age>=18).sort((a,b)=>gearSlow(a)-gearSlow(b));
 const gearSlow=f=>Object.values(f.gear||{}).reduce((t,k)=>t+(ASTAT[k]?ASTAT[k][1]:0),0);
 /* returns '' when the trade went through, else why not */
 function trade(i,dir,src,t,k,n,how){if(!S.found[i])return'Not discovered';if(hostile(i))return'Town is hostile';if(n<1)return'Nothing to trade';
@@ -2874,7 +2879,7 @@ function pubDay(msg){const keep=[];for(const c of S.casks){if(S.day-c.d>=sdays()
  while(left>0&&drinkStock()>0){const k=DRINKS.filter(d=>S[d]>=1).sort((a,b)=>S[b]-S[a])[0];S[k]--;left--;served++;coin+=SELL[k]*(.6+cha/250)}
  if(!served)return;S.coin+=Math.round(coin);const joy=1+fun.reduce((t,f)=>t+1+Math.floor(statsOf(f).cha/40),0);for(const f of S.folk)loyal(f,joy);
  msg.push(`Pub sold ${served}, +${Math.round(coin)} coin.`);
- if(beds()>S.folk.length&&R()<.04+.03*fun.length){const sex=R()<.5?'m':'f',name=newName(sex);S.folk.push({id:S.nextId++,name,sex,age:18+Math.floor(R()*18),skill:pick(['farm','lumber','quarry','lodge']),job:null});msg.push(name+' came to the pub and stayed.');chron(name+' joined from the pub.')}}
+ if(beds()>S.folk.length&&R()<.04+.03*fun.length){const sex=R()<.5?'m':'f',name=newName(sex);S.folk.push({id:S.nextId++,name,sex,age:18+Math.floor(R()*18),skill:pick(['farm','lumber','quarry','lodge']),job:null,bed:0,nw:1});msg.push(name+' came to the pub and stayed.');chron(name+' joined from the pub.')}}
 function fieldNote(b,i){const c=b.crop||'grain',n=S.folk.filter(f=>f.job==='farm'&&!f.follow&&!f.hurt&&!f.off).length;if(i>=n*2)return n?'No farmer. Each tends two.':'No farmer assigned.';if(b.sown)return b.ripe?'Ready.':'Growing. Change applies next.';if(!CROPS[c].sow.includes(season()))return 'Waiting for sowing season.';return S[seedKey(c)]<1?'No seed.':'Sown next day.'}
 function tendDay(s,bonus,spring){
  const workers=k=>S.folk.filter(f=>f.job===k&&!f.follow&&!f.hurt&&!f.off),mult=f=>bonus*(f.skill==='farm'?1.5:1)*(f.clothed?1.1:1)*sf(f,JSTAT[f.job]||'farm');
@@ -3031,6 +3036,7 @@ function cardPanel(){const[kind,key]=cardKey,back=cardBack?row('','',btn('cback'
  const list=ids=>ids.map(found).filter(Boolean).map(o=>nameBtn(o.id===undefined?0:o.id,o.name)).join(' ')||'Unknown';
  const kids=S.kids.concat(S.folk).concat(me?[]:[]).filter(k=>k.mom===id||k.dad===id);
  let h=back+row(`${who(p.sex,p.age)}`,me?'Village leader.':kid?'Child.':`${p.spouse?'Your spouse. ':''}${p.trip?'Courier, away':p.off?(p.preg>0?'Expecting':'Resting'):p.job?BUILD[p.job].job:'Idle'}.${at?' '+homeName(at)+'.':' No house.'}`);
+ if(!me)h+=row('Name',`<input id="vn" data-id="${id}" maxlength="18" value="${p.name.replace(/[<>&"]/g,'')}" aria-label="Villager name">`,btn('vnsave','Rename'));
  h+=`<div class="row"><div>Married to<small>${mate?nameBtn(p.mate,mate.name):'Nobody'}</small></div></div>`;
  if(!me&&(p.mom!==undefined||p.dad!==undefined))h+=`<div class="row"><div>Parents<small>${list([p.mom,p.dad].filter(v=>v>=0))}</small></div></div>`;
  if(kids.length)h+=`<div class="row"><div>Children<small>${kids.map(k=>nameBtn(k.id,k.name)).join(' ')}</small></div></div>`;
@@ -3368,7 +3374,7 @@ function statsTable(P_){const slots=Object.keys(BUILD).filter(k=>BUILD[k].job&&c
  const th=(k,n,up)=>`<th><button data-a="psort:${k}">${n}${pSort===k?(pDir>0===up?' ▲':' ▼'):''}</button></th>`;
  let h=`<div class="stw"><table class="st"><thead><tr>${th('name','Name',true)}${th('job','Job',true)}${SK.map(([k,n])=>th('s_'+k,n,false)).join('')}</tr></thead><tbody>`;
  for(const f of P_.list){const v=SK.map(([k])=>Math.round(stOf(f)[k]||0)),top=Math.max(...v);
-  h+=`<tr><td>${nameBtn(f.id,(f.id===0?'♛ ':f.spouse?'★ ':'')+f.name)}</td><td class="jc">${jobCell(f,slots)}</td>${v.map(x=>`<td${x===top?' class="top"':''}>${x}</td>`).join('')}</tr>`}
+  h+=`<tr><td>${nameBtn(f.id,(f.id===0?'♛ ':f.spouse?'★ ':'')+f.name)}${f.nw?' <em class="nw">New</em>':''}</td><td class="jc">${jobCell(f,slots)}</td>${v.map(x=>`<td${x===top?' class="top"':''}>${x}</td>`).join('')}</tr>`}
  return h+'</tbody></table></div>'}
 function peopleTable(P_){const slots=Object.keys(BUILD).filter(k=>BUILD[k].job&&count(k));
  const th=(k,n)=>`<button class="th" data-a="psort:${k}">${n}${pSort===k?(pDir>0?' ▲':' ▼'):''}</button>`;
@@ -3377,12 +3383,13 @@ function peopleTable(P_){const slots=Object.keys(BUILD).filter(k=>BUILD[k].job&&
   const job=jobCell(f,slots);
   const home=`<button class="hm ${n?'':'warn'}" ${f.spouse?'disabled':`data-a="homes:${f.id}"`}>${homeLabel(n)}</button>`;
   const mate=f.mate!==undefined&&byId(f.mate);
-  h+=`<div class="pr"><div class="pn"><b>${nameBtn(f.id,(me?'♛ ':f.spouse?'★ ':'')+f.name)}</b><small>${f.sex==='m'?'M':'F'}${mate?', wed':''}${f.follow?', following':''}</small></div><span>${f.age}</span>${job}${home}<button class="more" data-a="pmore:${f.id}" aria-label="More for ${f.name}">${pOpen===f.id?'▾':'⋯'}</button></div>`;
+  h+=`<div class="pr"><div class="pn"><b>${nameBtn(f.id,(me?'♛ ':f.spouse?'★ ':'')+f.name)}</b><small>${f.sex==='m'?'M':'F'}${mate?', wed':''}${f.follow?', following':''}${f.nw?' <em class="nw">New</em>':''}</small></div><span>${f.age}</span>${job}${home}<button class="more" data-a="pmore:${f.id}" aria-label="More for ${f.name}">${pOpen===f.id?'▾':'⋯'}</button></div>`;
   if(pOpen===f.id){const kids=S.kids.concat(S.folk).filter(k=>k.mom===f.id||k.dad===f.id).length;
    h+=`<div class="px"><small>${who(f.sex,f.age)}. ${mate?'Married to '+mate.name:'Not married'}. Children ${kids}.${f.preg>0?` Expecting, ${f.preg} season${f.preg>1?'s':''} left.`:f.rest>0?` Resting, ${f.rest} season${f.rest>1?'s':''} left.`:''}${f.skill?' Skilled '+SKILL[f.skill]+'.':''}</small><div class="btns">${me?btn('goto:bag','Gear'):busy&&!off?'':followBtn(f)+btn('gr:'+f.id,'Gear')}</div></div>`}}
  return h+'</div>'}
 $('sgo').addEventListener('click',turnSeason);
-$('sheet').addEventListener('change',e=>{if(e.target.id==='hn'&&insideAt&&insideAt.b){const n=e.target.value.replace(/[<>&"'`]/g,'').trim().slice(0,18);if(n)insideAt.b.name=n;else delete insideAt.b.name;save();marks();return open('inside')}
+$('sheet').addEventListener('change',e=>{if(e.target.id==='vn'){const id=+e.target.dataset.id,p=S.folk.concat(S.kids).find(f=>f.id===id),n=e.target.value.replace(/[<>&"'`]/g,'').trim().slice(0,18);if(p&&n&&n!==p.name){p.name=n;if(p.spouse)S.spouse=n;save();toast('Name changed.')}return open('card')}
+ if(e.target.id==='hn'&&insideAt&&insideAt.b){const n=e.target.value.replace(/[<>&"'`]/g,'').trim().slice(0,18);if(n)insideAt.b.name=n;else delete insideAt.b.name;save();marks();return open('inside')}
  const k=e.target.dataset&&e.target.dataset.sel;if(!k)return;const v=e.target.value;
  if(k.startsWith('keep:')){const[j,i]=k.slice(5).split('.');S.wo=S.wo||{};S.wo[j]=Object.assign({},ordersOf(j),{[i]:+v});save();return open(sheetOpen)}
  if(k.startsWith('ore:')){const f=S.folk.find(f=>f.id===+k.slice(4));if(f){if(v)f.ore=v;else delete f.ore;save()}return open(sheetOpen)}
@@ -3613,6 +3620,7 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='dclose')dropSel=null;
  if(c==='dropit')dropItem();
  if(['wear','unwear','give','take','cwear','coff','wield','bowt','garm','hoodt','hair','beard'].includes(c))pickOpen=false;
+ if(c==='vnsave'){const i=$('vn');if(i)i.dispatchEvent(new Event('change',{bubbles:true}));return}
  if(c==='name'){const b=e.target.closest('[data-a]');return toast(b.title)}
  if(c==='wield'&&S.tools[x]){S.wield=x;holdWield()}
  if(c==='bowt')S.bowOff=!S.bowOff;
@@ -3667,7 +3675,7 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='u'&&S.coin>=PRICE[x]*6){S.coin-=PRICE[x]*6;S[x]+=5}
  if(c==='seed'&&S.coin>=6){S.coin-=6;S.seeds++}
  if(c==='gift'){const st=S.towns[townI];if(st.trust<3&&foodTotal()>=10&&S.coin>=5){takeFood(10);S.coin-=5;st.trust++;toast('Trust grows.');beep(700,.3)}}
- if(c==='rec'){const st=S.towns[townI],j=+x,p=TOWNS[townI].people[j];if(st.trust>j&&!hostile(townI)&&!st.got.includes(j)&&beds()>S.folk.length){st.got.push(j);S.folk.push({id:S.nextId++,name:famOf(p[0])?p[0]:p[0]+' '+newFam(),sex:p[1],age:townAge(townI,j),skill:p[2],job:null,st:Object.assign({},outsider(`t${townI}-${j}`).st)});toast(p[0]+' joins you.');syncFolk();townFolk()}}
+ if(c==='rec'){const st=S.towns[townI],j=+x,p=TOWNS[townI].people[j];if(st.trust>j&&!hostile(townI)&&!st.got.includes(j)&&beds()>S.folk.length){st.got.push(j);S.folk.push({id:S.nextId++,name:famOf(p[0])?p[0]:p[0]+' '+newFam(),sex:p[1],age:townAge(townI,j),skill:p[2],job:null,bed:0,nw:1,st:Object.assign({},outsider(`t${townI}-${j}`).st)});toast(p[0]+' joins you.');syncFolk();townFolk()}}
  if(c==='road'){if(+x<0&&planCost().n)return open('roadok');if(!planCost().n)planSkip={};paving=+x;cancelPlace();close();return toast(paving>0?'Walk to plan road.':'Walk to remove road.')}
  if(c==='rok'){if(confirmPlan()){close();toast('Road built.');beep(420,.3);hud();save()}return}
  if(c==='rno'){cancelPlan();close();toast('Road discarded.');save();return}
@@ -4238,7 +4246,7 @@ function step(dt){
  if(placing){const p=spot();ghost.position.set(p.x,(placing==='castle'?castleGround(p).hi:floorY(p.x,p.z))+.05,p.z);ghost.rotation.y=p.r;const ok=valid(p)&&(moving||can(bcost(placing)));ghost.scale.setScalar(ok?1:.8)}
  if(heroT>0&&(heroT-=dt)<=0&&!draw_)holdWield();
  if(mySeat){if(dist(S.x,S.z,mySeat.x,mySeat.z)>.25||S.driving||S.riding||!S.builds.includes(mySeat.b)){mySeat=null;standUp(hero)}else{sitPose(hero,mySeat);S.stam=Math.min(100,S.stam+dt*4)}}
- hudT-=dt;if(hudT<=0){hudT=.25;marks();placeTrader();ageSacks();heroArmor();S.folk.forEach(f=>{const m=folkMesh[f.id];if(m){m.visible=!f.trip;wearArmor(m,f.gear);if(!f.follow&&!f.job&&f.gear&&f.gear.w)hold(m,f.gear.w.replace(/^(cu|ir)_/,''),f.gear.w[0]==='c'?2:f.gear.w[0]==='i'?3:1)}});{const on=running&&!sheetOpen&&!placing&&!paving&&!walling,a=on?attackTarget():null,b=$('atk');b.style.display=on?'block':'none';b.innerHTML=a?{wolf:'Fight<br>wolf',deer:'Hunt<br>deer',boar:'Hunt<br>boar',rabbit:'Catch<br>rabbit'}[a.k]:'Attack';b.style.opacity=a?1:.55}target=findTarget();$('act').textContent=target.label;$('act').style.opacity=target.t==='idle'?.55:1;S.builds.forEach(b=>{if(b.k==='garden'&&b.mesh){const c=b.mesh.userData.crops;c.visible=season()!==3;c.scale.y=b.ripe?1.2:.5}if(b.k==='farm'&&b.mesh){fillField(b.mesh,b.crop||'grain');const c=b.mesh.userData.crops;c.visible=!!b.sown;c.scale.y=b.ripe?1.2:.45}if(isTree(b.k)&&b.mesh){const u=b.mesh.userData,young=clamp(.45+(b.age||0)*.09,.45,1);b.mesh.scale.setScalar(young);u.fruit.visible=!!b.ripe;u.leaves.visible=season()!==3}});hud()}
+ hudT-=dt;if(hudT<=0){hudT=.25;newMarks();marks();placeTrader();ageSacks();heroArmor();S.folk.forEach(f=>{const m=folkMesh[f.id];if(m){m.visible=!f.trip;wearArmor(m,f.gear);if(!f.follow&&!f.job&&f.gear&&f.gear.w)hold(m,f.gear.w.replace(/^(cu|ir)_/,''),f.gear.w[0]==='c'?2:f.gear.w[0]==='i'?3:1)}});{const on=running&&!sheetOpen&&!placing&&!paving&&!walling,a=on?attackTarget():null,b=$('atk');b.style.display=on?'block':'none';b.innerHTML=a?{wolf:'Fight<br>wolf',deer:'Hunt<br>deer',boar:'Hunt<br>boar',rabbit:'Catch<br>rabbit'}[a.k]:'Attack';b.style.opacity=a?1:.55}target=findTarget();$('act').textContent=target.label;$('act').style.opacity=target.t==='idle'?.55:1;S.builds.forEach(b=>{if(b.k==='garden'&&b.mesh){const c=b.mesh.userData.crops;c.visible=season()!==3;c.scale.y=b.ripe?1.2:.5}if(b.k==='farm'&&b.mesh){fillField(b.mesh,b.crop||'grain');const c=b.mesh.userData.crops;c.visible=!!b.sown;c.scale.y=b.ripe?1.2:.45}if(isTree(b.k)&&b.mesh){const u=b.mesh.userData,young=clamp(.45+(b.age||0)*.09,.45,1);b.mesh.scale.setScalar(young);u.fruit.visible=!!b.ripe;u.leaves.visible=season()!==3}});hud()}
  saveT+=dt;if(saveT>8){saveT=0;save()}
 }
 function draw(){
