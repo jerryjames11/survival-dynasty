@@ -115,7 +115,8 @@ body.under #cityb,body.making #cityb{display:none!important}
 #cityui{display:none}body.city>*:not(#cityui):not(.rend):not(#joy):not(#toast):not(script){display:none!important}body.city #cityui{display:block}
 #cttop{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:6}
 #ctinfo{background:#0b1220cc;border:2px solid var(--line);border-radius:12px;padding:6px 12px;font-size:13px}#cttop button{padding:8px 16px}
-#ctacts{position:fixed;right:20px;bottom:calc(90px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;z-index:6}#ctacts button{width:84px;height:84px;border-radius:50%;background:#123a7add;border:3px solid var(--gold)}
+#ctacts{position:fixed;right:20px;bottom:calc(90px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;z-index:6}#ctzoom{position:fixed;right:20px;top:calc(70px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px;z-index:6}#ctzoom button{width:46px;height:46px;border-radius:50%;font-size:22px;padding:0;background:#0b1220cc;border:2px solid var(--line)}
+#ctacts button{width:76px;height:76px;border-radius:50%;background:#123a7add;border:3px solid var(--gold)}
 #arenaui{display:none}body.arena>*:not(#arenaui):not(.rend):not(script){display:none!important}body.arena #arenaui{display:block}
 #artop{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;z-index:7;color:#fff;text-shadow:0 1px 3px #000}#arscore{font-size:19px;font-weight:700;white-space:pre}#armsg{font-size:17px;color:#ffd84a;min-height:22px}
 .arpad{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:7}.arl{left:10px}.arr_{right:10px}.arpad button{width:78px;height:78px;border-radius:50%;font-size:20px;background:#2a2015cc;border:2px solid var(--gold);color:#fff;touch-action:none}.arpad button.on{background:#e0a020}
@@ -182,7 +183,7 @@ body.tall #atk{right:14px;bottom:calc(176px + env(safe-area-inset-bottom))}body.
 <div id="toast"></div><button id="cargob">Cargo</button><button id="waterb">Fetch water</button><button id="unloadb">Unload</button><div id="binb"></div>
 <div id="owui"><div id="owtop"><b>Other world</b><button id="owexit">Exit</button></div><div id="owchips"></div>
 <div id="owacts"><button id="owturn">Turn</button><button id="owplace">Place</button><button id="owroad">Road</button><button id="owremove">Remove</button></div><button id="owdrive">Drive</button></div><button id="turnb">Turn</button><button id="arenab">Enter arena</button>
-<div id="cityui"><div id="cttop"><div id="ctinfo" role="status"></div><button id="ctexit">Exit</button></div><div id="ctacts"><button id="ctstance">Stand</button><button id="ctjump">Jump</button></div></div>
+<div id="cityui"><div id="cttop"><div id="ctinfo" role="status"></div><button id="ctexit">Exit</button></div><div id="ctzoom"><button id="ctin" aria-label="Zoom in">+</button><button id="ctout" aria-label="Zoom out">&minus;</button></div><div id="ctacts"><button id="ctatv">ATV</button><button id="ctstance">Stand</button><button id="ctjump">Jump</button></div></div>
 <div id="arenaui"><div id="artop"><div><div id="arscore"></div><div id="armsg" role="status"></div></div><button id="arexit">Exit</button></div>
 <div id="arjoy" role="application" aria-label="Driving joystick"><div id="arknob"></div></div><button id="arreset">Reset</button><div id="arhelp">Up gas, down brake. In air: flip and spin</div></div>
 <canvas id="mini" role="button" aria-label="Open world map"></canvas>
@@ -4014,7 +4015,7 @@ let drag=null,tap=null;ren.domElement.addEventListener('pointerdown',e=>{drag={i
 ren.domElement.addEventListener('pointerup',e=>{if(tap&&tap.id===e.pointerId&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<9&&performance.now()-tap.t<400)CT?cityTap(e.clientX,e.clientY):setTimeout(()=>tapWorld(e.clientX,e.clientY),60);tap=null});
 let camZ=1.3;try{camZ=+localStorage.getItem('hh-zoom')||1.3}catch(e){}
 const fingers=new Map();let pinch=0;
-let makeZ=0;const setZoom=z=>{if(draft){makeZ=clamp(makeZ+(1-z/camZ)*2.5,0,1);return}camZ=clamp(z,.8,2.2);try{localStorage.setItem('hh-zoom',camZ)}catch(e){}};
+let makeZ=0;const setZoom=z=>{if(CT)return ctZoom(z/camZ);if(draft){makeZ=clamp(makeZ+(1-z/camZ)*2.5,0,1);return}camZ=clamp(z,.8,2.2);try{localStorage.setItem('hh-zoom',camZ)}catch(e){}};
 ren.domElement.style.touchAction='none';
 ren.domElement.addEventListener('wheel',e=>{e.preventDefault();setZoom(camZ*(e.deltaY>0?1.1:1/1.1))},{passive:false});
 ren.domElement.addEventListener('pointerdown',e=>{fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===2){const[a,b]=[...fingers.values()];pinch=dist(a.x,a.y,b.x,b.y);drag=null;tap=null}});
@@ -4720,17 +4721,51 @@ function ctBuild(){const g=new THREE.Group(),towers=[],blocks=[],meshes=[];
    const t={x0:bx+ox-w/2,x1:bx+ox+w/2,z0:bz+oz-w/2,z1:bz+oz+w/2,y0:y,y1:y+h};towers.push(t);o.userData.t=t;
    for(const[dx,dz,sw,sd]of[[0,w/2,w,.3],[0,-w/2,w,.3],[w/2,0,.3,w],[-w/2,0,.3,w]])box(sw,.5,sd,roof,bx+ox+dx,y+h+.2,bz+oz+dz);
    box(2.6,2.2,2.6,pave,bx+ox-3,y+h+1.1,bz+oz+2);if(h>60)box(.25,9,.25,roof,bx+ox+2,y+h+4.5,bz+oz-2)})});
- const rope=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,1,6),new THREE.MeshBasicMaterial({color:0xffffff,fog:false}));rope.visible=false;g.add(rope);
- return{g,towers,blocks,meshes,rope}}
+ const rope=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,1,6),new THREE.MeshBasicMaterial({color:0xffffff,fog:false}));rope.visible=false;g.add(rope);const shot=rope.clone();g.add(shot);
+ const troll=ctTroll();g.add(troll.g);
+ return{g,towers,blocks,meshes,rope,shot,troll}}
+/* an orange troll of our own on a flat hover board */
+function ctTroll(){const g=new THREE.Group(),p=Soft(),skin=0xe8741c,dk=0xb8540e,moss=0x4a7a2c,hide=0x6a4a2a,cap=(a,b,r0,r1,c)=>{const d=V(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.length(),e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()));p.add(tube(r1,r0,L),c,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,e.x,e.y,e.z);p.add(ball(r1),c,...b)};
+ p.add(ball(.55),skin,0,1.25,0,0,0,0,1,1.05,.9).add(ball(.42),0xf09040,0,1.12,.18,0,0,0,1,1,.8).add(tube(.45,.6,.4),hide,0,.82,0).add(ball(.4),skin,0,2.0,.08,0,0,0,1.05,.92,.95).add(ball(.15),dk,0,1.95,.47,0,0,0,1,.9,1.25);
+ for(const s of[-1,1]){p.add(ball(.07),0xfff6d0,s*.16,2.1,.4).add(ball(.035),0x1a1208,s*.16,2.1,.465).add(box(.2,.06,.08),moss,s*.17,2.21,.4,0,0,s*.25).add(new THREE.ConeGeometry(.05,.2,8),0xf4ecd0,s*.17,1.86,.42).add(ball(.13),skin,s*.44,2.05,0,0,0,0,.6,1,.8);
+  cap([s*.46,1.55,0],[s*.82,1.2,.08],.17,.13,skin);cap([s*.82,1.2,.08],[s*.9,.85,.32],.13,.16,skin);cap([s*.24,.8,0],[s*.34,.2,.06],.2,.16,skin);p.add(ball(.2),dk,s*.36,.14,.16,0,0,0,1,.6,1.4)}
+ for(let i=0;i<11;i++){const a=i*2.4;p.add(new THREE.ConeGeometry(.09,.38,6),moss,Math.sin(a)*.22*(i%3)/2,2.42,Math.cos(a)*.18*(i%3)/2-.04,Math.cos(a)*.45,0,-Math.sin(a)*.45)}
+ p.add(box(1.5,.14,1.9),0x39424e,0,-.08,0);for(const z of[-.95,.95])p.add(cyl(.75,.75,.14,16),0x39424e,0,-.08,z);p.add(box(.16,.16,2.6),0x4fd8ff,0,-.08,0);for(const z of[-.8,.8]){p.add(cyl(.34,.26,.18,12),0x22282f,0,-.22,z).add(cyl(.22,.22,.06,12),0x8ff0ff,0,-.33,z)}
+ p.mesh(g);const ties=new THREE.Group();for(const[y,rr]of[[1.45,.66],[1.05,.64],[.55,.5]]){const t=new THREE.Mesh(new THREE.TorusGeometry(rr,.05,6,24),new THREE.MeshBasicMaterial({color:0xffffff}));t.position.y=y;t.rotation.x=Math.PI/2+(y-1)*.18;t.visible=false;ties.add(t)}g.add(ties);g.scale.setScalar(1.5);return{g,ties,state:'fly',ang:0,hits:0,t:0,vy:0}}
+const TRC={x:407,z:407,r:76};
+function ctTrollStep(dt){const T=ctWorld.troll,g=T.g,base=ctWorld.blocks[0].y;
+ if(T.state==='fly'){T.ang+=dt*.22;const x=TRC.x+Math.sin(T.ang)*TRC.r,z=TRC.z+Math.cos(T.ang)*TRC.r,y=base+34+Math.sin(T.ang*2.7)*11;g.position.set(x,y,z);g.rotation.set(Math.sin(T.ang*7)*.05,T.ang+Math.PI/2,.12+Math.sin(T.ang*5)*.07)}
+ else if(T.state==='fall'){T.vy-=20*dt;g.position.y+=T.vy*dt;g.rotation.x+=dt*4;g.rotation.z+=dt*2.5;const h=ctIn(g.position.x,g.position.z,0),floor=h&&g.position.y>h.y1-2?h.y1:ctGround(g.position.x,g.position.z);
+  if(g.position.y<=floor+.6){g.position.y=floor+.6;g.rotation.set(-Math.PI/2,g.rotation.y,0);T.state='down';T.t=2;beep(60,.4);toast('Troll is down!')}}
+ else if((T.t-=dt)<=0){if(T.state==='down'){g.visible=false;T.state='gone';T.t=1.5}else{T.state='fly';T.hits=0;T.ang+=Math.PI;g.visible=true;for(const t of T.ties.children)t.visible=false;toast('The troll is back.')}}}
+/* a tap near the troll fires a tying rope at it */
+function ctShoot(px,py){const C=CT,T=ctWorld.troll;if(T.state!=='fly')return false;const c=T.g.position.clone().add(V(0,1.8,0)),q=c.clone().project(cam),r=ren.domElement.getBoundingClientRect();if(q.z>1)return false;
+ if(Math.hypot(r.left+(q.x+1)/2*r.width-px,r.top+(1-q.y)/2*r.height-py)>48)return false;if(C.shot)return true;
+ const chest=V(C.x,C.y+1.6,C.z);if(C.mode==='wall')chest.addScaledVector(C.n,1.2);const d=c.clone().sub(chest),len=d.length();if(len>170){toast('Troll too far.');return true}
+ ctRay.set(chest,d.normalize());ctRay.far=len;if(ctRay.intersectObjects(ctWorld.meshes).length){toast('Tower in the way.');return true}
+ C.shot={u:0};if(!C.atv&&C.mode==='ground')C.face.set(c.x-C.x,0,c.z-C.z).normalize();beep(900,.12);return true}
+function ctShotStep(dt){const C=CT,T=ctWorld.troll,S_=C.shot;if(!S_)return;S_.u+=dt/.45;
+ if(S_.u>=.5&&!S_.hit){S_.hit=1;if(T.state==='fly'){T.ties.children[T.hits].visible=true;T.hits++;beep(520,.15);if(T.hits>=3){T.state='fall';T.vy=0;toast('Tied up!')}else toast(`Rope on troll ${T.hits}/3`)}}
+ if(S_.u>=1)C.shot=null}
+/* the big ATV, seated hero and all */
+function ctSeat(on){const C=CT,m=C.m,u=m.userData;
+ if(on){C.veh=arTruck();scene.add(C.veh.outer);C.veh.inner.add(m);m.quaternion.identity();m.position.set(0,2.74-u.hip*m.scale.y,-.5);u.body.rotation.set(0,0,0);u.body.position.y=0;
+  for(const b of[u.armL,u.armR,u.legL,u.legR,u.foreL,u.foreR,u.shinL,u.shinR])b.rotation.set(0,0,0);u.legL.rotation.set(-1.5,0,-.15);u.legR.rotation.set(-1.5,0,.15);u.shinL.rotation.x=u.shinR.rotation.x=1.4;u.armL.rotation.x=u.armR.rotation.x=-1.1}
+ else if(C.veh){scene.add(m);const o=C.veh.outer;scene.remove(o);o.traverse(k=>{if(k.isMesh&&k.geometry)k.geometry.dispose()});C.veh=null;m.scale.setScalar(1.08)}}
+function ctToggleAtv(){const C=CT;if(!C||C.mode==='zip'||C.mode==='air')return;C.atv=!C.atv;C.flip=false;
+ if(C.atv){ctSeat(true);if(C.mode==='wall'){yaw=Math.atan2(C.n.x,C.n.z);C.climb.set(0,1,0)}else if(C.mode==='ground'){const t=ctIn(C.x,C.z,3);if(t){const n=[[C.x-t.x0,-1,0],[t.x1-C.x,1,0],[C.z-t.z0,0,-1],[t.z1-C.z,0,1]].sort((a,b)=>a[0]-b[0])[0];if(n[1])C.x=(n[1]>0?t.x1:t.x0)+n[1]*3.5;else C.z=(n[2]>0?t.z1:t.z0)+n[2]*3.5}}}
+ else ctSeat(false);
+ $('ctatv').textContent=C.atv?'Exit':'ATV';$('ctstance').style.display=C.atv?'none':'';C.cam=null;beep(C.atv?90:300,.3)}
+function ctZoom(f){if(CT)CT.zoom=clamp(CT.zoom*f,.35,4)}
 function ctHero(){const m=person(0x15171f,1.08,{sex:S.sex,age:Math.max(18,S.age),build:S.look.build,seed:1,skin:SKINS[S.look.skin],beard:0});Object.assign(m.userData.spec,{suit:1,style:'Bald',beard:0});dressBody(m);return m}
 function enterCity(){if(CT||OW||AR||!running||S.under!==undefined)return;if(S.driving||S.riding)return toast('Get off first.');cancelPlace();cancelWalls();walling=0;paving=0;drawEnd(false);mySeat=null;standUp(hero);
  if(!ctWorld){ctWorld=ctBuild();ctRay=new THREE.Raycaster()}scene.add(ctWorld.g);const m=ctHero();
- CT={m,home:{x:S.x,z:S.z,yaw,pitch},x:S.x,y:walkY(S.x,S.z),z:S.z,mode:'ground',face:V(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y)),climb:V(0,1,0),n:V(0,0,1),t:null,stand:false,vx:0,vy:0,vz:0,walk:0,cam:null,zip:null};
+ CT={m,home:{x:S.x,z:S.z,yaw,pitch},x:S.x,y:walkY(S.x,S.z),z:S.z,mode:'ground',face:V(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y)),climb:V(0,1,0),n:V(0,0,1),t:null,stand:false,vx:0,vy:0,vz:0,walk:0,cam:null,zip:null,zoom:1,atv:false,veh:null,shot:null};$('ctatv').textContent='ATV';$('ctstance').style.display='';{const T=ctWorld.troll;Object.assign(T,{state:'fly',hits:0});T.g.visible=true;for(const t of T.ties.children)t.visible=false;ctWorld.shot.visible=false}
  hero.visible=false;mount.visible=false;pitch=0;document.body.classList.add('city');setTopo(false);reachOn=false;$('ctstance').textContent='Stand';
  for(const id in folkMesh)folkMesh[id].visible=false;for(const a of animals)a.g.visible=false;
  for(const n of nodes)if(!KIND[n.k].cave&&ctWorld.blocks.some(b=>Math.abs(n.x-b.x)<26&&Math.abs(n.z-b.z)<26)){n.ow=true;drawNode(n)}
  toast('City lies southeast. Tap a tower to zip.');beep(660,.4)}
-function leaveCity(){if(!CT)return;const C=CT;scene.remove(C.m);C.m.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.skeleton)o.skeleton.dispose()});ctWorld.rope.visible=false;scene.remove(ctWorld.g);
+function leaveCity(){if(!CT)return;const C=CT;ctSeat(false);scene.remove(C.m);C.m.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.skeleton)o.skeleton.dispose()});ctWorld.rope.visible=false;scene.remove(ctWorld.g);
  S.x=C.home.x;S.z=C.home.z;yaw=C.home.yaw;pitch=C.home.pitch;CT=null;document.body.classList.remove('city');hero.visible=true;hero.position.set(S.x,walkY(S.x,S.z),S.z);
  for(const id in folkMesh)folkMesh[id].visible=true;for(const a of animals)a.g.visible=!a.dead;for(const n of nodes)if(n.ow){n.ow=false;drawNode(n)}toast('Back home.');save()}
 const ctBlock=(x,z)=>ctWorld.blocks.find(b=>Math.abs(x-b.x)<b.r&&Math.abs(z-b.z)<b.r);
@@ -4738,30 +4773,35 @@ const ctGround=(x,z)=>ctWorld.blocks.reduce((h,b)=>{const d=Math.max(Math.abs(x-
 const ctIn=(x,z,pad)=>ctWorld.towers.find(t=>x>t.x0-pad&&x<t.x1+pad&&z>t.z0-pad&&z<t.z1+pad);
 /* put the hero on one face of a tower */
 function ctCling(t,n,x,y,z){const C=CT;C.mode='wall';C.t=t;C.n.copy(n);C.x=n.x?(n.x>0?t.x1:t.x0):clamp(x,t.x0+.4,t.x1-.4);C.z=n.z?(n.z>0?t.z1:t.z0):clamp(z,t.z0+.4,t.z1-.4);C.y=clamp(y,t.y0+.2,t.y1-.2);C.vx=C.vy=C.vz=0}
-function ctAttach(t,px,pz,y){const d=[[px-t.x0,V(-1,0,0)],[t.x1-px,V(1,0,0)],[pz-t.z0,V(0,0,-1)],[t.z1-pz,V(0,0,1)]].sort((a,b)=>a[0]-b[0]),n=d[0][1];ctCling(t,n,px,y,pz);CT.climb.set(0,1,0);yaw=Math.atan2(n.x,n.z)+(CT.stand?1.15:0)}
+function ctAttach(t,px,pz,y){const d=[[px-t.x0,V(-1,0,0)],[t.x1-px,V(1,0,0)],[pz-t.z0,V(0,0,-1)],[t.z1-pz,V(0,0,1)]].sort((a,b)=>a[0]-b[0]),n=d[0][1];ctCling(t,n,px,y,pz);CT.climb.set(0,1,0);yaw=Math.atan2(n.x,n.z)+(CT.stand&&!CT.atv?1.15:0)}
 function cityJump(){const C=CT;if(!C||C.mode==='zip'||C.mode==='air')return;
  if(C.mode==='wall'){C.vx=C.n.x*9;C.vz=C.n.z*9;C.vy=7;C.x+=C.n.x*.6;C.z+=C.n.z*.6;C.face.copy(C.n)}else{const m=ctMove();C.vx=m.x*14;C.vz=m.z*14;C.vy=12}C.mode='air';beep(420,.15)}
 /* after going over a roof edge the camera turns round: a held stick keeps the same heading until let go */
 function ctInput(){const x=jx+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),y=jy+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);if(CT.flip&&Math.hypot(x,y)<.1)CT.flip=false;return CT.flip?[-x,-y]:[x,y]}
 function ctMove(){let[mx,mz]=ctInput();const l=Math.hypot(mx,mz);if(l<.1)return V(0,0,0);if(l>1){mx/=l;mz/=l}return V(mx*Math.cos(yaw)+mz*Math.sin(yaw),0,-mx*Math.sin(yaw)+mz*Math.cos(yaw))}
 function cityStep(dt){const C=CT;if(keys.KeyQ)yaw+=dt*2;if(keys.KeyE)yaw-=dt*2;let moving=false;
- if(C.mode==='ground'){const m=ctMove();if(m.lengthSq()){moving=true;C.face.copy(m).normalize();const nx=clamp(C.x+m.x*16*dt,-HALF,HALF),nz=clamp(C.z+m.z*16*dt,-HALF,HALF),t=ctIn(nx,nz,.35);
-    if(t)ctAttach(t,C.x,C.z,C.y+1.3);else if(ctBlock(nx,nz)||solid(C.x,C.z)||!solid(nx,nz)){C.x=nx;C.z=nz}}
+ if(C.mode==='ground'){const m=ctMove();if(m.lengthSq()){moving=true;C.face.copy(m).normalize();const v=C.atv?30:16,nx=clamp(C.x+m.x*v*dt,-HALF,HALF),nz=clamp(C.z+m.z*v*dt,-HALF,HALF),t=ctIn(nx,nz,C.atv?3:.35);
+    if(t)ctAttach(t,C.x,C.z,C.y+1.3);else if(C.atv||ctBlock(nx,nz)||solid(C.x,C.z)||!solid(nx,nz)){C.x=nx;C.z=nz}}
    if(C.mode==='ground')C.y=ctGround(C.x,C.z)}
- else if(C.mode==='roof'){const m=ctMove(),t=C.t;if(m.lengthSq()){moving=true;C.face.copy(m).normalize();const nx=C.x+m.x*12*dt,nz=C.z+m.z*12*dt;
+ else if(C.mode==='roof'){const m=ctMove(),t=C.t;if(m.lengthSq()){moving=true;C.face.copy(m).normalize();const v=C.atv?18:12,nx=C.x+m.x*v*dt,nz=C.z+m.z*v*dt;
     if(nx<t.x0||nx>t.x1||nz<t.z0||nz>t.z1){ctAttach(t,nx,nz,t.y1-.25);C.climb.set(0,-1,0);C.flip=!C.flip}else{C.x=nx;C.z=nz}}}
  else if(C.mode==='wall'){const[mx,mz]=ctInput(),t=C.t,n=C.n;if(Math.hypot(mx,mz)>.1){moving=true;const rt=V(n.z,0,-n.x);C.climb.set(rt.x*mx,-mz,rt.z*mx).normalize();
-    C.y-=mz*11*dt;C.x+=rt.x*mx*9*dt;C.z+=rt.z*mx*9*dt;
+    const v=C.atv?1.9:1;C.y-=mz*11*v*dt;C.x+=rt.x*mx*9*v*dt;C.z+=rt.z*mx*9*v*dt;
     if(n.z?(C.x<t.x0||C.x>t.x1):(C.z<t.z0||C.z>t.z1)){const nn=rt.clone().multiplyScalar(Math.sign(mx)),x=clamp(C.x,t.x0,t.x1)-n.x*.4,z=clamp(C.z,t.z0,t.z1)-n.z*.4;ctCling(t,nn,x,C.y,z);yaw=Math.atan2(nn.x,nn.z)}
     else if(C.y>=t.y1){C.mode='roof';C.y=t.y1;C.x-=n.x*.7;C.z-=n.z*.7;C.face.copy(n).negate()}
-    else if(C.y<=t.y0+.1&&mz>0){C.mode='ground';C.x+=n.x*.8;C.z+=n.z*.8;C.y=t.y0;C.face.copy(n)}}}
+    else if(C.y<=t.y0+.1&&mz>0){C.mode='ground';const o=C.atv?3.5:.8;C.x+=n.x*o;C.z+=n.z*o;C.y=t.y0;C.face.copy(n)}}}
  else if(C.mode==='air'){C.vy-=24*dt;const py=C.y;C.x=clamp(C.x+C.vx*dt,-HALF,HALF);C.z=clamp(C.z+C.vz*dt,-HALF,HALF);C.y+=C.vy*dt;const t=ctIn(C.x,C.z,.1);
    if(t&&C.y<t.y1){if(py>=t.y1-.05){C.mode='roof';C.t=t;C.y=t.y1}else ctAttach(t,C.x-C.vx*dt*2,C.z-C.vz*dt*2,C.y+1)}
    else if(!t&&C.y<=ctGround(C.x,C.z)){C.mode='ground';C.y=ctGround(C.x,C.z)}}
  else if(C.mode==='zip'){const Z=C.zip;Z.u=Math.min(1,Z.u+dt/Z.dur);const u=Z.u*Z.u*(3-2*Z.u),p=Z.from.clone().lerp(Z.to,u);p.y-=Math.sin(Math.PI*u)*Z.sag;C.x=p.x;C.z=p.z;C.y=Math.max(p.y,ctIn(p.x,p.z,0)?p.y:ctGround(p.x,p.z));
    if(Z.u>=1){C.zip=null;if(Z.top){C.mode='roof';C.t=Z.t;C.x=Z.to.x;C.y=Z.t.y1;C.z=Z.to.z}else{ctCling(Z.t,Z.n,Z.to.x,Z.to.y,Z.to.z);C.climb.set(0,1,0);yaw=Math.atan2(Z.n.x,Z.n.z)}beep(220,.1)}}
- S.x=C.x;S.z=C.z;ctPose(dt,moving)}
-function ctPose(dt,moving){const C=CT,m=C.m,u=m.userData,crawl=C.mode==='wall'&&!C.stand;let U=V(0,1,0),F=C.face.clone();const at=V(C.x,C.y,C.z);
+ S.x=C.x;S.z=C.z;ctTrollStep(dt);ctShotStep(dt);ctPose(dt,moving)}
+function ctRope(rope,to,u){const C=CT,m=C.m,U_=m.userData;rope.visible=true;m.updateMatrixWorld(true);const h=V(...fistFrame(U_.F,'R').at.map((v,i)=>v-U_.F.J.elR[i]));U_.foreR.localToWorld(h);const d=to.clone().sub(h),len=d.length()*Math.min(1,u);d.normalize();rope.position.copy(h).addScaledVector(d,len/2);rope.scale.set(1,len,1);rope.quaternion.setFromUnitVectors(V(0,1,0),d)}
+function ctShotDraw(){const C=CT,shot=ctWorld.shot;if(!C.shot){shot.visible=false;return}C.m.userData.armR.rotation.set(-2.2,0,0);ctRope(shot,ctWorld.troll.g.position.clone().add(V(0,1.8,0)),C.shot.u*2)}
+function ctPose(dt,moving){const C=CT,m=C.m,u=m.userData,crawl=C.mode==='wall'&&!C.stand&&!C.atv;
+ if(C.atv){const o=C.veh.outer;let U=V(0,1,0),F=C.face.clone();if(C.mode==='wall'){U=C.n.clone();F=C.climb.clone()}
+  F.addScaledVector(U,-F.dot(U));if(F.lengthSq()<.001)F.set(0,0,1).addScaledVector(U,-U.z);F.normalize();o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(U.clone().cross(F),U,F));o.position.set(C.x,C.y,C.z).addScaledVector(U,2);
+  if(moving)for(const w of C.veh.wheels)w.rotation.x+=dt*22;u.armR.rotation.set(-1.1,0,0);ctWorld.rope.visible=false;return ctShotDraw()}let U=V(0,1,0),F=C.face.clone();const at=V(C.x,C.y,C.z);
  if(moving)C.walk+=dt*(crawl?9:12);
  if(C.mode==='wall'){if(C.stand){U=C.n.clone();F=C.climb.clone()}else{F=C.n.clone().negate();U=C.climb.clone();at.addScaledVector(C.n,.28).addScaledVector(U,-.95)}}
  else if(C.mode==='zip'){const d=C.zip.to.clone().sub(C.zip.from).normalize();U=d.clone().multiplyScalar(.75).add(V(0,.55,0)).normalize();F=V(d.x,0,d.z);if(F.lengthSq()<.01)F.copy(C.face)}
@@ -4774,11 +4814,12 @@ function ctPose(dt,moving){const C=CT,m=C.m,u=m.userData,crawl=C.mode==='wall'&&
   u.legL.rotation.set(0,0,sl*(.7-.3*s));u.legR.rotation.set(0,0,-sl*(.7+.3*s));u.shinL.rotation.set(0,0,-sl*(.9-.3*s));u.shinR.rotation.set(0,0,sl*(.9+.3*s));u.body.rotation.y=0}
  else if(C.mode==='zip'){u.armR.rotation.set(-2.9,0,0);u.armL.rotation.set(.5,0,-.3);u.legL.rotation.x=.35;u.legR.rotation.x=-.5;u.shinL.rotation.x=.9;u.shinR.rotation.x=.5}
  else if(C.mode==='air'){u.armL.rotation.set(-1,0,-.8);u.armR.rotation.set(-1,0,.8);u.legL.rotation.x=-.7;u.legR.rotation.x=.2;u.shinL.rotation.x=u.shinR.rotation.x=.8}
+ ctShotDraw();
  const rope=ctWorld.rope;rope.visible=C.mode==='zip';
  if(rope.visible){m.updateMatrixWorld(true);const h=V(...fistFrame(u.F,'R').at.map((v,i)=>v-u.F.J.elR[i]));u.foreR.localToWorld(h);const d=C.zip.hit.clone().sub(h),len=d.length()*Math.min(1,C.zip.u*5);d.normalize();rope.position.copy(h).addScaledVector(d,len/2);rope.scale.set(1,len,1);rope.quaternion.setFromUnitVectors(V(0,1,0),d)}}
 /* tap any tower: a rope fires and you zip to that spot */
-function cityTap(px,py){const C=CT;if(!C||sheetOpen)return;const r=ren.domElement.getBoundingClientRect();ctRay.setFromCamera({x:(px-r.left)/r.width*2-1,y:-(py-r.top)/r.height*2+1},cam);ctRay.far=600;
- let hit=ctRay.intersectObjects(ctWorld.meshes)[0];if(!hit)return toast('Tap a tower.');
+function cityTap(px,py){const C=CT;if(!C||sheetOpen||ctShoot(px,py))return;const r=ren.domElement.getBoundingClientRect();ctRay.setFromCamera({x:(px-r.left)/r.width*2-1,y:-(py-r.top)/r.height*2+1},cam);ctRay.far=600;
+ let hit=ctRay.intersectObjects(ctWorld.meshes)[0];if(!hit)return toast('Tap a tower or troll.');if(C.atv)return toast('Exit ATV to zip.');
  const chest=V(C.x,C.y+1.4,C.z);if(C.mode==='wall')chest.set(C.x,C.y,C.z).addScaledVector(C.n,1);
  {const d=hit.point.clone().sub(chest),len=d.length();ctRay.set(chest,d.normalize());const first=ctRay.intersectObjects(ctWorld.meshes)[0];if(first&&first.distance<len-.5)hit=first}
  if(hit.distance>260||chest.distanceTo(hit.point)>260)return toast('Too far. Get closer.');
@@ -4789,12 +4830,12 @@ function cityTap(px,py){const C=CT;if(!C||sheetOpen)return;const r=ren.domElemen
 function cityCam(){const C=CT;scene.fog.near=160;scene.fog.far=420;if(cam.far!==900){cam.far=900;cam.updateProjectionMatrix()}
  if(C.mode==='wall'){const a=Math.atan2(C.n.x,C.n.z),d=Math.atan2(Math.sin(yaw-a),Math.cos(yaw-a));if(Math.abs(d)>1.35)yaw=a+Math.sign(d)*1.35}
  const T=V(C.x,C.y+(C.mode==='wall'?0:1.4),C.z);if(C.mode==='wall')T.addScaledVector(C.n,.6);
- const e=clamp((C.mode==='wall'?.1:.28)+pitch,-.7,1.25),D=(cam.aspect<1?11:9)*camZ,dir=V(Math.sin(yaw)*Math.cos(e),Math.sin(e),Math.cos(yaw)*Math.cos(e));
+ const e=clamp((C.mode==='wall'?.1:.28)+pitch,-.7,1.25),D=(cam.aspect<1?11:9)*C.zoom*(C.atv?2.2:1),dir=V(Math.sin(yaw)*Math.cos(e),Math.sin(e),Math.cos(yaw)*Math.cos(e));
  ctRay.set(T,dir);ctRay.far=D;const h=ctRay.intersectObjects(ctWorld.meshes)[0],p=T.clone().addScaledVector(dir,h?Math.max(1,h.distance-.4):D);
  p.y=Math.max(p.y,(ctIn(p.x,p.z,0)?0:ctGround(p.x,p.z))+.5);if(!C.cam)C.cam=p.clone();else C.cam.lerp(p,.22);cam.position.copy(C.cam);cam.lookAt(T);
  const dx=395-C.x,dz=395-C.z,far_=Math.hypot(dx,dz),arrows=['\u2191','\u2197','\u2192','\u2198','\u2193','\u2199','\u2190','\u2196'],rel=Math.atan2(dx*Math.cos(yaw)-dz*Math.sin(yaw),-dx*Math.sin(yaw)-dz*Math.cos(yaw));
- $('ctinfo').textContent=far_>90?`City ${Math.round(far_)} m ${arrows[(Math.round(rel/(Math.PI/4))+8)%8]}`:C.mode==='wall'?`Height ${Math.round(C.y-C.t.y0)} m`:'Tap a tower to zip'}
-$('cityb').addEventListener('click',enterCity);$('ctexit').addEventListener('click',leaveCity);$('ctjump').addEventListener('click',cityJump);
+ $('ctinfo').textContent=ctWorld.troll.hits&&ctWorld.troll.state==='fly'?`Troll tied ${ctWorld.troll.hits}/3`:far_>90?`City ${Math.round(far_)} m ${arrows[(Math.round(rel/(Math.PI/4))+8)%8]}`:C.mode==='wall'?`Height ${Math.round(C.y-C.t.y0)} m`:'Tap a tower to zip'}
+$('cityb').addEventListener('click',enterCity);$('ctatv').addEventListener('click',ctToggleAtv);$('ctin').addEventListener('click',()=>ctZoom(1/1.3));$('ctout').addEventListener('click',()=>ctZoom(1.3));$('ctexit').addEventListener('click',leaveCity);$('ctjump').addEventListener('click',cityJump);
 $('ctstance').addEventListener('click',()=>{if(!CT)return;CT.stand=!CT.stand;$('ctstance').textContent=CT.stand?'Crawl':'Stand';if(CT.mode==='wall'){yaw=Math.atan2(CT.n.x,CT.n.z)+(CT.stand?1.15:0);pitch=CT.stand?.1:0}});
 
 /* ---------- save ---------- */
