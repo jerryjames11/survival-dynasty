@@ -4724,12 +4724,12 @@ function ctBuild(){const g=new THREE.Group(),towers=[],blocks=[],meshes=[];
  const rope=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,1,6),new THREE.MeshBasicMaterial({color:0xffffff,fog:false}));rope.visible=false;g.add(rope);const shot=rope.clone();g.add(shot);
  const troll=ctTroll();g.add(troll.g);
  return{g,towers,blocks,meshes,rope,shot,troll}}
-/* an orange troll of our own on a flat hover board */
-function ctTroll(){const g=new THREE.Group(),p=Soft(),skin=0xe8741c,dk=0xb8540e,moss=0x4a7a2c,hide=0x6a4a2a,cap=(a,b,r0,r1,c)=>{const d=V(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.length(),e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()));p.add(tube(r1,r0,L),c,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,e.x,e.y,e.z);p.add(ball(r1),c,...b)};
- p.add(ball(.55),skin,0,1.25,0,0,0,0,1,1.05,.9).add(ball(.42),0xf09040,0,1.12,.18,0,0,0,1,1,.8).add(tube(.45,.6,.4),hide,0,.82,0).add(ball(.4),skin,0,2.0,.08,0,0,0,1.05,.92,.95).add(ball(.15),dk,0,1.95,.47,0,0,0,1,.9,1.25);
+/* a green troll of our own, orange hair patch, on a flat hover board */
+function ctTroll(){const g=new THREE.Group(),p=Soft(),skin=0x5a9a3a,dk=0x3f7428,moss=0x3a5a22,hair=0xf07a18,hide=0x6a4a2a,cap=(a,b,r0,r1,c)=>{const d=V(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.length(),e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d.normalize()));p.add(tube(r1,r0,L),c,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,e.x,e.y,e.z);p.add(ball(r1),c,...b)};
+ p.add(ball(.55),skin,0,1.25,0,0,0,0,1,1.05,.9).add(ball(.42),0x7cb452,0,1.12,.18,0,0,0,1,1,.8).add(tube(.45,.6,.4),hide,0,.82,0).add(ball(.4),skin,0,2.0,.08,0,0,0,1.05,.92,.95).add(ball(.15),dk,0,1.95,.47,0,0,0,1,.9,1.25);
  for(const s of[-1,1]){p.add(ball(.07),0xfff6d0,s*.16,2.1,.4).add(ball(.035),0x1a1208,s*.16,2.1,.465).add(box(.2,.06,.08),moss,s*.17,2.21,.4,0,0,s*.25).add(new THREE.ConeGeometry(.05,.2,8),0xf4ecd0,s*.17,1.86,.42).add(ball(.13),skin,s*.44,2.05,0,0,0,0,.6,1,.8);
   cap([s*.46,1.55,0],[s*.82,1.2,.08],.17,.13,skin);cap([s*.82,1.2,.08],[s*.9,.85,.32],.13,.16,skin);cap([s*.24,.8,0],[s*.34,.2,.06],.2,.16,skin);p.add(ball(.2),dk,s*.36,.14,.16,0,0,0,1,.6,1.4)}
- for(let i=0;i<11;i++){const a=i*2.4;p.add(new THREE.ConeGeometry(.09,.38,6),moss,Math.sin(a)*.22*(i%3)/2,2.42,Math.cos(a)*.18*(i%3)/2-.04,Math.cos(a)*.45,0,-Math.sin(a)*.45)}
+ for(let i=0;i<11;i++){const a=i*2.4;p.add(new THREE.ConeGeometry(.09,.38,6),hair,Math.sin(a)*.22*(i%3)/2,2.42,Math.cos(a)*.18*(i%3)/2-.04,Math.cos(a)*.45,0,-Math.sin(a)*.45)}
  p.add(box(1.5,.14,1.9),0x39424e,0,-.08,0);for(const z of[-.95,.95])p.add(cyl(.75,.75,.14,16),0x39424e,0,-.08,z);p.add(box(.16,.16,2.6),0x4fd8ff,0,-.08,0);for(const z of[-.8,.8]){p.add(cyl(.34,.26,.18,12),0x22282f,0,-.22,z).add(cyl(.22,.22,.06,12),0x8ff0ff,0,-.33,z)}
  p.mesh(g);const ties=new THREE.Group();for(const[y,rr]of[[1.45,.66],[1.05,.64],[.55,.5]]){const t=new THREE.Mesh(new THREE.TorusGeometry(rr,.05,6,24),new THREE.MeshBasicMaterial({color:0xffffff}));t.position.y=y;t.rotation.x=Math.PI/2+(y-1)*.18;t.visible=false;ties.add(t)}g.add(ties);g.scale.setScalar(1.5);return{g,ties,state:'fly',ang:0,hits:0,t:0,vy:0}}
 const TRC={x:407,z:407,r:76};
@@ -4745,7 +4745,7 @@ function ctShoot(px,py){const C=CT,T=ctWorld.troll;if(T.state!=='fly')return fal
  ctRay.set(chest,d.normalize());ctRay.far=len;if(ctRay.intersectObjects(ctWorld.meshes).length){toast('Tower in the way.');return true}
  C.shot={u:0};if(!C.atv&&C.mode==='ground')C.face.set(c.x-C.x,0,c.z-C.z).normalize();beep(900,.12);return true}
 function ctShotStep(dt){const C=CT,T=ctWorld.troll,S_=C.shot;if(!S_)return;S_.u+=dt/.45;
- if(S_.u>=.5&&!S_.hit){S_.hit=1;if(T.state==='fly'){T.ties.children[T.hits].visible=true;T.hits++;beep(520,.15);if(T.hits>=3){T.state='fall';T.vy=0;toast('Tied up!')}else toast(`Rope on troll ${T.hits}/3`)}}
+ if(S_.u>=.5&&!S_.hit){S_.hit=1;if(T.state==='fly'){T.ties.children[T.hits].visible=true;T.hits++;beep(520,.15);if(T.hits>=2){T.state='fall';T.vy=0;toast('Tied up!')}else toast(`Rope on troll ${T.hits}/2`)}}
  if(S_.u>=1)C.shot=null}
 /* the big ATV, seated hero and all */
 function ctSeat(on){const C=CT,m=C.m,u=m.userData;
@@ -4834,7 +4834,7 @@ function cityCam(){const C=CT;scene.fog.near=160;scene.fog.far=420;if(cam.far!==
  ctRay.set(T,dir);ctRay.far=D;const h=ctRay.intersectObjects(ctWorld.meshes)[0],p=T.clone().addScaledVector(dir,h?Math.max(1,h.distance-.4):D);
  p.y=Math.max(p.y,(ctIn(p.x,p.z,0)?0:ctGround(p.x,p.z))+.5);if(!C.cam)C.cam=p.clone();else C.cam.lerp(p,.22);cam.position.copy(C.cam);cam.lookAt(T);
  const dx=395-C.x,dz=395-C.z,far_=Math.hypot(dx,dz),arrows=['\u2191','\u2197','\u2192','\u2198','\u2193','\u2199','\u2190','\u2196'],rel=Math.atan2(dx*Math.cos(yaw)-dz*Math.sin(yaw),-dx*Math.sin(yaw)-dz*Math.cos(yaw));
- $('ctinfo').textContent=ctWorld.troll.hits&&ctWorld.troll.state==='fly'?`Troll tied ${ctWorld.troll.hits}/3`:far_>90?`City ${Math.round(far_)} m ${arrows[(Math.round(rel/(Math.PI/4))+8)%8]}`:C.mode==='wall'?`Height ${Math.round(C.y-C.t.y0)} m`:'Tap a tower to zip'}
+ $('ctinfo').textContent=ctWorld.troll.hits&&ctWorld.troll.state==='fly'?`Troll tied ${ctWorld.troll.hits}/2`:far_>90?`City ${Math.round(far_)} m ${arrows[(Math.round(rel/(Math.PI/4))+8)%8]}`:C.mode==='wall'?`Height ${Math.round(C.y-C.t.y0)} m`:'Tap a tower to zip'}
 $('cityb').addEventListener('click',enterCity);$('ctatv').addEventListener('click',ctToggleAtv);$('ctin').addEventListener('click',()=>ctZoom(1/1.3));$('ctout').addEventListener('click',()=>ctZoom(1.3));$('ctexit').addEventListener('click',leaveCity);$('ctjump').addEventListener('click',cityJump);
 $('ctstance').addEventListener('click',()=>{if(!CT)return;CT.stand=!CT.stand;$('ctstance').textContent=CT.stand?'Crawl':'Stand';if(CT.mode==='wall'){yaw=Math.atan2(CT.n.x,CT.n.z)+(CT.stand?1.15:0);pitch=CT.stand?.1:0}});
 
