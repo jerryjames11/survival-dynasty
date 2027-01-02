@@ -718,7 +718,7 @@ function clothesUp(){const th=THERM[S.thermal]?S.thermal:'';if(S.tools.thermal){
 function returnGear(f){const g=f.gear;if(!g)return;Object.values(g).forEach(k=>{if(k)S.stash.x[k]=(S.stash.x[k]||0)+1});f.gear={}}
 const followers=()=>S.folk.filter(f=>f.follow);
 /* ---------- state ---------- */
-function fresh(){return{locker:{},torchT:0,mow:null,truck:null,veh:'atv',other:{b:[],roads:[]},atv:null,driving:false,v:2,world:WORLD,map:3,sz:SIZE,shfix:1,thermal:'',xauto:false,chest:{},sacks:[],water:0,barley:0,hops:0,rseed:0,pseed:0,ale:0,beer:0,whiskey:0,casks:[],sdays:3,realm:null,used:{},awear:{},sites:[],walls:{},segs:[],lk:{},cy:0,snap:true,claim:{},autoBuild:false,selfCraft:true,selfTier:'st',wield:'',bowOff:false,ward:{},hasHood:0,gear:{},wear:{},arrows:0,iarrows:0,roads:{},egg:0,milk:0,wool:0,flax:0,carrot:0,cabbage:0,onion:0,apple:0,pear:0,plum:0,thread:0,lincloth:0,woolcloth:0,riding:false,copper:0,iron:0,cubar:0,irbar:0,meat:0,fish:0,cmeat:0,cfish:0,gstalk:0,fstalk:0,gseed:0,fseed:0,cseed:0,bseed:0,oseed:0,mushroom:0,herb:0,manure:0,fert:0,feed:0,berry:0,grain:0,pack:0,full:200,stash:{t:{},x:{},m:{},p:{}},cook:{r:'roast',n:10},meals:{},buff:{},cavesFound:{},look:null,points:[],guide:null,plants:{madder:0,woad:0,weld:0},pots:{red:0,blue:0,yellow:0,green:0},home:null,seen:{},found:{},towns:[0,1,2,3,4].map(()=>({trust:0,got:[]})),wood:0,stone:0,food:0,hide:0,coin:0,seeds:0,x:0,z:6,hp:100,hunger:100,stam:100,t:.3,day:0,
+function fresh(){return{guests:[],locker:{},torchT:0,mow:null,truck:null,veh:'atv',other:{b:[],roads:[]},atv:null,driving:false,v:2,world:WORLD,map:3,sz:SIZE,shfix:1,thermal:'',xauto:false,chest:{},sacks:[],water:0,barley:0,hops:0,rseed:0,pseed:0,ale:0,beer:0,whiskey:0,casks:[],sdays:3,realm:null,used:{},awear:{},sites:[],walls:{},segs:[],lk:{},cy:0,snap:true,claim:{},autoBuild:false,selfCraft:true,selfTier:'st',wield:'',bowOff:false,ward:{},hasHood:0,gear:{},wear:{},arrows:0,iarrows:0,roads:{},egg:0,milk:0,wool:0,flax:0,carrot:0,cabbage:0,onion:0,apple:0,pear:0,plum:0,thread:0,lincloth:0,woolcloth:0,riding:false,copper:0,iron:0,cubar:0,irbar:0,meat:0,fish:0,cmeat:0,cfish:0,gstalk:0,fstalk:0,gseed:0,fseed:0,cseed:0,bseed:0,oseed:0,mushroom:0,herb:0,manure:0,fert:0,feed:0,berry:0,grain:0,pack:0,full:200,stash:{t:{},x:{},m:{},p:{}},cook:{r:'roast',n:10},meals:{},buff:{},cavesFound:{},look:null,points:[],guide:null,plants:{madder:0,woad:0,weld:0},pots:{red:0,blue:0,yellow:0,green:0},home:null,seen:{},found:{},towns:[0,1,2,3,4].map(()=>({trust:0,got:[]})),wood:0,stone:0,food:0,hide:0,coin:0,seeds:0,x:0,z:6,hp:100,hunger:100,stam:100,t:.3,day:0,
  tools:{},builds:[],folk:[],gone:{},q:0,stats:{wood:0},name:pick(NAMES_M),sex:'m',age:18,gen:1,spouse:null,kids:[],rep:0,nextId:1}}
 let S=fresh(),running=false,placing=null;
 
@@ -1835,7 +1835,7 @@ const cGroundSolid=(x,z)=>CWALLS.some(r=>cRect(r,x,z,.25))||CTOWERS.some(([a,b])
 const UPH=4.34,CSTAIR2={x0:7.3,x1:8.95,bot:-1.8,top:-8};
 const UWALLS=[[-7.2,7.2,-11.2,-10.9],[-7.2,7.2,-2.1,-1.8],[-7.2,-6.9,-11.2,-1.8],[6.9,7.2,-11.2,-9.4],[6.9,7.2,-8.2,-1.8],[-7.2,-3,-6.52,-6.28],[3,7.2,-6.52,-6.28]];
 for(const x of[-3,3])for(const[a,b]of[[-11.2,-9.4],[-8.2,-4.8],[-3.6,-1.8]])UWALLS.push([x-.12,x+.12,a,b]);
-const UBEDS=[[4.6,6.8,-7.9,-6.6],[-6.8,-4.6,-7.9,-6.6],[4.6,6.8,-3.4,-2.2],[-6.8,-4.6,-3.4,-2.2],[4.6,6.8,-6.1,-5],[-6.8,-4.6,-6.1,-5]];
+const UBEDS=[[4.6,6.8,-7.9,-6.6],[-6.8,-4.6,-7.9,-6.6],[4.6,6.8,-3.4,-2.2],[-6.8,-4.6,-3.4,-2.2],[4.6,6.8,-6.1,-5],[-6.8,-4.6,-6.1,-5],[-6.8,-4.5,-10.8,-9.3]];
 function castleSurf(b,x,z,cur){const[lx,lz]=castleLocal(b,x,z),ax=Math.abs(lx),c=[];
  const ring=Math.max(ax,Math.abs(lz)),inStair=ax>CSTAIR.x0-.05&&ax<=11.85&&lz>CSTAIR.end&&lz<CSTAIR.bot;
  if(ring>11.75&&ring<13.45)c.push(KEEPH);
@@ -1865,7 +1865,7 @@ function makeCastle(lv){const g=new THREE.Group(),S1=0xa8a298,S2=0x948e82,S3=0xb
  /* great hall */
  const HH=4.2;for(const[x0,x1,z0,z1]of CWALLS.slice(5,16))st(x1-x0,HH,z1-z0,(x0+x1)/2,HH/2,(z0+z1)/2,S3);
  st(3,HH-2.9,.4,0,(HH+2.9)/2,-2,S3);for(const s of[-1,1]){wd(.18,2.9,.5,s*1.55,1.45,-2,0x4a3018);for(const x of[3,5.4])windowAt(g,s*x,2,-1.78);mesh(box(.7,1.7,.05),0x8a2a24,s*2.2,2.4,-1.76,g)}
- wd(13.6,.06,8.6,0,.15,-6.5,0x9a7048);mesh(box(1.8,.03,6.6),0x8a2a24,0,.2,-5.6,g);
+ wd(13.6,.06,8.6,0,.15,-6.5,0x9a7048);mesh(box(1.8,.03,22.15),0x8a2a24,0,.2,2.12,g);for(const x of[-.92,.92])mesh(box(.06,.035,22.15),0xd8b050,x,.2,2.12,g);
  /* throne */
  st(2.4,.3,1.8,0,.3,-9.9,S2);wd(1.1,.55,.9,0,.72,-10,0x5a3418);wd(1.1,1.9,.2,0,1.75,-10.4,0x5a3418);mesh(box(.8,1.3,.04),0x8a2a24,0,1.75,-10.28,g);for(const s of[-1,1]){wd(.18,.4,.9,s*.55,1.15,-10,0x4a2a14);mesh(ico(.13),0xd8b050,s*.5,2.75,-10.4,g)}
  /* long tables and benches */
@@ -1893,6 +1893,8 @@ function makeCastle(lv){const g=new THREE.Group(),S1=0xa8a298,S2=0x948e82,S3=0xb
   for(const[x0,x1,z0,z1]of UWALLS){st(x1-x0,.9,z1-z0,(x0+x1)/2,F+.45,(z0+z1)/2,S3,U);st(x1-x0,1.9,z1-z0,(x0+x1)/2,F+1.85,(z0+z1)/2,S3,roof)}
   for(const x of[-5,-1.8,1.8,5]){windowAt(roof,x,F+1.6,-1.78);windowAt(U,x,F+.9,-11.22)}
   for(const[x0,x1,z0,z1]of UBEDS){const cx=(x0+x1)/2,cz=(z0+z1)/2,e=cx>0?1:-1;wd(x1-x0,.35,z1-z0,cx,F+.18,cz,0x6a4426,U);mb(x1-x0-.14,.18,z1-z0-.14,cx,F+.45,cz,0xd8d0bc);mb(1.3,.07,z1-z0-.1,cx-e*.4,F+.57,cz,e>0?0x8a2a24:0x2a4a7a);mb(.4,.14,.7,cx+e*.75,F+.6,cz,0xf0ece0);wd(.14,1,z1-z0,e>0?x1:x0,F+.6,cz,0x4a2a14,U)}
+  wd(1.5,.7,.8,5.7,F+.35,-10.35,0x5a3418,U);for(const x of[5.2,6.2])mb(.1,.74,.84,x,F+.36,-10.35,0xd8b050);mb(.2,.18,.05,5.7,F+.45,-9.93,0xd8b050);
+  for(const x of[-6.8,-4.5])for(const z of[-10.8,-9.3])mb(.12,2,.12,x,F+1,z,0x4a2a14);mb(2.4,.08,1.6,-5.65,F+2,-10.05,0x8a1c1c);
   for(const x of[-2.6,2.6])for(const z of[-9,-4]){mb(.12,1.3,.12,x,F+.65,z,0x3a2a18);const f=mesh(new THREE.ConeGeometry(.12,.3,6),0xffa030,x,F+1.42,z,U);f.material.emissive.set(0xaa4400)}
   /* chandelier */
   mb(.05,.8,.05,0,F+2.6,-6.4,0x3a3a3e,roof);const ring=mesh(new THREE.TorusGeometry(.8,.05,6,20),0xd8b050,0,F+2.2,-6.4,roof);ring.rotation.x=Math.PI/2;for(let i=0;i<8;i++){const a=i*.785,c=mesh(new THREE.ConeGeometry(.06,.18,6),0xffa030,Math.cos(a)*.8,F+2.36,-6.4+Math.sin(a)*.8,roof);c.material.emissive.set(0xaa4400)}
@@ -1902,8 +1904,51 @@ function makeCastle(lv){const g=new THREE.Group(),S1=0xa8a298,S2=0x948e82,S3=0xb
   st(14.4,.16,9.4,0,F+2.86,-6.5,S2,roof);gable(roof,14.2,9.2,F+2.9,2.8,'shingle',0x7a3a2c,'stone',S3);
   U.userData.own=1;bake(U);g.userData.upper=U}
  roof.userData.own=1;bake(roof);g.userData.roof=roof;return g}
+/* ---------- petitions at the throne ---------- */
+const petitionHour=()=>S.t>.66&&S.t<.86;
+const petitioning=f=>!!(f.want&&f.age>=16&&!f.follow&&!f.trip&&!f.hurt&&f.job!=='tower'&&f.want.later!==S.day&&petitionHour()&&theCastle());
+const onThrone=()=>!!(mySeat&&mySeat.b&&mySeat.b.k==='castle'&&mySeat.h===1);
+let throneSel=0;
+function wantPlan(f){const w=f.want;
+ if(w.t==='meal'){const k=w.k;if(S.meals[k]>0)return{free:'your bag',use:()=>S.meals[k]--};if(S.stash.m&&S.stash.m[k]>0)return{free:'storage',use:()=>S.stash.m[k]--};return{coin:MEALS[k][3]}}
+ const k=w.t==='gear'?w.k:Object.keys(Object.assign({},S.gear,S.stash.x)).find(k=>isCl(k)&&((S.gear[k]>0)||(S.stash.x[k]>0)));
+ let from=null,use=null;if(k){if(S.stash.x[k]>0){from='storage';use=()=>S.stash.x[k]--}else if(k in S.stash.t){from='storage';use=()=>delete S.stash.t[k]}else if(S.gear[k]>0){from='your bag';use=()=>S.gear[k]--}}
+ const give=()=>{f.gear=f.gear||{};if(w.t==='cloth'){f.clothed=true;if(k){const sl=slotOf(k),old=f.gear[sl];if(old)S.stash.x[old]=(S.stash.x[old]||0)+1;f.gear[sl]=k}else f.dye='linen'}else{const sl=slotOf(k),old=f.gear[sl];if(old)S.stash.x[old]=(S.stash.x[old]||0)+1;f.gear[sl]=k}};
+ return from?{free:from,use:()=>{use();give()}}:{coin:w.t==='cloth'?12:Math.max(5,basePrice(WEAPONS[k]?'t':'x',k)||20),use:give}}
+function grant(id){const f=byId(id);if(!f||!f.want)return;const P=wantPlan(f);if(P.coin){if(S.coin<P.coin)return toast('Not enough coin.');S.coin-=P.coin}if(P.use)P.use();granted(f);const m=folkMesh[id];if(m){m.userData.key=null;m.userData.waiting=false}syncFolk();save()}
+function thronePanel(){const l=S.folk.filter(petitioning),here=l.filter(f=>folkMesh[f.id]&&folkMesh[f.id].userData.waiting),coming=l.length-here.length;
+ if(!l.length)return row('Nobody waiting.',petitionHour()?'All heard for today.':'Petitioners come in the evening.');
+ return row('','',btn('tstand','Stand'))+here.map(f=>{const P=wantPlan(f),cost=P.coin?`Buy: ${P.coin} coin. You have ${Math.floor(S.coin)}.`:`From ${P.free}. No coin.`;
+  return row(nameBtn(f.id,f.name),`${wantText(f.want).replace(/\.+$/,'')}. ${cost}`,(throneSel===f.id?btn('tgy:'+f.id,P.coin?`Pay ${P.coin}`:'Confirm',P.coin>S.coin):btn('tg:'+f.id,'Grant'))+btn('tno:'+f.id,'Not now'))}).join('')+(coming?row(`${coming} on the way.`,''):'')}
+/* ---------- visitors at the old leader house ---------- */
+const GUESTS=4;
+function flourish(){const n=S.folk.length,loy=n?S.folk.reduce((t,f)=>t+loyOf(f),0)/n:60,h=hallB();return clamp(.3*loy/100+.25*Math.min(1,foodTotal()/(n*4+8))+.25*Math.min(1,S.builds.length/30)+.2*((h&&h.lv||0)/2),0,1)}
+function newGuest(F){const sex=R()<.5?'m':'f',skill=pick(['farm','lumber','quarry','lodge','smithy','kitchen','builder']),st=rollStats(Math.floor(R()*900)+3,skill);for(const k in st)st[k]=Math.min(100,st[k]+Math.round(F*30));const id=S.nextId++;return{id,name:newName(sex),sex,age:18+Math.floor(R()*24),skill,st,d:S.day}}
+function guestDay(msg){if(!guestHall()){S.guests=[];return}S.guests=(S.guests||[]).filter(g=>S.day-g.d<2);const F=flourish();let n=R()<.3+.6*F?1:0;if(n&&F>.6&&R()<F-.4)n=2;
+ for(let i=0;i<n&&S.guests.length<GUESTS;i++){const g=newGuest(F);S.guests.push(g);msg.push(g.name+' is visiting.')}}
+const guestMesh={};
+function syncGuests(){const h=guestHall(),list=h?S.guests||[]:[],ids=new Set(list.map(g=>String(g.id)));for(const id in guestMesh)if(!ids.has(id)){dropPerson(guestMesh[id]);delete guestMesh[id]}
+ list.forEach((g,i)=>{let m=guestMesh[g.id];if(!m){m=guestMesh[g.id]=person(cloth(UNDYED[g.id%4]),1,{age:g.age,sex:g.sex,seed:g.id+3,build:buildOf(g)})}
+  const d=h.style?hsD(h.style):4.4,q=pubAt(h,(i-1.5)*1.25,d/2+1.7+(i%2)*.5);m.position.set(q.x,floorY(q.x,q.z),q.z);m.rotation.y=h.r||0;m.visible=!(S.t>.78||S.t<.2)})}
+function guestNear(){for(const g of(S.guests||[])){const m=guestMesh[g.id];if(m&&m.visible&&dist(S.x,S.z,m.position.x,m.position.z)<1.7)return g}return null}
+function guestInfo(g){const top=SK.map(([k,n])=>[n,g.st[k]||1]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,v])=>`${n} ${v}`).join(', ');return`${who(g.sex,g.age)}. ${top}.`}
+const guestLeft=g=>{const d=2-(S.day-g.d);return d>1?'Stays 2 days.':'Leaves tomorrow.'};
+function guestRows(b){const free=beds()-S.folk.length,F=flourish();
+ return`<div class="head">Visitors (${(S.guests||[]).length}/${GUESTS})</div>`+row(`Flourishing: ${Math.round(F*100)}%`,`Free beds ${Math.max(0,free)}. Loyalty, food, buildings, house level.`)+((S.guests||[]).map(g=>row(g.name,`${guestInfo(g)} ${guestLeft(g)}`,btn('ginv:'+g.id,'Invite',free<=0))).join('')||row('No visitors now.','New faces arrive most days.'))+hallRows(b)}
+let guestSel=0;
+function visitorCard(){const g=(S.guests||[]).find(g=>g.id===guestSel);if(!g)return row('They have moved on.','');const free=beds()-S.folk.length;
+ return row(g.name,`${who(g.sex,g.age)}. Skilled ${SKILL[g.skill]||g.skill}. ${guestLeft(g)}`,btn('ginv:'+g.id,free<=0?'No free bed':'Invite to join',free<=0))+'<div class="head">Skills</div>'+SK.map(([k,n])=>bar_(n,g.st[k]||1)).join('')}
+function invite(id){const g=(S.guests||[]).find(g=>g.id===id);if(!g||beds()<=S.folk.length)return;S.guests=S.guests.filter(o=>o!==g);S.folk.push({id:g.id,name:g.name,sex:g.sex,age:g.age,skill:g.skill,st:g.st,job:null,nw:1});chron(g.name+' joined from the guest house.');toast(g.name+' joins you.');syncFolk();save()}
+/* ---------- castle: moving in, and the corner towers ---------- */
+function castleReady(b){b.lv=1;const hid=hidOf(b),i=S.sites.findIndex(t=>t.k==='up'&&t.hid===hid);if(i>=0){S.sites.splice(i,1);for(const k in CASTLEUP)S[k]+=CASTLEUP[k]}
+ if(!b.moved){b.moved=1;S.lhouse=0;S.guests=S.guests||[];if(guestHall()&&!S.guests.length)S.guests.push(newGuest(flourish()));setTimeout(()=>{toast('Your family moved into the castle.');if(S)syncFolk()},50)}}
+let guardPick=false;
+function castleRows(){const posts_=posts().filter(q=>q.castle).length,m=guardPosts(),on=S.folk.filter(f=>f.job==='tower'&&m.get(f.id)&&m.get(f.id).castle),key=JSTAT.tower,stat=f=>statsOf(f)[key]||1,label=(SK.find(x=>x[0]===key)||['','Skill'])[1],bow=f=>f.gear&&f.gear.bow?'Has bow.':'Needs a bow.';
+ let h=row('My storage',`Only yours. ${Math.round(lockerW())} / ${LOCKER}.`,btn('locker','Open'))+`<div class="head">Tower guards (${on.length}/${posts_})</div>`+on.map(f=>row(nameBtn(f.id,f.name),`${label} ${stat(f)}. ${bow(f)}`,btn('gr:'+f.id,'Gear')+btn('crem:'+f.id,'Remove'))).join('')+row('Add a guard',on.length>=posts_?'All posts filled.':'Best first.',btn('cpick',guardPick?'Close list':'Assign',on.length>=posts_));
+ if(guardPick&&on.length<posts_){const l=S.folk.filter(f=>f.age>=16&&!on.includes(f)&&!f.trip).sort((a,b)=>stat(b)-stat(a));h+=l.map(f=>row(f.name,`${label} ${stat(f)}. ${f.job?BUILD[f.job].job:'Idle'}. ${bow(f)}`,btn('cadd:'+f.id,'Post'))).join('')||row('Nobody to assign.','')}
+ return h}
 /* things to do inside */
-function castleSpot(){const b=castleAt(S.x,S.z);if(!b)return null;const[x,z]=castleLocal(b,S.x,S.z);if((S.cy||0)>.5)return null;const at=(a,c,r)=>Math.hypot(x-a,z-c)<r;
+function castleSpot(){const b=castleAt(S.x,S.z);if(!b)return null;const[x,z]=castleLocal(b,S.x,S.z);const at=(a,c,r)=>Math.hypot(x-a,z-c)<r;if((S.cy||0)>.5){if(S.cy<3)return null;if(at(-5.6,-9.4,2))return{t:'sleep',label:'Sleep'};if(at(5.6,-9.6,1.8))return{t:'open',m:'locker',label:'My storage'};return null}
  if(at(0,-9,1.6)){const w=castleWorld(b,0,-9.85);return{t:'sit',seat:{x:w.x,z:w.z,a:b.r||0,b,h:1},label:'Sit on throne'}}
  if(at(4.6,-7.8,1.6))return{t:'sleep',label:'Sleep'};
  if(at(8,6,3.2))return{t:'open',m:'chest',label:'Stores'};
@@ -1991,7 +2036,7 @@ function endGame(){const G=GAME;if(!G)return;GAME=null;G.extra.forEach(o=>o.pare
  for(const r of G.list){const u=r.m.userData;r.m.rotation.x=0;r.m.rotation.order='XYZ';u.body.rotation.set(0,0,0);u.legL.rotation.z=u.legR.rotation.z=0;u.rel=0;swing(r.m,0,0);u.key=null}
  for(const q of G.saved){q.m.position.copy(q.p);q.m.rotation.y=q.r;q.m.visible=q.vis;if(q.inside){q.m.userData.inside=q.inside}swing(q.m,0,0)}
  S.x=G.hero.x;S.z=G.hero.z;hero.rotation.set(0,G.hero.y,0);hero.position.set(S.x,walkY(S.x,S.z),S.z);holdWield();syncFolk();save()}
-function makeBuilding(k,lv,style){if(k==='castle')return makeCastle(lv);const g=new THREE.Group();lv=lv||0;
+function makeBuilding(k,lv,style){if(k==='castle')return makeCastle(1);const g=new THREE.Group();lv=lv||0;
  if(k==='well'){makeWell(g,lv);return g}
  if(k==='pub'){makePub(g);return g}
  if(BUILD[k].furn){furniture(k,g);return g}
@@ -2075,7 +2120,7 @@ function bake(root){root.updateMatrixWorld(true);const inv=root.matrixWorld.clon
   geos.forEach(x=>x.dispose());root.add(new THREE.Mesh(geo,m))}
  gone.forEach(c=>c.parent.remove(c));return root}
 const BAKEABLE=b=>!['farm','garden'].includes(b.k)&&!isPen(b.k);
-function addBuildingMesh(b){const g=makeBuilding(b.k,b.lv,b.style);if(BAKEABLE(b))bake(g);g.position.set(b.x,b.k==='castle'?b.y:BUILD[b.k].furn||BUILD[b.k].light?floorY(b.x,b.z):height(b.x,b.z),b.z);g.rotation.y=b.r||0;bGroup.add(g);b.mesh=g}
+function addBuildingMesh(b){if(b.k==='castle')castleReady(b);const g=makeBuilding(b.k,b.lv,b.style);if(BAKEABLE(b))bake(g);g.position.set(b.x,b.k==='castle'?b.y:BUILD[b.k].furn||BUILD[b.k].light?floorY(b.x,b.z):height(b.x,b.z),b.z);g.rotation.y=b.r||0;bGroup.add(g);b.mesh=g}
 const folkMesh={};
 function syncWorld(){
  bGroup.clear();S.builds.forEach(addBuildingMesh);cancelWalls();drawWalls();drawSites();
@@ -2258,7 +2303,7 @@ function growTowns(){TOWNS.forEach((t,i)=>{if(!t.g)return;const R_=S.realm&&S.re
 function townFolk(){growTowns();townHouses.forEach(h=>{if(!h.userData.baked){bake(h);h.userData.baked=1}});const nm=(S.realm&&S.realm.names)||{};TOWNS.forEach((t,i)=>t.people.forEach((p,j)=>{if(!p[3])p[3]=p[0];p[0]=nm[i+'.'+j]||p[3]}));TOWNS.forEach((t,i)=>t.meshes.forEach((m,j)=>m.visible=!S.towns[i].got.includes(j)))}
 /* work and food shape a body over time */
 const buildOf=f=>{if(f.age<16)return;const st=statsOf(f);return Math.max(st.mine||0,st.wood||0,st.smith||0)>=60?'mus':(st.cook||0)>=65?'heavy':['avg','avg','slim','mus','heavy','avg','slim','mus'][Math.abs((f.id+3)*5+3)%8]};
-function syncFolk(){
+function syncFolk(){syncGuests();
  const list=S.folk.map(f=>({id:f.id,c:cloth(f.dye||UNDYED[f.id%4]),s:1,build:buildOf(f),job:f.off?null:f.job,sex:f.sex,age:f.age,cape:f.gear&&f.gear.cape?cloth(f.dye||'brown'):0,long:!!(f.gear&&f.gear.cape==='cape_l'),follow:f.follow}));
  S.kids.forEach(k=>list.push({id:'k'+k.id,c:cloth(UNDYED[k.id%2]),s:clamp(.45+k.age*.03,.45,1),sex:k.sex,age:k.age,cape:0}));
  const ids=new Set(list.map(l=>String(l.id)));
@@ -2360,10 +2405,11 @@ function reachCam(){const R=reach(),key=R*1000+S.builds.length;if(!reachG||reach
  cam.position.set(S.home.x,d,S.home.z+d*.02);cam.lookAt(S.home.x,0,S.home.z)}
 const castleBlock=(x,z,y)=>{const b=castleAt(x,z,0);if(!b||y>b.y+KEEPH+.3)return false;const[a,c]=castleLocal(b,x,z);return cGroundSolid(a,c)};
 /* camera over the shoulder: pulled in when a wall or building is in the way */
-function behindCam(py){const lift=S.driving?4.8:S.riding?3:2.15,D=(S.driving?11:5.4)*camZ,cp=Math.cos(pitch),fx=Math.sin(yaw)*cp,fy=Math.sin(pitch),fz=Math.cos(yaw)*cp,
+/* past a low angle the camera stays put and tilts its view upward */
+function behindCam(py){const lift=S.driving?4.8:S.riding?3:2.15,D=(S.driving?11:5.4)*camZ,held=Math.max(pitch,-.3),cp=Math.cos(held),fx=Math.sin(yaw)*cp,fy=Math.sin(held),fz=Math.cos(yaw)*cp,
   sx=S.x+Math.cos(yaw)*.55,sz=S.z-Math.sin(yaw)*.55,ty=py+lift;let d=D;
  if(!S.driving)for(let q=.6;q<=D;q+=.3){const x=sx+fx*q,z=sz+fz*q;if(ty+fy*q<py+4&&(castleBlock(x,z,ty+fy*q)||S.walls[rkey(x,z)]||S.builds.some(b=>!BUILD[b.k].light&&!BUILD[b.k].furn&&b.k!=='farm'&&b.k!=='garden'&&!isPen(b.k)&&!isTree(b.k)&&dist(x,z,b.x,b.z)<BUILD[b.k].r*.75&&dist(S.x,S.z,b.x,b.z)>BUILD[b.k].r*.75))){d=Math.max(.8,q-.4);break}}
- const x=sx+fx*d,z=sz+fz*d,y=Math.max(ty+fy*d,walkY(x,z)+.4);cam.position.set(x,y,z);cam.lookAt(x-fx,y-fy,z-fz)}
+ const x=sx+fx*d,z=sz+fz*d,y=Math.max(ty+fy*d,walkY(x,z)+.4);cam.position.set(x,y,z);const c=Math.cos(pitch);cam.lookAt(x-Math.sin(yaw)*c,y-Math.sin(pitch),z-Math.cos(yaw)*c)}
 /* ---------- carrying and camp chest ---------- */
 const PACKS=[['No bag',50],['Hide satchel',75,{hide:6}],['Linen pack',100,{lincloth:4,hide:4}],['Frame pack',140,{wood:12,hide:6,irbar:2}]];
 const bagCap=()=>PACKS[S.pack||0][1];
@@ -2518,11 +2564,12 @@ const horses=()=>S.builds.reduce((t,b)=>t+(b.k==='stable'?b.n||0:0),0);
 const count=k=>S.builds.filter(b=>b.k===(k==='stage'?'pub':k)).length;
 const TIERS=[['House',2],['Large house',4],['Longhouse',6]],UPC=[null,{wood:25,stone:15},{wood:40,stone:30}];
 const bedsOf=b=>b.k==='castle'?6:TIERS[b.lv||0][1],tierName=b=>b.k==='castle'?'Castle rooms':TIERS[b.lv||0][0];
-const homes=()=>S.builds.filter(b=>b.k==='house').concat(S.builds.filter(b=>b.k==='castle'&&b.lv),S.builds.filter(b=>b.k==='hall'));
-const familyHome=()=>{const h=homes();return h.find(b=>b.k==='hall')||h[0]};
+const theCastle=()=>S.builds.find(b=>b.k==='castle'),guestHall=()=>theCastle()&&S.builds.find(b=>b.k==='hall');
+const homes=()=>S.builds.filter(b=>b.k==='house').concat(theCastle()||S.builds.filter(b=>b.k==='hall'));
+const familyHome=()=>{const h=homes();return h.find(b=>b.k==='castle')||h.find(b=>b.k==='hall')||h[0]};
 const spouseOf=()=>S.folk.find(f=>f.spouse);
 /* beds a house has left over for settlers; the leader's house is family only */
-const settlerCap=b=>b.k==='hall'?0:Math.max(0,bedsOf(b)-(b===familyHome()?1+(spouseOf()?1:0):0));
+const settlerCap=b=>b.k==='hall'?0:b.k==='castle'?6:Math.max(0,bedsOf(b)-(b===familyHome()?1+(spouseOf()?1:0):0));
 const beds=()=>homes().reduce((t,b)=>t+settlerCap(b),0)+(spouseOf()&&homes().length?1:0);
 /* f.bed: house id, 0 when you moved them out, unset until a bed is free */
 function ensureHomes(){family();const hs=homes(),room={};for(const b of hs){if(!b.hid)b.hid=S.nextId++;room[b.hid]=settlerCap(b)}
@@ -2567,7 +2614,8 @@ function findTarget(){
  const x=S.x,z=S.z;
  if(S.driving)return{t:'atvoff',label:'Exit '+VEH[vk()].n};
  {const k=nearVeh();if(k)return{t:'atvon',k,label:'Drive '+VEH[k].n}}
- if(mySeat)return{t:'stand',label:'Stand'};
+ if(mySeat){if(onThrone()&&S.folk.some(f=>petitioning(f)&&folkMesh[f.id]&&folkMesh[f.id].userData.waiting))return{t:'throne',label:'Hear requests'};return{t:'stand',label:'Stand'}}
+ {const q=!placing&&!paving&&!walling&&guestNear();if(q)return{t:'guest',id:q.id,label:'Talk'}}
  {const q=!placing&&!paving&&!walling&&nearSeat();if(q)return{t:'sit',seat:q,label:'Sit'}}
  if(paving)return{t:'stoproad',label:'Stop road'};
  if(walling)return{t:'stopwall',label:'Stop wall'};
@@ -2587,7 +2635,7 @@ function findTarget(){
   if(b.k==='bhut')return{t:'open',m:'hut',label:'Builders'};
   if(b.k==='barn')return{t:'open',m:'barn',label:'Barn'};
   if(b.k==='mine'){mineB=b;return{t:'open',m:'mine',label:'Mine works'}}
-  if(b.k==='hall')return{t:'open',m:'hall',label:"Leader's house"};
+  if(b.k==='hall'){if(theCastle()){manageB=b;return{t:'open',m:'guest',label:'Guest house'}}return{t:'open',m:'hall',label:"Leader's house"}}
   if(b.k==='dyer')return{t:'dye',label:'Dye'};
   if(b.k==='smelter')return{t:'open',m:'smelt',label:'Smelt'};
   if(b.k==='smithy')return{t:'open',m:'smith',label:'Smith'};
@@ -2635,6 +2683,8 @@ function act_(){
  const tire=v=>{if(S.stam<v){toast('Too tired. Rest.');return false}S.stam-=v;return true};
  if(g.t==='sack'||g.t==='sackfull')return takeSacks();
  if(g.t==='horse')return open('horse');
+ if(g.t==='throne'){throneSel=0;return open('throne')}
+ if(g.t==='guest'){guestSel=g.id;return open('visitor')}
  if(g.t==='mate'){cardBack=null;cardKey=['f',g.id];return open('card')}
  if(g.t==='cin')return enterCave(g.ci);
  if(g.t==='cout')return leaveCave();
@@ -2755,7 +2805,7 @@ function startMove(b){cancelPlace();cancelWalls();walling=0;paving=0;moving=b;pl
 const refund=k=>{const o={};for(const r in BUILD[k].c)o[r]=Math.floor(BUILD[k].c[r]/2);return o};
 const halfCost=c=>Object.fromEntries(Object.entries(c).map(([k,v])=>[k,v>>1]));
 function demolish(b){const i=S.builds.indexOf(b);if(i<0)return;S.builds.splice(i,1);if(b.mesh)bGroup.remove(b.mesh);
- unhide();const back=b.style?halfCost(houseCost(b.style)):refund(b.k);for(let i=1;i<=(b.lv||0);i++)for(const k in UPC[i])back[k]=(back[k]||0)+Math.floor(UPC[i][k]/2);
+ unhide();const back=b.style?halfCost(houseCost(b.style)):refund(b.k);for(let i=1;b.k!=='castle'&&i<=(b.lv||0);i++)for(const k in UPC[i])back[k]=(back[k]||0)+Math.floor(UPC[i][k]/2);
  const up_=S.sites.findIndex(t=>t.k==='up'&&t.hid===b.hid);if(b.hid&&up_>=0){const[t]=S.sites.splice(up_,1);for(const k in UPC[t.lv])back[k]=(back[k]||0)+UPC[t.lv][k];drawSites()}
  if(isPen(b.k)){if(b.n)back.coin=(back.coin||0)+b.n*(STOCKS[PENS[b.k].a].price>>1);for(const k in b.prod||{})back[k]=(back[k]||0)+b.prod[k]}
  for(const k in back){S[k]+=back[k];if(k!=='coin'&&S.home)toChest(k,back[k])}
@@ -2772,7 +2822,7 @@ function buildMine(i){if(year()<4||mineAt(i)||S.claim[i]!==undefined||!S.home)re
  const q=mouth(CAVES[i],2.6),b={k:'mine',x:q.x,z:q.z,r:q.r,cave:i,ore:'copper'};S.builds.push(b);addBuildingMesh(b);toast('Mine built. Assign miners.');beep(300,.4)}
 function drawClaims(){if(claimG)scene.remove(claimG);claimG=new THREE.Group();for(const i in S.claim){const q=mouth(CAVES[i],2.6),g=makeBuilding('mine'),f=new THREE.Mesh(box(.9,.55,.06),mat(TOWNS[S.claim[i]].roof));f.position.set(0,3,0);g.add(f);g.position.set(q.x,height(q.x,q.z),q.z);g.rotation.y=q.r;claimG.add(g)}scene.add(claimG)}
 function managePanel(){const b=manageB;if(!b||!S.builds.includes(b))return'';const back=b.style?halfCost(houseCost(b.style)):refund(b.k);
- return row(BUILD[b.k].n,BUILD[b.k].d)+upRow(b)+(b.k==='hall'?row('House style','Change the look.',btn('restyle','Restyle')):'')+(b.k==='mine'?'':row('Move','Free. Workers stay.',btn('bmove','Move')))+row('Demolish',`Back: ${costText(back)||'nothing'}.${isPen(b.k)&&b.n?' Animals sold.':''}`,btn('bdemo','Demolish'))}
+ const gh=b.k==='hall'&&theCastle();return row(gh?'Guest house':BUILD[b.k].n,gh?'Visitors stay here.':BUILD[b.k].d)+upRow(b)+(b.k==='hall'?row('House style','Change the look.',btn('restyle','Restyle')):'')+(b.k==='mine'?'':row('Move','Free. Workers stay.',btn('bmove','Move')))+row('Demolish',`Back: ${costText(back)||'nothing'}.${isPen(b.k)&&b.n?' Animals sold.':''}`,btn('bdemo','Demolish'))}
 function minePanel(i){const c=CAVES[i],b=mineAt(i);if(S.claim[i]!==undefined)return row('Claimed cave',`${TOWNS[S.claim[i]].n} mines here. Hand mining still allowed.`);
  if(!b)return row('Build mine',year()<4?`Unlocks Year 4. Now Year ${year()}.`:`Needs ${costText(BUILD.mine.c)}. Uses chest too.`,btn('mbuild:'+i,'Build',year()<4||!S.home));
  const n=S.folk.filter(f=>f.job==='mine').length;return row('Ore to dig',`Default. Daily: 3 copper, 2 iron.`,btn('more:copper','Copper',(b.ore||'copper')==='copper')+btn('more:iron','Iron',b.ore==='iron'))+(n?'':row('Miners','None. Assign in People.'))}
@@ -3176,7 +3226,7 @@ function dawn(){if(nextSeason()===season())return nextDay();if(S.hold===undefine
 function turnSeason(){if(S.hold===undefined)return;delete S.hold;nextDay();showHold();hud();save()}
 function showHold(){const el=$('season'),on=running&&S.hold!==undefined&&!sheetOpen;el.style.display=on?'flex':'none';if(!on)return;$('stext').textContent=`${SEASONS[nextSeason()]} is ready.`}
 function nextDay_(){
- const was=season();S.day++;const s=season(),msg=[];
+ const was=season();S.day++;const s=season(),msg=[];guestDay(msg);
  const bonus=count('store')?1.25:1,used={};
  S.folk.forEach(f=>{if(!f.job||f.follow||f.hurt||f.off)return;const y=v=>Math.round(v*bonus*((f.skill===f.job||f.job==='mine'&&f.skill==='quarry')?1.5:1)*(f.clothed?1.1:1)*(s===3&&f.gear&&f.gear.coat?1.1:1)*sf(f,JSTAT[f.job]));
   if(f.job==='lumber'){S.wood+=y(8);S.stats.wood+=y(8)}
@@ -3815,7 +3865,10 @@ function open_(m){
  if(m==='chest'){title='Camp chest';h=chestPanel()}
  if(m==='hall'){title="Leader's house";h=row('Family hearth','Sleep until morning.',btn('rest','Rest'))+row('Your people','Jobs and followers.',btn('goto:people','Open'))+row('Realm affairs','Towns and diplomacy.',btn('goto:realm','Open'))+row('Who lives here','Your family.',btn('hsee','Look'))+row('House style','Change the look.',btn('restyle','Restyle'))}
  if(m==='design'){title='Leader house';h=designPanel()}
- if(m==='castle'){title='Castle';h=managePanel()}
+ if(m==='castle'){title='Castle';h=castleRows()+managePanel()}
+ if(m==='guest'){title='Guest house';h=manageB?guestRows(manageB)+managePanel():''}
+ if(m==='visitor'){title='Visitor';h=visitorCard()}
+ if(m==='throne'){title='The throne';h=thronePanel()}
  if(m==='games'){title='Village games';h=gamesPanel()+managePanel()}
  if(m==='camp'){title='Campfire';h=(S.home?row('Chest',`${Math.round(chestLoad())} of ${chestCap()} stored.`,btn('goto:chest','Open',!atCamp())):'')+row('Move campfire','Free. Buildings must stay in reach.',btn('cmove','Move'))+row('Cook','Simple recipes.',btn('campcook','Cook'))+row('Eat meal','Restores hunger.',btn('eat','Eat',!foodTotal()))+row('Rest','Sleep by the fire.',btn('rest','Rest'))+row('Need settlers?','Visit towns. Check Map.')}
  if(m==='town'){const t=TOWNS[townI],st=S.towns[townI],free=beds()-S.folk.length;title=t.n;t.people.forEach((p,j)=>{if(!st.got.includes(j))meet(`t${townI}-${j}`)});
@@ -3964,7 +4017,7 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='pview'){pView=x;if(x==='info'&&pSort.startsWith('s_')){pSort='name';pDir=1}}
  if(c==='homes'){homeFor=+x;return open('homes')}
  if(c==='mvh'){const b=homes().find(o=>o.hid===+x);moveTo(homeFor,b);save();return open('homes')}
- if(c==='hsee'){const b=homes().find(o=>o.k==='hall');if(b)return openInside({b})}
+ if(c==='hsee'){const b=S.builds.find(o=>o.k==='hall');if(b)return openInside({b})}
  if(c==='hassign')assigning=!assigning;
  if(c==='hrem')moveTo(+x,null);
  if(c==='hput'&&insideAt&&insideAt.b){moveTo(+x,insideAt.b);assigning=false}
@@ -4022,6 +4075,14 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='more'&&mineB)mineB.ore=x;
  if(c==='mbuild'){mineB=mineAt(+x)||mineB;if(mineB&&mineB.cave===+x){save();hud();return open('mine')}}
  if(c==='b')return startPlace(x);
+ if(c==='ginv'){invite(+x);if(m==='visitor')return close();save();hud();return open(m)}
+ if(c==='tg'){throneSel=+x;return open('throne')}
+ if(c==='tgy'){throneSel=0;grant(+x);hud();return open('throne')}
+ if(c==='tno'){const f=byId(+x);if(f&&f.want){f.want.later=S.day;const u=folkMesh[x];if(u){u.userData.waiting=false;u.userData.key=null}save()}throneSel=0;return open('throne')}
+ if(c==='tstand'){close();mySeat=null;standUp(hero);return}
+ if(c==='cpick'){guardPick=!guardPick;return open('castle')}
+ if(c==='cadd'){const f=byId(+x);if(f){f.job='tower';f.cg=1;delete f.nw;syncFolk();save()}hud();return open('castle')}
+ if(c==='crem'){const f=byId(+x);if(f){f.job=null;delete f.cg;syncFolk();save()}hud();return open('castle')}
  if(c==='design')return openDesign(count('hall')||S.sites.some(t=>t.k==='hall')?hallB():null);
  if(c==='restyle')return openDesign(hallB());
  if(c==='hst'||c==='hop'||c==='hgo')return designClick(c,x,y);
@@ -4257,7 +4318,7 @@ function hallRows(b){const lv=b.lv||0,U=HALLUP[lv+1],busy=S.sites.find(t=>t.k===
  if(busy)return h+row(`Upgrading to level ${lv+2}`,`${Math.floor(busy.prog/busy.need*100)}%. Tap Work outside, or builders.`);
  const C=hallChecks(lv+1);
  return h+C.map(([n,ok,note])=>`<div class="chk ${ok?'ok':''}"><span>${ok?'&#10003;':'&#10007;'}</span>${n}<small>${note}</small></div>`).join('')+row(`Level ${lv+2}: reach ${REACH[lv+1]}`,'Materials get used up.',btn('hup','Upgrade',!C.every(c=>c[1])))}
-function houseRows(b){ensureHomes();const hall=b.k==='hall',list=residents()[homes().indexOf(b)]||[],n=fill(b);
+function houseRows(b){ensureHomes();if(b.k==='hall'&&theCastle())return guestRows(b);const hall=b.k==='hall',list=residents()[homes().indexOf(b)]||[],n=fill(b);
  let h=`<div class="row"><div>House name<input id="hn" maxlength="18" value="${b.name||''}" placeholder="${homeName(b)}" aria-label="House name"></div></div>`+`<div class="head">Lives here${hall?'':` (${n.used}/${n.cap})`}</div>`+(list.map(r=>row(nameBtn(r.tag==='You'?0:r.id,r.name)+(r.tag?' ('+r.tag+')':''),who(r.sex,r.age),r.tag?'':btn('hrem:'+r.id,'Remove'))).join('')||row('Nobody.','Empty beds.'));
   const mine=home_of(meP())===b;h+=row('Your bed',mine?'You sleep here.':'Family stays at home.',btn('lsleep','Sleep here',mine));if(hall)return h+row('My storage',`Only yours. ${Math.round(lockerW())} / ${LOCKER}.`,btn('locker','Open'))+hallRows(b);
  const free=settlerCap(b)-living(b).length;
@@ -4268,7 +4329,7 @@ function houseRows(b){ensureHomes();const hall=b.k==='hall',list=residents()[hom
  return h}
 const hidOf=b=>b.hid||(b.hid=S.nextId++);
 const CASTLEUP={wood:150,stone:250,irbar:15};
-function upRow(b,label){if(b.k==='castle'){const busy=S.sites.find(t=>t.k==='up'&&t.hid===hidOf(b));return b.lv?row('Second floor','Ballroom, rooms. 6 beds. Towers hold 2.'):busy?row('Second floor: building',`${Math.floor(busy.prog/busy.need*100)}%. Tap Work outside, or builders.`):row('Add second floor',`Ballroom, rooms, 6 beds. Towers hold 2. ${costText(CASTLEUP)}.`,btn('bup:'+hidOf(b),'Upgrade',!can(CASTLEUP)))}
+function upRow(b,label){if(b.k==='castle'){return'';const busy=S.sites.find(t=>t.k==='up'&&t.hid===hidOf(b));return b.lv?row('Second floor','Ballroom, rooms. 6 beds. Towers hold 2.'):busy?row('Second floor: building',`${Math.floor(busy.prog/busy.need*100)}%. Tap Work outside, or builders.`):row('Add second floor',`Ballroom, rooms, 6 beds. Towers hold 2. ${costText(CASTLEUP)}.`,btn('bup:'+hidOf(b),'Upgrade',!can(CASTLEUP)))}
  if(!LEVELED.includes(b.k))return'';const lv=b.lv||0,busy=S.sites.find(t=>t.k==='up'&&t.hid===hidOf(b)),n=label||(b.k==='well'?WELLN[lv]:BUILD[b.k].n),what=b.k==='barracks'?`Trains ${6+4*lv}.`:b.k==='store'?`Holds +${500*(lv+1)}.`:b.k==='well'?`${lv+1} worker${lv?'s':''}, ${WELLY[lv]} water each. Hand draw ${HANDY[lv]}.`:`Workers +${lv}.`;
  if(busy)return row(`${n}: upgrading`,`${Math.floor(busy.prog/busy.need*100)}%. Tap Work outside, or builders.`);
  if(lv>=2)return row(`${n}: level 3`,`${what} Top level.`);
@@ -4341,7 +4402,7 @@ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 function tapWorld(px,py){if(!running||placing||sheetOpen||OW)return;ndc.set(px/innerWidth*2-1,1-py/innerHeight*2);ray.setFromCamera(ndc,cam);
  if(paving>0)return tapGround();
  const hit=ray.intersectObjects([...S.builds.filter(b=>b.mesh&&!BUILD[b.k].furn&&b.k!=='farm'&&b.k!=='garden'&&!isPen(b.k)&&!isTree(b.k)&&b.k!=='mine'&&b.k!=='barn').map(b=>b.mesh),...townHouses],true)[0];if(!hit)return;
- let o=hit.object;while(o){const b=S.builds.find(b=>b.mesh===o);if(b)return openInside({b});if(o.userData.town)return openInside({town:o.userData.town});o=o.parent}}
+ let o=hit.object;while(o){const b=S.builds.find(b=>b.mesh===o);if(b){if(b.k==='castle'){manageB=b;return open('castle')}return openInside({b})}if(o.userData.town)return openInside({town:o.userData.town});o=o.parent}}
 
 /* ---------- input ---------- */
 const keys={};let jx=0,jy=0,yaw=0,swingT=0;
@@ -4387,7 +4448,7 @@ ren.domElement.addEventListener('wheel',e=>{e.preventDefault();setZoom(camZ*(e.d
 ren.domElement.addEventListener('pointerdown',e=>{fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===2){const[a,b]=[...fingers.values()];pinch=dist(a.x,a.y,b.x,b.y);drag=null;tap=null}});
 addEventListener('pointermove',e=>{const f=fingers.get(e.pointerId);if(!f)return;f.x=e.clientX;f.y=e.clientY;if(fingers.size===2&&pinch){const[a,b]=[...fingers.values()],d=dist(a.x,a.y,b.x,b.y);if(d>10){setZoom(camZ*pinch/d);pinch=d}}});
 for(const ev of['pointerup','pointercancel'])addEventListener(ev,e=>{fingers.delete(e.pointerId);if(fingers.size<2)pinch=0});
-addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){if(draft&&hero){hero.rotation.y+=(e.clientX-drag.x)*.014;drag.x=e.clientX;return}yaw-=(e.clientX-drag.x)*.008;if(tpp||CT)pitch=clamp(pitch+(e.clientY-drag.y)*.005,-.75,1.15);drag.x=e.clientX;drag.y=e.clientY}});
+addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){if(draft&&hero){hero.rotation.y+=(e.clientX-drag.x)*.014;drag.x=e.clientX;return}yaw-=(e.clientX-drag.x)*.008;if(tpp||CT)pitch=clamp(pitch+(e.clientY-drag.y)*.005,-1.4,1.15);drag.x=e.clientX;drag.y=e.clientY}});
 addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id)drag=null});addEventListener('pointercancel',()=>drag=null);
 
 /* ---------- bow ---------- */
@@ -4577,8 +4638,10 @@ function juggle(m,i){const u=m.userData;if(i<0){if(u.balls){m.remove(u.balls);u.
  const t=performance.now()/420+i;u.balls.children.forEach((b,n)=>{const a=t+n*2.094;b.position.set(Math.cos(a)*.34,1.35+Math.abs(Math.sin(a))*.75,.42)});u.foreL.rotation.x=-1.25+Math.sin(t*2)*.3;u.foreR.rotation.x=-1.25-Math.sin(t*2)*.3;u.armL.rotation.x=u.armR.rotation.x=-.25}
 function posts(){const a=S.builds.filter(b=>b.k==='tower').map(t=>({x:t.x,z:t.z,y:height(t.x,t.z)+3.45}));const c=S.builds.find(b=>b.k==='castle');
  if(c){const n=c.lv?2:1;for(let j=0;j<n;j++)for(const[x,z]of CTOWERS){const w=castleWorld(c,x+(n>1?(j?.6:-.6):0),z);a.push({x:w.x,z:w.z,y:c.y+7.42,castle:1})}}return a}
-function towers(dt){const guards=S.folk.filter(f=>f.job==='tower'&&!f.follow&&!f.hurt&&!f.off),list=posts();
- guards.forEach((f,i)=>{const tw=list[i],m=folkMesh[f.id];if(!tw||!m||!(f.gear&&f.gear.bow)||S.arrows+S.iarrows<1)return;f.cd=(f.cd||0)-dt;if(f.cd>0)return;
+function guardPosts(){const all=posts(),wt=all.filter(q=>!q.castle),cs=all.filter(q=>q.castle),m=new Map(),g=S.folk.filter(f=>f.job==='tower');
+ for(const f of g)if(f.cg&&cs.length)m.set(f.id,cs.shift());for(const f of g)if(!m.has(f.id)){const q=wt.shift()||cs.shift();if(q)m.set(f.id,q)}return m}
+function towers(dt){const guards=S.folk.filter(f=>f.job==='tower'&&!f.follow&&!f.hurt&&!f.off),list=guardPosts();
+ guards.forEach(f=>{const tw=list.get(f.id),m=folkMesh[f.id];if(!tw||!m||!(f.gear&&f.gear.bow)||S.arrows+S.iarrows<1)return;f.cd=(f.cd||0)-dt;if(f.cd>0)return;
   let foe=null,fd=22;for(const a of animals){if(a.dead||!MEAN[a.k]||MEAN[a.k].calm&&!(a.angry>0))continue;const q=dist(a.x,a.z,tw.x,tw.z);if(q<fd){fd=q;foe=a}}if(!foe)return;f.cd=2.5;
   const iron=S.iarrows>0;iron?S.iarrows--:S.arrows--;const v=28,y0=tw.y+1.55,t=Math.max(.05,fd/v),h=Math.atan2(foe.x-tw.x,foe.z-tw.z),ty=height(foe.x,foe.z)+.95,am=arrowModel(iron);
   scene.add(am);am.position.set(tw.x+Math.sin(h),y0,tw.z+Math.cos(h));m.rotation.y=h;f.aim=1.2;f.face=h;
@@ -4655,11 +4718,15 @@ function step(dt){
  const pubNow=S.builds.find(b=>b.k==='pub');
  navTick(dt);const asleep=S.t>.78||S.t<.2;
  for(const id in folkMesh){const m=folkMesh[id],u=m.userData;if(u.follow){standUp(m);u.seat=null;if(u.inside||u.door)stepOut(m,u);continue}
+  u.waiting=false;{const k=id[0]==='k'&&S.kids.find(k=>'k'+k.id===id),c=theCastle();if(k&&c&&isChild(k)){if(doorStep(m,asleep?c:null,dt))continue}}
+  {const f=byId(+id),c=theCastle();if(f&&c&&petitioning(f)){const n=S.folk.filter(petitioning).indexOf(f);if(u.inside||u.door){if(doorStep(m,null,dt))continue}
+    standUp(m);u.seat=null;const q=castleWorld(c,0,-8.5+n*.95),d=Math.hypot(q.x-m.position.x,q.z-m.position.z);if(d>.35){if(d<1.5)stride(m,q.x,q.z,2,dt);else navStride(m,q.x,q.z,2.6,dt)}else{rest(m,dt);m.rotation.y=(c.r||0)+Math.PI;u.waiting=true}
+    const in_=castleAt(m.position.x,m.position.z,0);m.position.y=in_?c.y+.16:floorY(m.position.x,m.position.z);continue}}
   {const f=byId(+id);if(f&&!f.trip&&u.job!=='tower'){let want=null;
-    if(asleep){const h=f.spouse?homes().find(b=>b.k==='hall'):homes().find(b=>b.hid===f.bed);if(h)want=h}
+    if(asleep){const h=f.spouse?familyHome():homes().find(b=>b.hid===f.bed);if(h)want=h}
     else if(INDOOR.includes(u.job)&&!(S.t>.7)){if(u.cyc===undefined){u.cyc=6+u.i%5*3;u.inw=true}if((u.cyc-=dt)<=0){u.inw=!u.inw;u.cyc=u.inw?16+Math.random()*12:7+Math.random()*6}if(u.inw){const w=S.builds.filter(b=>b.k===u.job);if(w.length)want=w[(u.i||0)%w.length]}}
     if(doorStep(m,want,dt))continue}}
-  if(u.job==='tower'){const tw=posts()[S.folk.filter(f=>f.job==='tower').findIndex(f=>String(f.id)===id)];if(tw){standUp(m);u.seat=null;m.position.set(tw.x,tw.y,tw.z);const f=byId(+id);if(f&&f.aim>0){f.aim-=dt;m.rotation.y=f.face;if(f.gear&&f.gear.bow){hold(m,'bow',1);archPose(m,1)}}else{swing(m,0,0);m.rotation.y=Math.atan2(tw.x-(S.home?S.home.x:0),tw.z-(S.home?S.home.z:0))}continue}}
+  if(u.job==='tower'){const tw=guardPosts().get(+id);if(tw){standUp(m);u.seat=null;m.position.set(tw.x,tw.y,tw.z);const f=byId(+id);if(f&&f.aim>0){f.aim-=dt;m.rotation.y=f.face;if(f.gear&&f.gear.bow){hold(m,'bow',1);archPose(m,1)}}else{swing(m,0,0);m.rotation.y=Math.atan2(tw.x-(S.home?S.home.x:0),tw.z-(S.home?S.home.z:0))}continue}}
   if(u.job==='barracks'&&!night&&!(S.t>.7)){const halls=S.builds.filter(b=>b.k==='barracks'),n=S.folk.filter(f=>f.job==='barracks').findIndex(f=>String(f.id)===id),b=halls[0];if(b&&n>=0){standUp(m);u.seat=null;
     const col=n%5,row_=Math.floor(n/5),q=pubAt(b,(col-2)*1.15,1+row_*.85);if(walkTo(m,q,dt,0)){m.rotation.y=b.r||0;const t=(performance.now()/900+u.i*.31)%1;strike(m,t<.5?t*2:0)}continue}}
   if(u.job==='stage'&&pubNow&&!night){standUp(m);u.seat=null;const q=pubAt(pubNow,(u.i%2?.8:-.8),-4.1);if(walkTo(m,q,dt,.4)){m.rotation.y=pubNow.r||0;swing(m,0,0);juggle(m,u.i)}else juggle(m,-1);continue}
@@ -5083,7 +5150,7 @@ function lockerPut(y,k,n){const L=locker(),w=itemW(y,k)||0,fit=w?Math.floor((LOC
 function lockerGet(y,k,n){const L=locker(),w=itemW(y,k)||0,fit=w?Math.floor((bagCap()-load_())/w+1e-6):1e9;
  if(y==='t'){if(!(k in L.t))return;if(S.tools[k])return toast('Already carrying one.');if(fit<1)return toast('Bag full.');S.tools[k]=1;if(L.t[k])S.used[k]=L.t[k];delete L.t[k];return}
  n=Math.min(n,L[y][k]||0,Math.max(0,fit));if(n<=0)return toast('Bag full.');if(y==='g')S[k]+=n;else bagSet(y)[k]=(bagSet(y)[k]||0)+n;L[y][k]-=n;if(!L[y][k])delete L[y][k]}
-function lockerPanel(){if(!atCamp())return row('My storage','Go to camp.','');const L=locker();
+function lockerPanel(){if(!atCamp()&&!castleAt(S.x,S.z))return row('My storage','Go to camp.','');const L=locker();
  let h=row(`My storage ${Math.round(lockerW())} / ${LOCKER}`,`Only yours. Bag ${Math.round(load_())} / ${bagCap()}.`,btn('lall','Store all'));
  h+='<div class="head">Stored</div>';let any=0;for(const y in L)for(const k in L[y]){any=1;h+=row(lockName(y,k)+(y==='t'?'':` (${L[y][k]})`),'',y==='t'?btn(`lget:t:${k}:1`,'Take'):btn(`lget:${y}:${k}:10`,'Take 10')+btn(`lget:${y}:${k}:1000000`,'All'))}if(!any)h+=row('Empty.','');
  h+='<div class="head">Store</div>';any=0;
@@ -5095,7 +5162,7 @@ const vCats=new Set();let vHouse=0;
 const VGROUPS=[['Houses',['house','hall']],['Village',['castle','store','well','pub','bhut','lumber','quarry','lodge','dock','gather','mine','tower']],['Farm',['farm','barn','apple','pear','plum','garden']],['Animals',['coop','pigpen','fold','stable']],['Workshops',['smelter','smithy','kitchen','brewery','dyer','wheel','loom','tailorshop']],['Furniture',['chair','bench','table','picnic','sbench']],['Lights',['torch','walltorch','lantern','hanglamp','brazier']]];
 const caret=on=>on?'&#9662;':'&#9656;';
 function villageHouses(){ensureHomes();const all=residents(),hs=homes();let h='';
- for(const b of hs.filter(b=>b.k==='hall').concat(hs.filter(b=>b.k==='house'))){const list=all[hs.indexOf(b)]||[],used=living(b).length,cap_=settlerCap(b),on=vHouse===b.hid;
+ for(const b of hs.filter(b=>b.k==='hall'||b.k==='castle').concat(hs.filter(b=>b.k==='house'))){const list=all[hs.indexOf(b)]||[],used=living(b).length,cap_=settlerCap(b),on=vHouse===b.hid;
   h+=row(homeName(b),`${tierName(b)}. ${b.k==='hall'&&!cap_?'Family home.':used+'/'+cap_+' settler beds.'} ${list.map(p=>p.name).join(', ')||'Empty'}.`,btn('vhouse:'+b.hid,caret(on)));
   if(!on)continue;let d=list.map(r=>{const f=r.tag==='You'?meP():r.id!==undefined&&byId(r.id),mate=f&&f.mate!==undefined&&byId(f.mate);
    return row(nameBtn(r.tag==='You'?0:r.id,r.name)+(r.tag?' ('+r.tag+')':''),`${who(r.sex,r.age)}.${f&&f.job?' '+BUILD[f.job].job+'.':''}${mate?' Married to '+mate.name+'.':''}${f&&f.preg>0?' Expecting.':''}`,r.tag?'':btn('hrem:'+r.id,'Remove'))}).join('')||row('Nobody.','Empty beds.');
