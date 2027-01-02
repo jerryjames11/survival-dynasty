@@ -195,6 +195,8 @@ body.under #eyeb,body.making #eyeb,body.gaming #eyeb,body.driving #eyeb.never{di
 .line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}.line span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.line small{color:var(--mut)}.line b{color:var(--gold);display:inline-block;min-width:24px}.line button{padding:5px 10px;font-size:13px;min-height:0}
 .walk{display:block;padding:12px 0;color:var(--mut)}
 .nm{display:inline-block;text-align:left}
+.hbtns{display:flex;gap:6px}
+.tt.prod{font-size:12px}.tt.prod td,.tt.prod th{padding:5px 3px;text-align:left}.tt.prod tr.short td:nth-child(2){color:var(--gold);font-weight:bold}
 </style>
 </head>
 <body>
@@ -210,7 +212,7 @@ body.under #eyeb,body.making #eyeb,body.gaming #eyeb,body.driving #eyeb.never{di
 <button id="topo" aria-pressed="false">Topo</button><button id="reachb" aria-pressed="false">Reach</button><button id="viewb" aria-pressed="false">View</button><button id="eyeb" aria-pressed="false">View</button><button id="otherb">Other</button><button id="cityb">City</button><div id="reachinfo"></div>
 <button id="mng"></button><button id="snapb"></button><div id="joy"><div id="knob"></div></div>
 <button id="act">Act</button><button id="atk">Attack</button><button id="eatb" class="mini-act">Eat</button><button id="wieldb" class="mini-act">Wield</button><div id="wlist" role="listbox" aria-label="Weapons"></div><button id="dis">Dismount</button><button id="whistle">Whistle</button><button id="blockb">Block</button><button id="shoot">Shoot</button><button id="xauto">Auto off</button>
-<div id="menu"><button data-m="bag">Bag</button><button data-m="build">Build</button><button data-m="craft">Craft</button><button data-m="village">Village</button><button data-m="more">More</button></div>
+<div id="menu"><button data-m="bag">Bag</button><button data-m="build">Build</button><button data-m="craft">Craft</button><button data-m="people">People</button><button data-m="more">More</button></div>
 <div id="sheet"></div>
 <div id="map"><header>World map<button id="mapx">Close</button></header><canvas id="mapc"></canvas><div id="mapz"><button data-z="out">Zoom out</button><button data-z="me">Find me</button><button data-z="in">Zoom in</button></div><div id="mapi"></div><div id="mapb"></div></div>
 <div id="make"></div>
@@ -2618,7 +2620,7 @@ function dayBar(){const p=(S.t-.2+1)%1,c=p<.15?'#fbeea0':p<.33?'#f5d030':p<.55?'
  return`<i class="day" role="img" aria-label="${n}"><u style="width:${Math.max(4,p*100)}%;background:${c}"></u></i>`}
 /* newcomers stay flagged until they have both a home and a job */
 function newMarks(){let n=0;for(const f of S.folk){if(!f.nw)continue;if(f.job&&(f.spouse||f.bed))delete f.nw;else n++}
- newN=n;const b=document.querySelector('#menu [data-m="more"]');if(!b)return;let e=b.querySelector('.badge');if(!n){if(e)e.remove();return}if(!e){e=document.createElement('i');e.className='badge';b.appendChild(e)}if(e.textContent!==String(n))e.textContent=n}
+ newN=n;const b=document.querySelector('#menu [data-m="people"]');if(!b)return;let e=b.querySelector('.badge');if(!n){if(e)e.remove();return}if(!e){e=document.createElement('i');e.className='badge';b.appendChild(e)}if(e.textContent!==String(n))e.textContent=n}
 let newN=0;
 function hud(){newMarks();gearUp();const mine=hide();try{hud_()}finally{if(mine)unhide()}}
 function hud_(){
@@ -2853,7 +2855,7 @@ function bModes(b){const B=BUILD[b.k],l=[],home=b.k==='house'||b.k==='hall',gues
  const a=isPen(b.k)?'pen':b.k==='hall'?(guest?0:'hall'):ACTMODE[b.k];if(a)l.push(['Actions',a]);
  l.push(['Manage','manage']);if(!isPen(b.k)&&!B.furn&&!B.light&&!isTree(b.k)&&!['farm','garden','castle','athletics','mine'].includes(b.k))l.push(['Look','inside']);return l}
 const farFrom=b=>b.k==='castle'?dist(S.x,S.z,b.x,b.z)>24:dist(S.x,S.z,b.x,b.z)>BUILD[b.k].r+6;
-function openB(b,m){curB=b;manageB=b;insideAt={b};xfer=null;assigning=false;if(b.k==='mine')mineB=b;if(isPen(b.k))penAt=b;if(b.k==='kitchen')cookKitchen=true;bldK=b.k;
+function openB(b,m){fromProd=false;curB=b;manageB=b;insideAt={b};xfer=null;assigning=false;if(b.k==='mine')mineB=b;if(isPen(b.k))penAt=b;if(b.k==='kitchen')cookKitchen=true;bldK=b.k;
  const l=bModes(b);open(m||l[0][1]);$('sheet').scrollTop=0}
 function managePanel(){const b=manageB;if(!b||!S.builds.includes(b))return'';const back=b.style?halfCost(houseCost(b.style)):refund(b.k);
  const gh=b.k==='hall'&&theCastle();return row(gh?'Guest house':BUILD[b.k].n,gh?'Visitors stay here.':BUILD[b.k].d)+upRow(b)+(b.k==='hall'?row('House style','Change the look.',btn('restyle','Restyle')):'')+(b.k==='mine'?'':row('Move','Free. Workers stay.',btn('bmove','Move')))+row('Demolish',`Back: ${costText(back)||'nothing'}.${isPen(b.k)&&b.n?' Animals sold.':''}`,btn('bdemo','Demolish'))}
@@ -3436,7 +3438,7 @@ function bury(p,cause,st){S.dead=S.dead||[];const mate=p.mate!==undefined&&p.mat
 const anyone=id=>id===0?meP():S.folk.find(f=>f.id===id)||S.kids.find(k=>k.id===id);
 const nameBtn=(id,name)=>`<button class="nm" data-a="card:f:${id}">${name}</button>`;
 let cardKey=null,cardBack=null;
-function openCard(kind,key){if(sheetOpen!=='card')cardBack=sheetOpen;cardKey=[kind,key];open('card')}
+function openCard(kind,key){if(sheetOpen!=='card'){cardBack=sheetOpen;cardRet={b:curB,sc:$('sheet').scrollTop}}cardKey=[kind,key];open('card')}
 const bar_=(n,v,max=100)=>`<div class="sbar"><span>${n}</span><i><u style="width:${clamp(v/max*100,0,100)}%"></u></i><b>${Math.floor(v)}</b></div>`;
 /* a villager can mind things for you until you ask for them back */
 const HOLD_MAX=30;let holdId=0,holdPick=null,holdN=1;
@@ -3459,7 +3461,7 @@ function takeBack(id,y,k){const f=S.folk.find(f=>f.id===id);if(!canHand(f)||!f.h
  bagAdd(y,k,n);if(have>n)f.hold[key]=have-n;else delete f.hold[key];toast(`Got back ${n} ${itemName(y,k).toLowerCase()}.`);beep(500,.2);save();return true}
 /* someone who dies or leaves puts your things down where they were */
 function dropHeld(f){const items=Object.entries(f.hold||{}).map(([key,n])=>{const[t,k]=key.split(':');return{t,k,n}});if(!items.length)return;const m=folkMesh[f.id],x=m?m.position.x:S.home.x+1,z=m?m.position.z:S.home.z+1;S.sacks.push({x,z,y:height(x,z),at:dayNow(),items});f.hold={};syncSacks();chron(firstOf(f.name)+' left your things in a sack.')}
-function cardPanel(){const[kind,key]=cardKey,back=cardBack?row('','',btn('cback','Back')):'';
+function cardPanel(){const[kind,key]=cardKey,back='';
  if(kind==='o'){const p=outsider(key);return{title:p.name,h:back+row(`${who(p.sex,p.age)}`,p.role+'.'+(p.skill?' Skilled '+SKILL[p.skill]+'.':''))+'<div class="head">Skills</div>'+SK.map(([k,n])=>bar_(n,p.st[k]||5)).join('')}}
  const id=+key,p=anyone(id),found=i=>anyone(i)||deadOf(i);
  if(!p){const d=deadOf(id);if(!d)return{title:'Gone',h:back+row('No longer here.','')};
@@ -3491,7 +3493,7 @@ let sleepB=null,heroT=0;
 
 /* ---------- menus ---------- */
 let sheetOpen=null;
-function close(){if(S&&S.tools&&hero)holdWield();xfer=null;pickOpen=false;dropSel=null;cookSel=null;holdPick=null;holdId=0;freeDoll();sheetOpen=null;$('sheet').style.display='none'}
+function close(){if(typeof fromProd!=='undefined'){fromProd=false;homeRet=null}if(S&&S.tools&&hero)holdWield();xfer=null;pickOpen=false;dropSel=null;cookSel=null;holdPick=null;holdId=0;freeDoll();sheetOpen=null;$('sheet').style.display='none'}
 function row(t,sub,btns,pic){return`<div class="row">${pic?`<img class="pic" alt="" src="${pic}">`:''}<div>${t}<small>${sub}</small></div><div class="btns">${btns||''}</div></div>`}
 const btn=(a,l,off)=>`<button data-a="${a}" ${off?'disabled':''}>${l}</button>`;
 let mateId=0;
@@ -3763,12 +3765,12 @@ function workshopView(k,here){const R=wsRows(k),cats=[...new Set(R.map(r=>r.cat)
 let vilTab='products',pSort='name',pJob='all',pSex='all',pHouse='all';
 const working=k=>S.folk.filter(f=>f.job===k&&!f.follow&&!f.hurt&&!f.off&&!f.trip);
 /* what one ordinary day makes and uses, building by building */
-function forecast(){const made={},used={},rows=[],bonus=count('store')?1.25:1,s=season();
+function forecast(only,mineAt){const made={},used={},rows=[],bonus=count('store')?1.25:1,s=season();
  const mult=f=>bonus*((f.skill===f.job||f.job==='mine'&&f.skill==='quarry'||f.job==='farm'&&f.skill==='farm')?1.5:1)*(f.clothed?1.1:1)*sf(f,JSTAT[f.job]);
  const add=(o,k,n)=>{if(n>0)o[k]=(o[k]||0)+n};
- const work=(job,fn)=>{if(!count(job))return;const got={},took={};working(job).forEach(f=>fn(f,v=>Math.round(v*mult(f)),got,took));rows.push({job,got,took});for(const k in got)add(made,k,got[k]);for(const k in took)add(used,k,took[k])};
+ const work=(job,fn)=>{if(!count(job))return;const got={},took={};working(job).filter(f=>!only||only.has(f.id)).forEach(f=>fn(f,v=>Math.round(v*mult(f)),got,took));rows.push({job,got,took});for(const k in got)add(made,k,got[k]);for(const k in took)add(used,k,took[k])};
  work('lumber',(f,y,got)=>add(got,'wood',y(8)));work('quarry',(f,y,got)=>add(got,'stone',y(5)));
- const mines=S.builds.filter(b=>b.k==='mine');let mi=0;work('mine',(f,y,got)=>{const ore=oreOf(f,mines[mi++%mines.length]);add(got,ore,y(ORE_N[ore]))});
+ const mines=S.builds.filter(b=>b.k==='mine');let mi=0;work('mine',(f,y,got)=>{const ore=oreOf(f,mineAt||mines[mi++%mines.length]);add(got,ore,y(ORE_N[ore]))});
  work('well',(f,y,got)=>add(got,'water',y(wellYield(f))));work('lodge',(f,y,got)=>{add(got,'meat',y(s===3?3:4));add(got,'hide',.6)});work('dock',(f,y,got)=>add(got,'fish',y(s===3?1:4)));
  S.builds.filter(b=>isPen(b.k)&&b.n).forEach(b=>{const P=PENS[b.k],n=b.n,got={},took={},need=Math.ceil(n*STOCKS[P.a].eat);
   add(took,S.feed>=need?'feed':S.grain>=need?'grain':'cabbage',need);add(got,'manure',n);if(P.a==='chicken')add(got,'egg',s===3?Math.floor(n/2):n);if(P.a==='sheep'){add(got,'wool',n);add(got,'milk',Math.ceil(n/2))}
@@ -3779,6 +3781,23 @@ function forecast(){const made={},used={},rows=[],bonus=count('store')?1.25:1,s=
  return{made,used,rows}}
 const prodName=k=>k.startsWith('m:')?MEALS[k.slice(2)][0]:k==='food'?'Food eaten':cap(k in LOOSE?itemName('g',k):LABEL[k]);
 const amounts=o=>Object.entries(o).map(([k,n])=>`${+n.toFixed(1)} ${prodName(k).toLowerCase()}`).join(', ');
+/* every producing building, short-handed ones first */
+const DOING={lumber:'Chopping',quarry:'Quarrying',lodge:'Hunting',dock:'Fishing',well:'Drawing water',mine:'Mining'};
+let prodList=[],fromProd=false,homeRet=null,cardRet=null;
+function prodRows(){const out=[],farmers=working('farm');let field=0;
+ for(const b of S.builds){const k=b.k,B=BUILD[k];if(!B)continue;const same=S.builds.filter(o=>o.k===k),i=same.indexOf(b),name=b.name||B.n+(same.length>1?' '+(i+1):'');let have=0,cap=0,doing='',made='';
+  if(k==='farm'){const f=farmers[Math.floor(field++/2)];have=f?1:0;cap=1;const c=CROPS[b.crop||'grain'];doing=c.n+(b.sown?(b.ripe?', ready':', growing'):', not sown');made=b.sown?'At harvest':'None'}
+  else if(isPen(k)){doing=`${b.n||0}/${PENS[k].cap} animals`;const r=forecast().rows.find(r=>r.pen===b);made=r&&Object.keys(r.got).length?amounts(r.got):'None'}
+  else if(isTree(k)||k==='garden'){doing=b.ripe?'Ready to pick':'Growing';made='At harvest'}
+  else if(DOING[k]||ORDER_JOBS.includes(k)){const all=S.folk.filter(f=>f.job===k),crew=all.filter((f,n)=>n%same.length===i),up=LEVELED.includes(k)?b.lv||0:0;have=crew.length;cap=Math.round((jobSlots(k)-same.reduce((t,o)=>t+(LEVELED.includes(k)?o.lv||0:0),0))/same.length)+up;
+   const busy=crew.filter(f=>!f.follow&&!f.hurt&&!f.off&&!f.trip);
+   if(ORDER_JOBS.includes(k)){const want=ordersOf(k),items=orderItems(k),on=Object.keys(items).filter(j=>want[j]).map(j=>items[j].n);doing=!busy.length?'Idle':on.join(', ')||'No orders';made=busy.length?madeText(simDay(k,busy))||'None':'None'}
+   else{doing=!busy.length?'Idle':k==='mine'?[...new Set(busy.map(f=>oreOf(f,b)))].map(o=>prodName(o)).join(', '):DOING[k];const F=forecast(new Set(busy.map(f=>f.id)),k==='mine'?b:null),got={};for(const r of F.rows)if(r.job===k)Object.assign(got,r.got);made=busy.length&&Object.keys(got).length?amounts(got):'None'}}
+  else continue;
+  out.push({b,name,have,cap,doing,made})}
+ return out.sort((a,b)=>(b.cap>b.have)-(a.cap>a.have))}
+function prodPanel(){const l=prodRows();prodList=l.map(r=>r.b);if(!l.length)return row('Nothing produces yet.','Build a workshop or field.');
+ return`<table class="tt prod"><tr><th>Building</th><th>Staff</th><th>Doing</th><th>Per day</th></tr>${l.map((r,i)=>`<tr data-a="pgo:${i}"${r.cap>r.have?' class="short"':''}><td><u>${r.name}</u></td><td>${r.cap?r.have+'/'+r.cap:'Auto'}</td><td>${r.doing}</td><td>${r.made}</td></tr>`).join('')}</table>`}
 function villagePanel(){const tabs=[['products','Products'],['buildings','Buildings'],['storage','Storage']];
  let h='<div class="tabs">'+tabs.map(([k,n])=>btn('vtab:'+k,n,vilTab===k)).join('')+'</div>';
  const F=forecast(),num=v=>v?+v.toFixed(1):'-';
@@ -3886,6 +3905,7 @@ function open_(m){
  if(m==='met'){title='Everyone met';h=metPanel()}
  if(m==='sleepok'){title='Sleep?';h=row('Sleep until morning','A new day starts.',btn('slyes','Confirm')+btn('x','Cancel'))+(sleepB?row('House','See who lives here.',btn('slin','Look inside')):'')}
  if(m==='village'){title='Village';h=villagePanel()}
+ if(m==='prod'){title='Production';h=prodPanel()}
  if(m==='mate'){const f=S.folk.find(f=>f.id===mateId);if(!f)return close();const g=f.gear||{};title=f.name;
   h=row(f.follow?'Following you':f.hurt?'Hurt. Resting today.':'Talk',`Health ${Math.round(f.hp===undefined?40:f.hp)}/40. ${armorText(g)}`,followBtn(f));
   h+=holdView(f);h+=gearView(f);h+=row('Gear from chest','They take the best stored there.')}
@@ -3997,7 +4017,7 @@ function open_(m){
     if(m==='dye'){const at=h.indexOf('<div class="row"><div>Your ');extra=at<0?'':'<div class="head">Color clothes</div>'+h.slice(at)}
     h=view+extra}}
   else{const blk=wk&&!curB?workersBlock(wk)+(wk==='pub'?workersBlock('stage'):''):'';if(blk)h=m==='inside'?h.replace(/(<img class="inside"[^>]*>)/,x=>x+blk):blk+(h?'<div class="head">Yourself</div>':'')+h}}
-  if(m==='more'){title='More';h=`<div class="morebtns">${['map','people','family','realm','help'].map(k=>btn('menu:'+k,k[0].toUpperCase()+k.slice(1)+(k==='people'&&newN?` (${newN})`:''))).join('')}</div>`}
+  if(m==='more'){title='More';h=`<div class="morebtns">${['map','village','prod','family','realm','help'].map(k=>btn('menu:'+k,k==='prod'?'Production':k[0].toUpperCase()+k.slice(1))).join('')}</div>`}
  if(curB&&!S.builds.includes(curB))curB=null;
  if(curB&&!bModes(curB).some(t=>t[1]===m))curB=null;
  if(curB){const b=curB,far=farFrom(b),near='<small class="walk">Walk closer to use this.</small>';
@@ -4008,7 +4028,8 @@ function open_(m){
   title=b.name||(b.k==='house'||b.k==='hall'?(b.k==='hall'&&theCastle()?'Guest house':homeName(b)):BUILD[b.k].n);
   const l=bModes(b);if(l.length>1)h=`<div class="tabs">${l.map(t=>`<button data-a="bp:${t[1]}" ${t[1]===m?'disabled':''}>${t[0]}</button>`).join('')}</div>`+h}
  if(m==='card'||m==='mate')h+=holdBox();
- $('sheet').innerHTML=`<h2>${title}<button data-a="x">Close</button></h2>${h}`;$('sheet').style.display='block';
+ const bk=m==='card'&&cardBack?'cback':m==='homes'&&homeRet?'hback':curB&&fromProd?'pback':'';
+ $('sheet').innerHTML=`<h2>${title}<span class="hbtns">${bk?btn(bk,'Back'):''}<button data-a="x">Close</button></span></h2>${h}`;$('sheet').style.display='block';
  $('sheet').classList.toggle('tall',m==='bag'||m==='mate');
  if(m==='bag'||m==='mate'){makeDoll(m==='mate'?S.folk.find(f=>f.id===mateId):null);drawDoll()}else freeDoll();
 }
@@ -4047,7 +4068,10 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='hride'){S.riding=true;horseState().with=true;close();toast('Mounted.');save();return}
  if(c==='hhome'){horseState().with=false;close();toast('Horse heads home.');save();return}
  if(c==='shcarry'){S.shieldBack=!S.shieldBack;pickOpen=false;heroArmor();save()}
- if(c==='cback'){const b=cardBack;cardBack=null;return b?open(b):close()}
+ if(c==='cback'){const b=cardBack;cardBack=null;if(!b)return close();curB=cardRet&&cardRet.b;open(b);$('sheet').scrollTop=cardRet?cardRet.sc:0;return}
+ if(c==='hback'){const r=homeRet;homeRet=null;if(!r)return close();curB=r.b;open(r.m);$('sheet').scrollTop=r.sc;return}
+ if(c==='pback'){fromProd=false;curB=null;open('prod');return}
+ if(c==='pgo'){const b=prodList[+x];if(b){openB(b);fromProd=true;open(sheetOpen)}return}
  if(c==='xf'){const[,side,yy,k]=a.split(':');xfer={side,y:yy,k,n:1}}
  if(c==='xclose')xfer=null;
  if(c==='xq'&&xfer)xfer.n=x==='all'?1e9:xfer.n+ +x;
@@ -4062,8 +4086,8 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='pmore')pOpen=pOpen===+x?-1:+x;
  if(c==='find'){const f=S.folk.find(f=>f.id===+x);if(f&&!f.trip){S.guideF=f.id;S.guide=null;close();save();toast('Marker set: '+firstOf(f.name)+'.')}return}
  if(c==='pview'){pView=x;if(x==='info'&&pSort.startsWith('s_')){pSort='name';pDir=1}}
- if(c==='homes'){homeFor=+x;return open('homes')}
- if(c==='mvh'){const b=homes().find(o=>o.hid===+x);moveTo(homeFor,b);save();return open('homes')}
+ if(c==='homes'){if(m!=='homes'){homeRet={m,b:curB,sc};if(m==='card')homeRet.b=cardRet&&cardRet.b}homeFor=+x;open('homes');$('sheet').scrollTop=0;return}
+ if(c==='mvh'){const b=homes().find(o=>o.hid===+x);moveTo(homeFor,b);save();const r=homeRet;if(b&&r){homeRet=null;curB=r.b;hud();open(r.m);$('sheet').scrollTop=r.sc;return}return open('homes')}
  if(c==='hsee'){const b=S.builds.find(o=>o.k==='hall');if(b)return openInside({b})}
  if(c==='hassign')assigning=!assigning;
  if(c==='hrem')moveTo(+x,null);
@@ -4122,7 +4146,7 @@ function sheetClick(e){const hit=e.target.closest('[data-a]')||e.target.closest(
  if(c==='more'&&mineB)mineB.ore=x;
  if(c==='mbuild'){mineB=mineAt(+x)||mineB;if(mineB&&mineB.cave===+x){save();hud();return open('mine')}}
  if(c==='bp'&&curB){open(x);$('sheet').scrollTop=0;return}
- if(c==='menu'){const k=x;if(S.under!==undefined&&['map','realm'].includes(k))return toast('Not while underground.');if(k==='map'){close();openMap();return}return open(k)}
+ if(c==='menu'){const k=x;if(S.under!==undefined&&['map','realm','village','prod'].includes(k))return toast('Not while underground.');if(k==='map'){close();openMap();return}return open(k)}
  if(c==='b')return startPlace(x);
  if(c==='ginv'){invite(+x);if(m==='visitor')return close();save();hud();return open(m)}
  if(c==='tg'){throneSel=+x;return open('throne')}
